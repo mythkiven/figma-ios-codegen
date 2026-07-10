@@ -109,7 +109,7 @@ imageView.sd_setImage(
 )
 ```
 
-如果工程里已有公共 mock 图床常量（如 `BXMockAsset.defaultImageURL`），优先复用，不要重复定义。
+mock URL 统一用数据包 `manifest.json.mock.default_image_url`，不要编造公司常量名。
 
 ### ⚠️ 严禁直接写 Figma S3 URL
 

@@ -104,7 +104,7 @@ alwaysApply: true
 │  阶段 2：基础 UI 代码生成（大模型 + skill）   ← 本 workflow 的终点  │
 │                                                                  │
 │  数据包  ──►  iOS skill 消费  ──►  Swift 基础 UI 代码              │
-│                              （UIKit + SnapKit + Lux，mock 数据）  │
+│                              （UIKit + bindings + 相对布局，mock 数据）  │
 │                                                                  │
 │  ⚠️  阶段 2 禁止再调用任何 MCP / Figma REST API                    │
 │      所有节点信息一律查 design.json                                │
@@ -347,7 +347,7 @@ python3 -m src.cli "<figma_url>" \
 | `non_solid_fills` | `GRADIENT_LINEAR/RADIAL/IMAGE` 填充。漏读 → 渐变退化成纯色、IMAGE 漏挂图 |
 | `non_solid_strokes` | 渐变边框。漏读 → 边框消失或退化成纯色 |
 | `with_effects` | 阴影/模糊。漏读 → 缺投影 |
-| `non_lux_fonts` | `HYYaKuHei` 等非 Lux 标准字体。漏读 → 字重/字形错 |
+| `non_lux_fonts` | 非标准/特殊字体（历史字段名）。漏读 → 字重/字形错；生成时仍查 font_map |
 | `letter_spacing` | 非 0 字距。漏读 → 排版差几个像素 |
 | `non_normal_blend_modes` | 非 NORMAL 混合模式。漏读 → 颜色叠加不对 |
 | `list_containers` | `_role.is_list_container=true` 的节点。漏读 → 用 UIScrollView/UIView 偷懒，列表语义丢失（事故：水平 5 品类、垂直 3 卡） |
@@ -430,48 +430,44 @@ def load_data_package_file(path: str) -> dict:
 
 #### 🔍 Step 0：宿主基类访问级别探测（强制，先于一切代码生成）
 
-生成任何 Swift 代码前，先用 `rg` 扫宿主工程，确定基类（LuxBaseViewController / LuxBaseView 等）的访问级别：
+生成任何 Swift 代码前，用 `rg` 扫宿主工程，确定 `host.bases.view_controller`（下称 `<VC_BASE>`）的访问级别：
 
 ```bash
-rg -n "^(public |open |@objc public |@objc open )?class\s+LuxBaseViewController\b" <host_root>
-rg -n "^@interface\s+LuxBaseViewController\b" <host_root>
+rg -n "^(public |open |@objc public |@objc open )?class\s+<VC_BASE>\b" <host_root>
+rg -n "^@interface\s+<VC_BASE>\b" <host_root>
 ```
 
-按结果选模板（详见 `figma-ios-commercial-delivery` 的「访问级别」章节）：
+按结果选模板（详见 `figma-ios-commercial-delivery`）：
 
 | 探测结果 | 生成 |
 |---|---|
-| `open class LuxBase...` | `open class <P>XxxVC` + `open func` 协议方法 |
-| `public class LuxBase...` | `public class <P>XxxVC` + **`public extension`** |
-| `class LuxBase...` / OC `@interface` | `class <P>XxxVC` + 普通 `extension` |
+| `open class <VC_BASE>` | `open class <P>XxxVC` + `open func` 协议方法 |
+| `public class <VC_BASE>` | `public class <P>XxxVC` + **`public extension`** |
+| `class <VC_BASE>` / OC `@interface` | `class <P>XxxVC` + 普通 `extension` |
 | 探测失败 | 保守 `class <P>XxxVC`（internal）+ 文件顶部加 NOTE |
 
-> `<P>` = 业务类前缀。**阶段 2 开始前必须按下面 4 级优先级确定 `<P>`**（命中第 1 条就用第 1 条，以此类推）：
+> `<P>` = 业务类前缀。**阶段 2 开始前按下面优先级确定 `<P>`**：
 >
-> 1. **用户消息里的显式声明** —— 从本轮用户提示词（含上下文）里抓第一个命中的模式：
->    - 中文：`前缀\s*([A-Za-z][A-Za-z0-9]{1,9})` / `用\s*([A-Za-z][A-Za-z0-9]{1,9})\s*前缀` / `类前缀[:：是为=]\s*([A-Za-z][A-Za-z0-9]{1,9})`
->    - 英文：`(?:class[_\s]*)?prefix\s*[:=]\s*([A-Za-z][A-Za-z0-9]{1,9})` / `use\s+prefix\s+([A-Za-z][A-Za-z0-9]{1,9})`
->    - 抓到后大小写保持原样（用户写 `CR` 就用 `CR`，写 `Ypp` 就用 `Ypp`），首字母必须是大写字母（否则视为未命中）；
->    - 命中一次就够，忽略同一消息里后面的重复声明；抓到后必须在回复开头确认：「类名前缀：`<P>`（来源：用户消息）」。
-> 2. **driver 注入的 `CLASS_PREFIX = <P>`**（CLI 场景下由 `figma_to_code.py` 在 prompt 里显式注入）。
-> 3. **`.cursor/skills/figma-ios-PROJECT_BINDING.md §0` 的 `class_prefix` 声明**（当前值 `Ypp`）。
-> 4. **默认 `Ypp`**（以上全部缺失时）。
+> 1. 用户消息显式声明（如「前缀 CR」）
+> 2. driver 注入的 `CLASS_PREFIX = <P>`（若有）
+> 3. `host.json` 的 `class_prefix`（非空）
+> 4. `host.json` 的 `class_prefix_fallback`
 >
-> 所有新建顶层 `class/struct/protocol` 必须带此前缀；豁免范围见 `figma-ios-PROJECT_BINDING §0`。交付前请自查命名前缀。
+> 所有新建顶层 `class/struct/protocol` 必须带此前缀；豁免见 `PROJECT_BINDING` / commercial-delivery（extension、引用宿主已有类型、private 辅助类型）。**不要**强制写公司 SDK 的 `import`。
 
-**目的**：从根上规避「Method must be declared public」编译错误，并统一类名前缀。
+**目的**：规避「Method must be declared public」编译错误，并统一类名前缀。
 
 ```
 基础规范
-├─ figma-ios-minimum-deployment-12       最低 iOS 12
-├─ figma-ios-commercial-delivery   商用交付清单（含 Swift/OC 混编 + 访问级别匹配规则）
-└─ ⚠️ 强制：所有生成的 Swift 类默认可被 OC 调用（@objcMembers）+ extension 访问级别 = 类访问级别
+├─ figma-ios-minimum-deployment-12       最低部署版本（可按宿主调整）
+├─ figma-ios-commercial-delivery   质量底线 + 访问级别匹配
+└─ ⚠️ OC 互操作（@objcMembers 等）仅当 host.base_is_objc 或用户要求时启用
 
 节点识别
 ├─ figma-ios-to-code-conventions       哪些节点跳过
 ├─ figma-ios-hierarchy-preservation    保层级、相对布局
 ├─ figma-ios-iconfont-mapping          symbol → bindings/iconfont_map.json
-├─ figma-ios-navigation                导航栏识别 + LuxNavigationView
+├─ figma-ios-navigation                导航栏识别（按 host.navigation）
 ├─ figma-ios-vector-vs-code            判断 VECTOR 是绘制还是用切图
 ├─ figma-ios-image-assets-download     ⚠ 已被数据包替代，仅作引用规范说明
 ├─ figma-ios-listview-recognition      UICollectionView 识别
@@ -551,8 +547,8 @@ rg -n "^@interface\s+LuxBaseViewController\b" <host_root>
 - 评论（如有）已匹配到节点
 
 ✅ **阶段 2 代码**：
-- ViewController 继承 LuxBase*
-- 颜色用 LuxUIStyle，字体用 LuxUIStyle
+- ViewController 继承 host.bases.view_controller
+- 颜色/字体查 bindings map
 - SnapKit 相对布局
 - iOS 12+ 兼容
 - 所有 iconfont 来自数据包 `iconfont` 字段

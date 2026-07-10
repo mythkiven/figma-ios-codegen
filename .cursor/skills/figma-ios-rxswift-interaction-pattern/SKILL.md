@@ -5,19 +5,24 @@ description: >-
   Use when generating UI interaction code, button actions, or when user mentions RxSwift、RxCocoa、响应式。
 ---
 
-# RxSwift 交互模式
+# 交互模式（默认示例：target-action；Rx 仅当 host.interaction=rxswift）
 
-## 依赖
+> 以 `host.json` → `interaction` 为准。`target_action` 用下方「传统写法」；仅配置为 `rxswift` 时用 Rx 示例。  
+> **不要**强制写 `import`；需要 Rx 时由生成代码按工程依赖自行引入。
 
-```ruby
-pod 'RxSwift'
-pod 'RxCocoa'
-```
+## 传统写法（host.interaction = target_action，默认）
 
 ```swift
-import RxSwift
-import RxCocoa
+button.addTarget(self, action: #selector(onTap), for: .touchUpInside)
+
+@objc private func onTap() {
+    // ...
+}
 ```
+
+## Rx 写法（仅 host.interaction = rxswift）
+
+依赖与 import 由宿主工程已具备时再使用，skill **不强制**写死：
 
 ## 标准写法
 
@@ -28,7 +33,7 @@ import UIKit
 import RxSwift
 import RxCocoa
 
-class MyViewController: LuxBaseViewController {
+class AppDemoViewController: UIViewController {
     private let disposeBag = DisposeBag()
     
     // ...

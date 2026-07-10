@@ -77,8 +77,8 @@ description: >-
 // Figma node: I1:343;1:342;30:8689
 // 评论修正（high）：iconfont/icon_query_24 → icon_next_12（作者：岩竹，2026-03-26）
 let backIcon = UILabel()
-backIcon.font = YRIconFont.newIconFont(withSize: 24)
-backIcon.text = YRIconFont.shareInstance().iconIcon_next_12
+backIcon.font = UIFont.systemFont(ofSize: 24) /* 实际：iconfont_map.font */
+backIcon.text = "?" /* 实际：iconfont_map.text */
 ```
 
 ## 自检清单

@@ -143,13 +143,13 @@ private class CategoryButton: UIControl {
             backgroundView.layer.borderColor = UIColor.luxColor(withHexString: "#FFF606")?.cgColor
             backgroundView.layer.borderWidth = 0.946
             titleLabel.textColor = UIColor.luxColor(withHexString: "#FFF606")
-            titleLabel.font = LuxUIStyle.lux_f10_m()
+            titleLabel.font = /* font_map 命中或 UIFont fallback */
         } else {
             // 从 Figma 未选中节点提取
-            backgroundView.backgroundColor = LuxUIStyle.lux_c12_10()
+            backgroundView.backgroundColor = /* color_map 命中或 UIColor fallback */
             backgroundView.layer.borderWidth = 0  // 未选中时移除边框
-            titleLabel.textColor = LuxUIStyle.lux_c12_80()
-            titleLabel.font = LuxUIStyle.lux_f10()
+            titleLabel.textColor = /* color_map */
+            titleLabel.font = /* font_map */
         }
     }
 }
@@ -163,11 +163,11 @@ private func updateAppearance() {
         // asset 名称从 {data_dir}/assets/ios/manifest.json 取（见 figma-ios-image-assets-download）
         backgroundImageView.image = UIImage(named: "img_xxxxx_selected")
         titleLabel.textColor = UIColor.luxColor(withHexString: "#FFF606")
-        titleLabel.font = LuxUIStyle.lux_f13_m()
+        titleLabel.font = /* font_map */
     } else {
         backgroundImageView.image = UIImage(named: "img_xxxxx_unselected")
-        titleLabel.textColor = LuxUIStyle.lux_c12_80()
-        titleLabel.font = LuxUIStyle.lux_f13()
+        titleLabel.textColor = /* color_map */
+        titleLabel.font = /* font_map */
     }
 }
 ```

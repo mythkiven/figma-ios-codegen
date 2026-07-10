@@ -11,7 +11,7 @@ description: >-
 > **权威配置**：`.cursor/bindings/color_map.json`、`.cursor/bindings/font_map.json`  
 > 企业示例（Lux）：`.cursor/bindings/examples/lux/`  
 > 说明：`.cursor/bindings/README.md`  
-> 本 skill **不**再写死 `LuxUIStyle`；公司 token 只活在映射 JSON 的 value 里。
+> 本 skill **不**写死任何设计系统类名；公司 token 只活在映射 JSON 的 value 里。
 
 ## 核心规则（强制）
 
@@ -23,7 +23,7 @@ Figma 颜色/字体
 ```
 
 禁止：
-- ❌ 无视映射表手写 `LuxUIStyle.lux_c*()` / 臆造 token
+- ❌ 无视映射表手写未在 map 中的公司 API / 臆造 token
 - ❌ 映射未命中时编造不存在的设计系统 API
 - ❌ 把映射 value 再「翻译」一遍（value 已是最终代码）
 
@@ -44,7 +44,7 @@ Figma 颜色/字体
    - 规范化：`rgba(r,g,b,1)` / `rgba(r,g,b,0.9)`（alpha=1 不写 `.0`）
    - hex：`#FFFFFF` 或带 alpha `#FFFFFFE6`
    - 旧式元组：`255,255,255,0.9`
-3. **命中** → 输出 `map[key]`（例如 `LuxUIStyle.lux_c12_90()`）
+3. **命中** → 输出 `map[key]`（例如 `UIColor.black /* 实际：查 color_map */`）
 4. **未命中** → 用 `fallback`，替换占位符：
 
 | 占位符 | 含义 |
@@ -65,8 +65,8 @@ UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})
   "schema_version": "1.0.0",
   "fallback": "UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})",
   "map": {
-    "#FFFFFF": "LuxUIStyle.lux_c12()",
-    "rgba(255,255,255,0.9)": "LuxUIStyle.lux_c12_90()"
+    "#FFFFFF": "UIColor.black /* 实际：查 color_map */",
+    "rgba(255,255,255,0.9)": "UIColor.black /* 实际：查 color_map */"
   }
 }
 ```
@@ -88,7 +88,7 @@ UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})
 2. 构造 key（与 Lux 示例一致）：`{family},{Weight},{size}`  
    例：`PingFang SC,Medium,14`  
    亦尝试：`{family}|{Weight}|{size}`
-3. **命中** → 输出 `map[key]`（例如 `LuxUIStyle.lux_f14_m()`）
+3. **命中** → 输出 `map[key]`（例如 `UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */`）
 4. **未命中** → 用 `fallback`：
 
 | 占位符 | 含义 |
@@ -110,7 +110,7 @@ UIFont(name: "{font_name}", size: {size}) ?? UIFont.systemFont(ofSize: {size})
   "schema_version": "1.0.0",
   "fallback": "UIFont(name: \"{font_name}\", size: {size}) ?? UIFont.systemFont(ofSize: {size})",
   "map": {
-    "PingFang SC,Medium,14": "LuxUIStyle.lux_f14_m()"
+    "PingFang SC,Medium,14": "UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */"
   }
 }
 ```

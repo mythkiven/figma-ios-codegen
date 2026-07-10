@@ -3,6 +3,8 @@
 > **阅读对象**：维护/扩展这套 Skill 体系的开发者，或需要把这套 Skill 移植到新项目的团队。
 >
 > **Agent 代码生成不读此文件**——Agent 只读各 `SKILL.md`（有 frontmatter 的才是 Agent Skill）。
+>
+> **注意**：下文历史变更记录里可能仍出现 Lux / YRIconFont 等旧类名；**现行权威配置是 `.cursor/bindings/`**（host + 三张 map）。移植时改 JSON，不要按旧文「改 skill 里的类名」操作。
 
 ---
 

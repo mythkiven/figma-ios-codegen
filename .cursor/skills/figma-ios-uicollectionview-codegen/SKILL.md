@@ -48,8 +48,8 @@ output: Swift 代码（Model + Mock Data + CollectionView + Cell + 交互）
 **✅ 必须遵守**:
 - 模型必须包含 `id` 字段
 - 必须使用 Model，禁止字符串数组
-- 必须使用 LuxUIStyle（颜色/字体）
-- 必须使用 SnapKit（布局约束）
+- 颜色/字体走 bindings map（未命中用 UIKit fallback）
+- 布局按 host.layout_engine（默认相对约束；可用 SnapKit 或原生 Auto Layout）
 - 交互逻辑：有 `isSelected` → toggle + reload；无 → print
 - **访问级别匹配**：DataSource / Delegate 的 extension 访问级别**必须等于宿主类**。详见下方「访问级别匹配规则」。
 
@@ -94,33 +94,32 @@ Method must be declared fileprivate because its parameter uses a private type
 #### 生成前必做：探测宿主基类访问级别
 
 ```bash
-# 在 Agent 生成代码前先扫一次（基类一般是 LuxBaseViewController / LuxBaseView 等）
+# 在 Agent 生成代码前先扫一次（基类名 = host.bases.*）
 rg -n "^(public |open |@objc public |@objc open )?class\s+<BaseClassName>\b" <host_project_root>
 rg -n "^@interface\s+<BaseClassName>\b" <host_project_root>
 ```
 
 #### 模板选择表
 
-> 下表中的 `XxxVC` / `XxxCell` 都是占位符，**实际类名必须以业务前缀 `<P>` 开头**（默认 `Ypp`，见 [`figma-ios-PROJECT_BINDING` §0](../figma-ios-PROJECT_BINDING.md#0-类名前缀class_prefix)）。例：`YppCategoryListVC` / `YppCategoryCell`。driver 在 Phase 2 结束后自动跑 `tools/naming_check.py` 做对账。
+> 下表中的 `XxxVC` / `XxxCell` 都是占位符，**实际类名必须以业务前缀 `<P>` 开头**（见 host.json / PROJECT_BINDING §0）。例：`AppCategoryListVC` / `AppCategoryCell`。
 
 | 探测结果 | 类声明 | 协议 extension |
 |---|---|---|
-| `open class LuxBase...` | `open class <P>XxxVC: LuxBase...` | `extension <P>XxxVC: ... { open func ... }` |
-| `public class LuxBase...` | `public class <P>XxxVC: LuxBase...` | **`public extension <P>XxxVC: ... { ... }`** |
-| `class LuxBase...`（internal）| `class <P>XxxVC: LuxBase...` | `extension <P>XxxVC: ... { ... }` |
-| OC `@interface LuxBase...` | `class <P>XxxVC: LuxBase...` | `extension <P>XxxVC: ... { ... }` |
-| 探测失败 | `class <P>XxxVC: LuxBase...`（保守 internal）| `extension <P>XxxVC: ... { ... }` |
+| `open class <VC_BASE>` | `open class <P>XxxVC: <VC_BASE>` | `extension <P>XxxVC: ... { open func ... }` |
+| `public class <VC_BASE>` | `public class <P>XxxVC: <VC_BASE>` | **`public extension <P>XxxVC: ... { ... }`** |
+| `class <VC_BASE>`（internal）| `class <P>XxxVC: <VC_BASE>` | `extension <P>XxxVC: ... { ... }` |
+| OC `@interface <VC_BASE>` | `class <P>XxxVC: <VC_BASE>` | `extension <P>XxxVC: ... { ... }` |
+| 探测失败 | `class <P>XxxVC: <VC_BASE>`（保守 internal）| `extension <P>XxxVC: ... { ... }` |
 
 #### 推荐模板（90% 场景：基类是 internal 或 OC）
 
 ```swift
-@objcMembers
-class CRVoiceOnlineBossCreateVC: LuxBaseViewController {
+class AppCategoryListViewController: UIViewController {
     private var categoryRows: [CategoryRow] = []
 }
 
 // MARK: - UICollectionViewDataSource
-extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
+extension AppCategoryListViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView,
                         numberOfItemsInSection section: Int) -> Int {
         return categoryRows.count
@@ -129,9 +128,9 @@ extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView,
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: CRBossCategoryCell.reuseId,
+            withReuseIdentifier: AppCategoryCell.reuseId,
             for: indexPath
-        ) as! CRBossCategoryCell
+        ) as! AppCategoryCell
         cell.configure(categoryRows[indexPath.item])
         return cell
     }
@@ -141,19 +140,18 @@ extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
 #### 仅当基类是 public 时才用此模板
 
 ```swift
-@objcMembers
-public class CRVoiceOnlineBossCreateVC: LuxBaseViewController {
+public class AppCategoryListViewController: UIViewController {
     public private(set) var categoryRows: [CategoryRow] = []
 }
 
 // MARK: - UICollectionViewDataSource —— 整个 extension 加 public
-public extension CRVoiceOnlineBossCreateVC {
+public extension AppCategoryListViewController {
     func collectionView(_ collectionView: UICollectionView,
                         numberOfItemsInSection section: Int) -> Int { ... }
 }
 ```
 
-> 注：把协议一致性写在主类定义里（`class XxxVC: LuxBase..., UICollectionViewDataSource`），extension 仅放方法，写 `public extension XxxVC { ... }` 最简洁，不用重复一致性声明。
+> 注：把协议一致性写在主类定义里（`class XxxVC: <VC_BASE>, UICollectionViewDataSource`），extension 仅放方法，写 `public extension XxxVC { ... }` 最简洁，不用重复一致性声明。
 
 ---
 
@@ -463,10 +461,10 @@ private var categories: [CategoryModel] = [
 - 使用闭包初始化子视图，设置默认属性
 
 **布局约束**：
-- **必须使用 SnapKit** 定义约束
+- **必须使用相对约束**（按 host.layout_engine）
 - **优先相对布局**（而不是绝对坐标）
 - 根据布局模式选择：
-  - 简单布局：直接用 SnapKit 约束
+  - 简单布局：直接用相对约束
   - 复杂布局：可以使用 UIStackView 辅助
   - 嵌套列表：生成嵌套的 UICollectionView
 
@@ -479,8 +477,8 @@ private var categories: [CategoryModel] = [
 ### 必须遵守
 
 - ✅ 使用 `private class` 定义 Cell
-- ✅ 使用 LuxUIStyle 定义字体和颜色
-- ✅ 使用 SnapKit 定义布局
+- ✅ 颜色/字体走 bindings map
+- ✅ 布局用相对约束（按 host.layout_engine）
 - ✅ 必须实现 `configure(item:)` 方法
 
 ### 图片加载处理
@@ -489,18 +487,15 @@ private var categories: [CategoryModel] = [
 
 ```swift
 // 需要导入图片库
-import YppSpecificationImage
+// 远程图按 host.image_load_template，勿写死公司图片库 import
 
 func configure(item: CategoryModel) {
     titleLabel.text = item.title
     
     // 自动判断图片来源
     if item.icon.hasPrefix("http") {
-        // 在线图片 - 使用项目自建图片库
-        iconImageView.ypp_webImage(
-            withURL: item.icon,
-            placeHolder: UIImage(named: "img_placeholder")
-        )
+        // 在线图片 - 按 host.image_load_template
+        iconImageView.sd_setImage(with: URL(string: item.icon), placeholderImage: UIImage(named: "img_placeholder"))
     } else {
         // 本地图片 - 直接加载
         iconImageView.image = UIImage(named: item.icon)
@@ -512,7 +507,7 @@ func configure(item: CategoryModel) {
 ```
 
 **注意**：
-- 项目使用自建图片库 `YppSpecificationImage`（基于 SDWebImage），HTTP URL 走 `ypp_webImage`
+- 远程图按 `host.image_load_template`（默认可用 `sd_setImage`）；**不要**写死公司图片库类名
 - 服务器下发图片**统一用** `{data_dir}/manifest.json` 的 `mock.default_image_url`
 - ⛔ **严禁** 在 Mock 数据中直接写 `https://figma-alpha-api.s3.*` 临时 URL（24h 失效）
 - ⛔ **严禁** 写 `example.com` / `placeholder.com` 等假 URL（运行时只能看到失败占位）
@@ -603,7 +598,7 @@ private class LeftAlignedFlowLayout: UICollectionViewFlowLayout {
 ### 场景 1：Cell 中有输入框
 
 - **识别**：节点类型为 `INPUT`，或节点名含 `输入` / `input`
-- **规则**：生成 `UITextField`（字体/色走 LuxUIStyle），**`configure(item:)` 里不要赋 `text`**（保持可编辑状态），`placeholder` 用 Figma 原文
+- **规则**：生成 `UITextField`（字体/色走 bindings map），**`configure(item:)` 里不要赋 `text`**（保持可编辑状态），`placeholder` 用 Figma 原文
 
 ### 场景 2：Cell 中嵌套 CollectionView
 

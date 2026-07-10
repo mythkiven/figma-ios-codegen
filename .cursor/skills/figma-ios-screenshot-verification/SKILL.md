@@ -43,7 +43,7 @@ description: >-
 |---|---|---|
 | 整体布局 | 各区块位置、间距、对齐 | 层级拍平、坐标偏移、漏渲染 |
 | 导航栏 | 标题/按钮/高度/背景 | 高度 44 vs 88 弄错 |
-| 颜色 | 背景/文字/边框 | 硬编码 RGB 而非 Lux token |
+| 颜色 | 背景/文字/边框 | 绕过 color_map / 未用 fallback |
 | 字体/字重 | 字号、粗细 | Regular/Medium 混淆 |
 | 切图 | 位图位置/比例 | imageset 未拷或路径错 |
 | iconfont | 图标类型/尺寸/颜色 | 用了错误的 symbol |
@@ -57,9 +57,9 @@ description: >-
 
 ### ✅ 一致项
 - 整体布局：与设计稿一致
-- 导航栏：高度 LuxUtils.lux_systemNavStatusBarHeight()，标题居中
+- 导航栏：高度用 host.utils.status_bar_nav_height，标题居中
 - 颜色：背景 lux_c10()、文字 lux_c2()
-- iconfont：icon_back_24 → BXIconFont, 与稿一致
+- iconfont：查 iconfont_map.json，与稿一致
 
 ### ⚠️ 差异项（已处置）
 - 「步骤标签」字号：稿 16px，代码生成时取 design.json 实测 14px。已按数据包为准。

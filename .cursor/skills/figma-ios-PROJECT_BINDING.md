@@ -27,7 +27,9 @@ cp .cursor/bindings/examples/lux/*.json .cursor/bindings/   # 或自建 map/host
 3. `host.json` 的 `class_prefix`（非空时）
 4. `host.json` 的 `class_prefix_fallback`
 
-所有新建顶层 `class` / `struct` / `protocol` 带此前缀；`extension`、宿主基类名、`private` 文件内类型豁免。
+所有新建顶层 `class` / `struct` / `protocol` 带此前缀。
+
+**豁免**：`extension`；**引用** `host.bases` / map value 中的已有类型（不新建）；`private`/`fileprivate` 文件内辅助类型。不必再列公司类名白名单。
 
 ---
 
@@ -72,7 +74,7 @@ Skill：[lux-uistyle-mapping](./figma-ios-lux-uistyle-mapping/SKILL.md)、[iconf
 | 状态栏+导航高 | `utils.status_bar_nav_height` |
 | 状态栏高 | `utils.status_bar_height` |
 
-生成时**原样使用这些表达式**，不要写死 `LuxUtils` / `LuxNavigationView`。
+生成时**原样使用这些表达式**，不要在 skill 里写死公司工具类名。
 
 ---
 

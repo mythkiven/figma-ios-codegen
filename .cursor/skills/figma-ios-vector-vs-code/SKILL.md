@@ -482,8 +482,8 @@ v.layer.mask = mask
 
 ```swift
 // 使用 iconfont（最优）
-iconLabel.font = YRIconFont.newIconFont(withSize: 24)
-iconLabel.text = YRIconFont.shareInstance().iconIcon_back_24
+iconLabel.font = UIFont.systemFont(ofSize: 24) /* 实际：iconfont_map.font */
+iconLabel.text = "?" /* 实际：iconfont_map.text */
 ```
 
 ---
@@ -843,7 +843,7 @@ private class GenderButton: UIControl {
             
             // 已选中文字：#FFF606 黄色，Medium
             titleLabel.textColor = UIColor.luxColor(withHexString: "#FFF606")
-            titleLabel.font = LuxUIStyle.lux_f13_m()
+            titleLabel.font = UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */
         } else {
             // Figma 节点 1:382 - 未选中背景
             // fills[0]: rgba(255, 255, 255, 0.1) - 白色半透明
@@ -853,8 +853,8 @@ private class GenderButton: UIControl {
             genderBackgroundView.layer.borderWidth = 0
             
             // 未选中文字：rgba(255,255,255,0.8) 白色 80%，Regular
-            titleLabel.textColor = LuxUIStyle.lux_c12_80()
-            titleLabel.font = LuxUIStyle.lux_f13()
+            titleLabel.textColor = UIColor.black /* 实际：查 color_map */
+            titleLabel.font = UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */
         }
     }
 }

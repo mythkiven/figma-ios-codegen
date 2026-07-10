@@ -26,9 +26,9 @@ description: >-
 
 ## 🏷  类名前缀（强制）
 
-所有新建顶层类型（`class` / `struct` / `enum` / `protocol` / `actor`）必须以业务类前缀 **`<P>`** 开头，默认 `Ypp`。完整规则（消费优先级、豁免、自动对账）见 [`figma-ios-PROJECT_BINDING` §0](../figma-ios-PROJECT_BINDING.md#0-类名前缀class_prefix)。
+所有新建顶层类型（`class` / `struct` / `enum` / `protocol` / `actor`）必须以业务类前缀 **`<P>`** 开头，见 `host.json` / [`PROJECT_BINDING` §0](../figma-ios-PROJECT_BINDING.md#0-类名前缀class_prefix)。
 
-driver 在 Phase 2 prompt 里会注入 `CLASS_PREFIX = <P>` 一行；结束后自动跑 `tools/naming_check.py` 做对账。**本文档示例中的 `XxxVC` / `XxxView` / `XxxCell` 占位应理解为 `<P>XxxVC` / `<P>XxxView` / `<P>XxxCell`**（真实生成时要展开，如 `YppFillOrderVC`）。
+driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 `XxxVC` / `XxxView` / `XxxCell` 占位应理解为 `<P>XxxVC` 等**（真实生成时展开，如 `AppFillOrderVC`）。
 
 ---
 
@@ -392,7 +392,7 @@ def decide_list_component(node):
 |---------|---------|---------|
 | 整体布局 | 各区块位置、间距、对齐 | 层级拍平、坐标偏移 |
 | 导航栏 | 标题/按钮/高度/背景色 | 高度 44 vs 88 弄错 |
-| 颜色 | 背景色、文字色、边框色 | 硬编码 RGB 而非 Lux token |
+| 颜色 | 背景色、文字色、边框色 | 绕过 color_map / 未用 fallback |
 | 字体/字重 | 字号、粗细 | Regular/Medium 混淆 |
 | 图片 | 位图位置/比例 | imageset 未拷或路径错误 |
 | iconfont | 图标类型、尺寸、颜色 | 用了错误的 icon 属性名 |

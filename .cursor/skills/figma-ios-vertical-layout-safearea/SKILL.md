@@ -118,7 +118,7 @@ contentView.snp.makeConstraints { make in
 `host.utils.status_bar_nav_height` 表达式应由宿主实现按设备返回正确高度：
 
 ```objc
-// LuxUtils.m
+// host.utils 提供的导航总高表达式（示例）
 + (CGFloat)lux_systemNavStatusBarHeight {
     CGFloat statusBarHeight = [UIApplication sharedApplication].statusBarFrame.size.height;
     CGFloat navBarHeight = 44;

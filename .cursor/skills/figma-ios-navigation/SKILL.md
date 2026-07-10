@@ -9,7 +9,7 @@ description: >-
 # Figma → 导航栏 + ViewController 基类
 
 > **宿主配置**：`.cursor/bindings/host.json`（说明见 [PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md)）  
-> 颜色 / iconfont：分别查 `color_map.json` / `iconfont_map.json`，不要写死 Lux / YRIconFont。
+> 颜色 / iconfont：分别查 `color_map.json` / `iconfont_map.json`，不要在 skill 里写死公司类名。
 
 ## ⚡ QUICK_REF
 
@@ -134,7 +134,7 @@ class <P>XxxViewController: /* bases.view_controller */ {
 }
 ```
 
-公司 Lux 示例见 `bindings/examples/lux/host.json`（`LuxNavigationView` + `isHideNavigationWhenPush`）。
+公司示例配置见 `bindings/examples/lux/host.json`（含自定义导航类与 VC overrides）。
 
 ### 左右位置
 

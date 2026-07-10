@@ -11,7 +11,7 @@ description: >-
 > **权威配置**：`.cursor/bindings/iconfont_map.json`  
 > 企业示例（YR/CR/BX）：`.cursor/bindings/examples/lux/iconfont_map.json`  
 > 颜色仍走 [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)（查 `color_map.json`）。  
-> 本 skill **不**再写死 `YRIconFont` / 帕斯卡化规则；公司调用约定只活在映射 JSON 里。
+> 本 skill **不**写死公司 iconfont 类名；调用约定只活在 `iconfont_map.json` 里。
 
 ## 核心规则（强制）
 
@@ -81,12 +81,12 @@ label.textColor = <color_map 查 iconfont.color 的结果>
   },
   "map": {
     "icon_query_24": {
-      "font": "YRIconFont.newIconFont(withSize: 24)",
-      "text": "YRIconFont.shareInstance().iconIcon_query_24"
+      "font": "UIFont.systemFont(ofSize: 24)",
+      "text": "\"\\u{1000}\""
     },
     "icon_next_12": {
-      "font": "YRIconFont.newIconFont(withSize: {size})",
-      "text": "YRIconFont.shareInstance().iconIcon_next_12"
+      "font": "UIFont.systemFont(ofSize: {size})",
+      "text": "\"\\u{1001}\""
     }
   }
 }
@@ -115,9 +115,9 @@ icon.transform = CGAffineTransform(rotationAngle: CGFloat(rotation) * .pi / 180)
 ```swift
 // Figma node: I1:407;2:7337  iconfont/icon_query_24
 let queryIcon = UILabel()
-queryIcon.font = YRIconFont.newIconFont(withSize: 24)  // 来自 map.font
-queryIcon.text = YRIconFont.shareInstance().iconIcon_query_24  // 来自 map.text
-queryIcon.textColor = /* color_map 查 rgba 结果，未命中则 UIColor(red:...) */
+queryIcon.font = UIFont.systemFont(ofSize: 24)  // 实际来自 map.font
+queryIcon.text = "\u{1000}"  // 实际来自 map.text
+queryIcon.textColor = /* color_map 查 iconfont.color；未命中则 UIColor fallback */
 ```
 
 按钮同理：`titleLabel?.font` + `setTitle(_:for:)` 使用同一对 font/text。

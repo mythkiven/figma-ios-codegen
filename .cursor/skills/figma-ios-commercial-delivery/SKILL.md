@@ -17,7 +17,7 @@ description: >-
 
 本 skill 名字里的 **commercial-delivery / 商用** 指的是 **阶段 2 基础 UI 代码的质量底线**，不是「直接上线的最终业务代码」。
 
-- ✅ 本 skill 管：UI 节点覆盖率 100%、无编造资源、无假 URL、无跳过规则以外的偷工、Lux 规范、iOS 12 兼容、SnapKit 语义。
+- ✅ 本 skill 管：UI 节点覆盖率 100%、无编造资源、无假 URL、无跳过规则以外的偷工、颜色/字体走 bindings、相对布局语义。
 - ❌ 本 skill **不**管：接口对接、ViewModel、路由、埋点、错误处理——这些是 **阶段 3**（PRD + 接口文档二次加工）的职责。
 
 简单说：阶段 2 保证交给阶段 3 的「UI 地基」干净、完整、可识别；阶段 3 在此之上盖业务楼。
@@ -30,24 +30,29 @@ description: >-
 
 ## 目标（与「来回改细节」的关系）
 
-阶段 2 一次产出应尽量 **自带** 布局策略、Lux 映射、iOS 12 边界与可维护结构，使 UI 地基**默认就接近主工程可合入水平**（只剩阶段 3 的数据/业务补完）。  
+阶段 2 一次产出应尽量 **自带** 布局策略、bindings 色/字映射、可维护结构，使 UI 地基**默认就接近主工程可合入水平**（只剩阶段 3 的数据/业务补完）。  
 **仍可能**需要人工或第二轮的情况见文末「仍须确认」——Agent 应在代码注释或回复中 **一次性列清**，而不是留到用户追问。
 
 ## 宿主前提（不满足则必须在交付物中写明）
 
-- 工程已集成 **`Lux`**（`import Lux` + `LuxUIStyle`）。
-- 布局使用 **SnapKit** 时，工程已 `pod`/SPM 集成 **SnapKit**；若不能假设，改用 `NSLayoutConstraint`/`anchor` 但 **语义须仍是相对约束**（见 `figma-ios-snapkit-layout`）。
+- 已配置 `.cursor/bindings/`（`host.json` + 三张 map）；生成时按配置输出，**不要**在 skill/代码里强制写死某公司 `import`。
+- 布局：按 `host.layout_engine`（如 snapkit）；若工程无对应库，用 `NSLayoutConstraint`/`anchor`，**语义仍须是相对约束**。
 
 ## 类名前缀（强制）⚠️
 
-所有新建的顶层 `class` / `struct` / `enum` / `protocol` / `actor` 必须以**业务类前缀 `<P>`** 开头（默认 `Ypp`，具体值见 [`figma-ios-PROJECT_BINDING` §0](../figma-ios-PROJECT_BINDING.md#0-类名前缀class_prefix)）。
+所有新建的顶层 `class` / `struct` / `enum` / `protocol` / `actor` 必须以**业务类前缀 `<P>`** 开头（见 `host.json` 的 `class_prefix` / `class_prefix_fallback`，以及 [`PROJECT_BINDING` §0](../figma-ios-PROJECT_BINDING.md#0-类名前缀class_prefix)）。
 
-- ViewController → `<P>FillOrderViewController`（下文表格里的占位 `XxxVC` = `<P>FillOrderVC` 这种）
+- ViewController → `<P>FillOrderViewController`
 - View → `<P>OrderHeaderView`
 - Cell → `<P>RequirementCell`
 - Model / Service / ViewModel → `<P>RequirementModel` / `<P>RequirementService`
 
-**豁免**：`extension` / 继承或直接引用的宿主基类（`LuxBase*` / `LuxUIStyle` / `YRIconFont` 等）/ `private`、`fileprivate` 的文件内辅助类型。交付前请自查顶层类型是否带业务类前缀。
+**豁免**（仅这些，不加业务前缀）：
+- `extension`（跟着主类名）
+- **引用**宿主已有类型：`host.bases.*` 里的基类名、以及 color/font/iconfont map **value 里已出现的类型**（只引用、不新建）
+- `private` / `fileprivate` 的文件内辅助类型
+
+不必再单独列公司类名豁免表。
 
 ## 交付前自检（生成或审阅时逐项打勾）
 
@@ -75,7 +80,7 @@ description: >-
 覆盖率：M/N = X%
 
 ✅ 已实现（按 frame.relative.y 排序，便于对照截图）：
-  - 1:280  CRVoiceOnlineBossCreateVC（根容器）
+  - 1:280  AppCategoryListViewController（根容器）
   - 1:291  导航栏
   - 30:8689 品类 icon
   ...
@@ -179,17 +184,16 @@ for nid, n in d['nodes'].items():
 图片若有占位，须标注 **占位** 与后续替换方式；异步加载须有取消/弱引用，避免泄漏与崩溃。
 
 ### 7. 导航/状态栏（强制）
-- **若 `host.json` 的 `vc_required_overrides` 非空**：每个生成的 VC 必须按模板实现（Lux 示例含 `isHideNavigationWhenPush`）；列表为空则不强制公司钩子
-  - 有自定义 `LuxNavigationView` → `return true`（隐藏系统导航栏）
-  - 使用系统导航栏 → `return false`
-  - 不实现 → ❌ 验收不通过（会导致导航栏叠加显示）
+- **若 `host.json` 的 `vc_required_overrides` 非空**：每个生成的 VC 必须按模板实现；`{has_custom_nav}` 按是否使用 `navigation.custom_nav_class` 替换
+- `navigation.strategy == "system"` → 用系统导航栏，不强制公司钩子
 - 若全屏自定义顶栏，须处理返回栈预期（避免闪栏、叠栏），与宿主约定一致时在注释中写一句。
 
 ### 8. 无障碍（⚠️ 当前未实现）
-当前生成的代码**不包含**无障碍属性（`accessibilityLabel` / `accessibilityTraits` / `isAccessibilityElement`）。如项目有无障碍要求，需人工补充或参考 [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) P1 第 3 条的实现建议。
+当前生成的代码**不包含**无障碍属性（`accessibilityLabel` / `accessibilityTraits` / `isAccessibilityElement`）。如项目有无障碍要求，需人工补充。
 
-### 9. Swift / OC 互操作（强制）
-宿主工程是混编工程，**默认所有生成的 Swift 类必须可被 Objective-C 调用**。详见下文「Swift / OC 互操作约定」。
+### 9. Swift / OC 互操作（按需）
+**仅当** `host.base_is_objc == true` 或用户明确要求 OC 混编时，才按下文「Swift / OC 互操作约定」加 `@objc` / `@objcMembers`。  
+纯 Swift / 系统基类场景**不必**默认加 `@objcMembers`，也**不必**写公司 SDK 的 `import`。
 
 ## 回复纪律（禁止的措辞模式，与「全量还原原则」配套）⛔
 
@@ -205,26 +209,22 @@ for nid, n in d['nodes'].items():
 
 **自检触发条件**：在生成回复**最终文本前**，必须扫描自己的回复草稿，命中上表任一句式 → **改写**为右列正确写法 → 再发送。
 
-## Swift / OC 互操作约定（强制）
-
-宿主工程为 **Swift + Objective-C 混编**，生成的 Swift 类型默认要让 OC 端可用：
+## Swift / OC 互操作约定（仅 `host.base_is_objc == true` 或用户要求时）
 
 ### 类声明
 
-- 所有 `class` 默认继承自 OC 类（`UIViewController` / `UIView` / `NSObject` 等），自动获得 `@objc` 暴露能力。
-- 类整体**加 `@objcMembers`**，让所有方法/属性默认对 OC 可见，避免逐个加 `@objc`。
-- **类访问级别**：默认与基类一致（见下文「访问级别」探测流程）；不要无脑写 `public`：
+- 需要被 OC 调用时：类可加 `@objcMembers`；访问级别与基类一致。
+- **不要**无脑加 `@objcMembers`；纯 Swift UIKit 场景可省略。
+- **不要**在 skill 里强制写某公司 SDK 的 `import`。
 
 ```swift
-// 默认形态：基类是 internal 或 OC 类时
-@objcMembers
-class CRVoiceOnlineBossCreateVC: LuxBaseViewController {
+// 示例：系统基类 + 业务前缀（来自 host）
+class AppCategoryListViewController: UIViewController {
     var categoryRows: [CategoryRow] = []
-    // 所有 var/func 自动 @objc，OC 仍可调用
 }
 ```
 
-- **纯 Swift 类型**（`struct` / `enum` / 泛型类 / 关联值 enum）**不能** `@objc`，这种类型只在 Swift 内部使用，需向 OC 暴露时另写 `@objc` 包装类。
+- **纯 Swift 类型**（`struct` / `enum` / 泛型）不能 `@objc`，只在 Swift 内使用。
 
 ### 访问级别 + 协议一致性（生成时强制规避，禁止事后修补）
 
@@ -263,10 +263,10 @@ rg -n "^@interface\s+<VC_BASE>\b"  <host_project_root>
 ✅ **基类是 `public` 时唯一正确写法**（整个 extension 加 `public`，一次性提升所有方法）：
 
 ```swift
-public class CRVoiceOnlineBossCreateVC: LuxBaseViewController { ... }
+public class AppCategoryListViewController: UIViewController { ... }
 
 // MARK: - UICollectionViewDataSource
-public extension CRVoiceOnlineBossCreateVC {
+public extension AppCategoryListViewController {
     func collectionView(_ collectionView: UICollectionView,
                         numberOfItemsInSection section: Int) -> Int { ... }
 }
@@ -275,10 +275,10 @@ public extension CRVoiceOnlineBossCreateVC {
 ✅ **基类是 internal / OC 时**（默认场景，最简洁）：
 
 ```swift
-class CRVoiceOnlineBossCreateVC: LuxBaseViewController { ... }
+class AppCategoryListViewController: UIViewController { ... }
 
 // MARK: - UICollectionViewDataSource
-extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
+extension AppCategoryListViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView,
                         numberOfItemsInSection section: Int) -> Int { ... }
 }
@@ -287,10 +287,10 @@ extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
 ❌ **绝对禁止的反模式**：
 
 ```swift
-public class CRVoiceOnlineBossCreateVC: LuxBaseViewController { ... }
+public class AppCategoryListViewController: UIViewController { ... }
 
 // 类是 public，extension 默认 internal —— 必报「must be declared public」
-extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
+extension AppCategoryListViewController: UICollectionViewDataSource {
     func collectionView(_ cv: UICollectionView, numberOfItemsInSection s: Int) -> Int { ... }
 }
 ```
@@ -304,11 +304,11 @@ extension CRVoiceOnlineBossCreateVC: UICollectionViewDataSource {
 
 ### 重写 OC 基类方法
 
-LuxBase* 等 OC 基类的可重写方法，Swift 子类重写时**必须显式加 `@objc`**（即使类已 `@objcMembers`，重写场景仍需要），见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md)。
+若基类为 OC（host.base_is_objc），其可重写方法，Swift 子类重写时**必须显式加 `@objc`**（即使类已 `@objcMembers`，重写场景仍需要），见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md)。
 
 ### OC 互操作自检
 
-- [ ] 所有 `UIViewController` / `UIView` 子类已加 `@objcMembers`
+- [ ] 仅当需要 OC 互操作时才加 `@objcMembers`（见 host.base_is_objc）
 - [ ] 类访问级别 = 基类访问级别（见下文探测流程；默认 internal）
 - [ ] 若类是 `public`/`open`，**所有协议实现 extension 也用 `public`/`open`**
 - [ ] 重写 OC 方法显式加了 `@objc`
@@ -319,14 +319,14 @@ LuxBase* 等 OC 基类的可重写方法，Swift 子类重写时**必须显式�
 
 - `// TODO` / `FIXME` 且无替代方案说明。
 - 整页业务布局仅靠 `layoutSubviews` 里写死 `frame`（无约束）作为 **唯一** 手段。
-- 硬编码 RGB 替代 Lux、仅因「图方便」。
+- 绕过 bindings map 臆造设计系统 API，或未命中时不用 fallback。
 - 无条件使用 SF Symbols、`UIStatusBarStyle.darkContent`、`CALayerCornerCurve` 等 **未** 按 `figma-ios-minimum-deployment-12` 处理。
 
 ## 仍须产品/宿主确认（须在交付时一次性写清）
 
 - 接口、文案、埋点、路由、权限、多语言。
 - 设计稿未给出的 **空态 / 错误态 / 加载态**。
-- 宿主 **未** 声明是否带 `SnapKit`、是否隐藏系统导航栏等——须在注释或回复中列出假设。
+- 宿主 **未** 声明 layout_engine / 导航策略等——须在注释或回复中列出假设。
 - **无障碍属性**：当前未自动生成，如项目有 VoiceOver/无障碍要求，需人工补充或等待 `figma-accessibility` Skill 实现（见 [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) P1 第 3 条）。
 
 ## 相关
