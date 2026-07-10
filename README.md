@@ -27,8 +27,10 @@ cd .cursor/figma-ios-preload-data
 python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
     --platforms ios
 
-# 3. 在 Cursor 中按 .cursor/rules + .cursor/skills 生成 iOS UI 代码
+# 3. 在 Cursor / Claude Code / Codex 等中按 Agent 规则生成 iOS UI 代码
 ```
+
+跨客户端流程说明见根目录 **`AGENTS.md`**（Claude Code 经 **`CLAUDE.md`** → `@AGENTS.md`）。Cursor 另加载 `.cursor/rules/figma-ios-codegen-workflow.mdc`。
 
 ## 宿主绑定
 
