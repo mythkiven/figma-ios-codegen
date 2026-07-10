@@ -72,25 +72,17 @@ _SIZE_FROM_NAME = re.compile(r"_(\d{2,3})$")
 
 
 def iconfont_host_binding(symbol: str, size_hint: int | None = None) -> dict[str, str]:
-    """Pre-compute host iconfont library hint + OC property name + Swift font call.
+    """可选工具：按旧 Lux/YR/CR/BX 规则生成宿主字段（仅用于维护 iconfont_map.json）。
 
-    目的：把 `figma-ios-PROJECT_BINDING.md §3` 的帕斯卡化 / 库选择规则沉淀为脚本，
-    让阶段 2 LLM 不再自己拼属性名（历史上高频出错）。
+    阶段 1 数据包 **不再**写入 lib_hint / objc_property / font_call。
+    阶段 2 请查 `.cursor/bindings/iconfont_map.json`。
 
-    规则（与 figma-ios-PROJECT_BINDING §3 一致）：
+    规则（与历史 PROJECT_BINDING §3 一致，供导出 map 用）：
       - symbol 以 `bx_` 开头 → BXIconFont；属性前缀 `bx_icon`
       - symbol 以 `cr_` 开头 → CRIconFont；属性前缀 `icon`
-      - 其余（默认主库） → YRIconFont；属性前缀 `icon`
-      - 帕斯卡化：symbol 首字母大写，其余字符（含下划线/数字）原样保留，拼到前缀后
-      - 字体类方法：CR/BX 为 `iconFont(withSize:)`；YR 为 `newIconFont(withSize:)`（主库 Swift 桥接名不同）
-
-    Args:
-      symbol: iconfont 标识，例如 "icon_next_12" / "bx_iconfont_nav_30_back"
-      size_hint: 尺寸（命名里解析出来的）；缺失时 font_call 中留占位 `<size>`
-
-    Returns:
-      {"lib_hint": "YR"|"CR"|"BX", "objc_property": "<prop_name>", "font_call": "<swift>"}
-      symbol 为空时返回空 dict。
+      - 其余 → YRIconFont；属性前缀 `icon`
+      - 帕斯卡化：symbol 首字母大写，其余原样保留
+      - 字体类方法：YR=`newIconFont`；CR/BX=`iconFont`
     """
     s = (symbol or "").strip()
     if not s:
@@ -180,5 +172,5 @@ def _build_info(
         color = first_solid_color(fills)
         if color:
             info["color"] = color
-    info.update(iconfont_host_binding(symbol, size_hint))
+    # 宿主 font_call / objc_property 不再写入数据包；阶段 2 查 bindings/iconfont_map.json
     return info

@@ -29,7 +29,6 @@ from .match.comment_matcher import match_all
 from .normalize.audit import build_audit
 from .normalize.flattener import flatten
 from .normalize.hint_tagger import tag_hints
-from .normalize.iconfont_detector import iconfont_host_binding
 from .normalize.index_builder import build_index
 
 log = logging.getLogger(__name__)
@@ -369,14 +368,15 @@ def _apply_icon_corrections(
             existing["source"] = "comment"
             existing["original_symbol"] = old_symbol
             existing["correction_comment_id"] = cid
-            # 重算宿主映射（lib_hint / objc_property / font_call）
             size = existing.get("size_hint")
             if size is None:
                 m = SIZE_RE.search(new_symbol)
                 if m:
                     size = int(m.group(1))
                     existing["size_hint"] = size
-            existing.update(iconfont_host_binding(new_symbol, size))
+            # 清除旧版宿主预算字段（若有）；阶段 2 改查 iconfont_map.json
+            for k in ("lib_hint", "objc_property", "font_call"):
+                existing.pop(k, None)
         else:
             size = None
             m = SIZE_RE.search(new_symbol)
@@ -387,7 +387,6 @@ def _apply_icon_corrections(
                 "source": "comment",
                 "correction_comment_id": cid,
                 **({"size_hint": size} if size else {}),
-                **iconfont_host_binding(new_symbol, size),
             }
             # 角色补一份
             role = node.setdefault("_role", {})

@@ -19,13 +19,12 @@ def _ok(name: str, expect_symbol: str, expect_size: int, source: str = None):
     assert info.get("size_hint") == expect_size, f"{name}: size 期望 {expect_size}，实际 {info.get('size_hint')}"
     if source:
         assert info.get("source") == source
-    # 宿主映射 3 个字段必须同时出现（不允许遗漏，否则阶段 2 又要回归 LLM 自拼）
+    # 宿主 font_call 等已迁出到 bindings/iconfont_map.json，数据包不再预算
     for key in ("lib_hint", "objc_property", "font_call"):
-        assert key in info, f"{name}: 缺失预算字段 {key}"
+        assert key not in info, f"{name}: 不应再写入宿主字段 {key}"
     print(
         f"  ✅ iconfont: '{name}' → {info['symbol']} "
-        f"(size={info['size_hint']}, source={info['source']}, "
-        f"lib={info['lib_hint']}, prop={info['objc_property']})"
+        f"(size={info['size_hint']}, source={info['source']})"
     )
 
 

@@ -1,10 +1,1023 @@
 {
   "schema_version": "1.0.0",
-  "description": "Active iconfont map. Empty = always use fallback.",
+  "description": "Figma iconfont symbol → Swift font/text expressions. `{size}` placeholder if size unknown.",
   "fallback": {
     "font": "UIFont.systemFont(ofSize: {size})",
     "text": "\"?\"",
-    "comment": "// TODO(阶段2): iconfont `{symbol}` 未在 iconfont_map.json 命中"
+    "comment": "// TODO(阶段2): iconfont `{symbol}` 未在 iconfont_map.json 命中，请补映射或改用切图/SF Symbol"
   },
-  "map": {}
+  "map": {
+    "icon_photo_retract_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_photo_retract_12"
+    },
+    "look": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconLook"
+    },
+    "speak": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconSpeak"
+    },
+    "love": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconLove"
+    },
+    "share": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconShare"
+    },
+    "red": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconRed"
+    },
+    "icon_dialog_delete_28": {
+      "font": "YRIconFont.newIconFont(withSize: 28)",
+      "text": "YRIconFont.shareInstance().iconIcon_dialog_delete_28"
+    },
+    "icon_rerecording_28": {
+      "font": "YRIconFont.newIconFont(withSize: 28)",
+      "text": "YRIconFont.shareInstance().iconIcon_rerecording_28"
+    },
+    "icon_turn_28": {
+      "font": "YRIconFont.newIconFont(withSize: 28)",
+      "text": "YRIconFont.shareInstance().iconIcon_turn_28"
+    },
+    "icon_photo_28": {
+      "font": "YRIconFont.newIconFont(withSize: 28)",
+      "text": "YRIconFont.shareInstance().iconIcon_photo_28"
+    },
+    "icon_save_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_save_24"
+    },
+    "icon_time_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_time_16"
+    },
+    "icon_mine_photo_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_mine_photo_16"
+    },
+    "icon_personal_copy_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_personal_copy_12"
+    },
+    "gw_my_record_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconGw_my_record_16"
+    },
+    "icon_music_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_music_12"
+    },
+    "icon_share_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_share_24"
+    },
+    "icon_collect_24_s": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_collect_24_s"
+    },
+    "icon_collect_24_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_collect_24_n"
+    },
+    "icon_podcast_broadcast_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_podcast_broadcast_16"
+    },
+    "home_share_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconHome_share_24"
+    },
+    "icon_dimond_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_dimond_12"
+    },
+    "icon_query_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_query_24"
+    },
+    "icon_im_lock_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_im_lock_12"
+    },
+    "icon_im_inform_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_im_inform_12"
+    },
+    "icon_im_linkman_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_im_linkman_24"
+    },
+    "icon_im_inform_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_im_inform_16"
+    },
+    "icon_delete_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_delete_12"
+    },
+    "icon_friend_renovate_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_renovate_16"
+    },
+    "icon_friend_close_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_close_16"
+    },
+    "icon_home_stop_32": {
+      "font": "YRIconFont.newIconFont(withSize: 32)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_stop_32"
+    },
+    "icon_friend_voice_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_voice_20"
+    },
+    "icon_friend_comment_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_comment_20"
+    },
+    "icon_friend_like_20_s": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_like_20_s"
+    },
+    "icon_friend_keyboard_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_keyboard_20"
+    },
+    "icon_friend_see_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_see_20"
+    },
+    "icon_friend_like_20_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_friend_like_20_n"
+    },
+    "icon_im_calendar_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_im_calendar_20"
+    },
+    "icon_nav_help": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_nav_help"
+    },
+    "icon_order_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_order_24"
+    },
+    "icon_home_refresh_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_refresh_16"
+    },
+    "icon_people_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_people_12"
+    },
+    "icon_personage_more_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_personage_more_24"
+    },
+    "icon_home_more_32": {
+      "font": "YRIconFont.newIconFont(withSize: 32)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_more_32"
+    },
+    "icon_home_see_32": {
+      "font": "YRIconFont.newIconFont(withSize: 32)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_see_32"
+    },
+    "icon_mine_add_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_mine_add_12"
+    },
+    "icon_mine_attention_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_mine_attention_20"
+    },
+    "icon_mine_issue_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_mine_issue_12"
+    },
+    "icon_mine_next_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_mine_next_20"
+    },
+    "icon_mine_more_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_mine_more_24"
+    },
+    "icon_next_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_next_12"
+    },
+    "icon_man_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_man_8"
+    },
+    "icon_women_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_women_8"
+    },
+    "icon_photo_pull_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_photo_pull_12"
+    },
+    "check_On": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconCheck_On"
+    },
+    "check_Off": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconCheck_Off"
+    },
+    "icon_home_like_32_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_home_like_32_n"
+    },
+    "icon_home_comment_32": {
+      "font": "YRIconFont.newIconFont(withSize: 32)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_comment_32"
+    },
+    "icon_home_share_32": {
+      "font": "YRIconFont.newIconFont(withSize: 32)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_share_32"
+    },
+    "icon_delete_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_delete_24"
+    },
+    "icon_back_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_back_24"
+    },
+    "icon_home_delete_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_delete_24"
+    },
+    "icon_login_open_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_login_open_24"
+    },
+    "icon_login_delete_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_login_delete_24"
+    },
+    "icon_home_report_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_home_report_24"
+    },
+    "icon_up_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_up_8"
+    },
+    "icon_down_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_down_8"
+    },
+    "icon_mychatroom_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_mychatroom_24"
+    },
+    "icon_search_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_search_24"
+    },
+    "icon_onelines_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_onelines_20"
+    },
+    "icon_twolines_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_twolines_20"
+    },
+    "icon_chatroom_game_retract": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_game_retract"
+    },
+    "yr_icon_chatroom_gift lock": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_gift lock"
+    },
+    "icon_like_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_like_12"
+    },
+    "icon_voice_10": {
+      "font": "YRIconFont.newIconFont(withSize: 10)",
+      "text": "YRIconFont.shareInstance().iconIcon_voice_10"
+    },
+    "icon_forbid_voice_10": {
+      "font": "YRIconFont.newIconFont(withSize: 10)",
+      "text": "YRIconFont.shareInstance().iconIcon_forbid_voice_10"
+    },
+    "yr_icon_quotationmark02": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_quotationmark02"
+    },
+    "bx_game_search": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_game_search"
+    },
+    "bx_icon_nav_search": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_icon_nav_search"
+    },
+    "gedan": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconGedan"
+    },
+    "yr_room_star_light": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_room_star_light"
+    },
+    "yr_room_star_dark": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_room_star_dark"
+    },
+    "yr_room_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconYr_room_24"
+    },
+    "yr_icon_next": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_next"
+    },
+    "cr_zhiding": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_zhiding"
+    },
+    "icon_jinmai_10@3x": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_jinmai_10@3x"
+    },
+    "yr_icon_arrows_12@3x": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_arrows_12@3x"
+    },
+    "icon_delete_14@2x": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_delete_14@2x"
+    },
+    "yr_icon_correct_10": {
+      "font": "YRIconFont.newIconFont(withSize: 10)",
+      "text": "YRIconFont.shareInstance().iconYr_icon_correct_10"
+    },
+    "cr_close": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_close"
+    },
+    "cr_room name": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_room name"
+    },
+    "cr_fenxiang": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_fenxiang"
+    },
+    "cr_bianji": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_bianji"
+    },
+    "icon_edit_30": {
+      "font": "YRIconFont.newIconFont(withSize: 30)",
+      "text": "YRIconFont.shareInstance().iconIcon_edit_30"
+    },
+    "cr_shengyin": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_shengyin"
+    },
+    "cr_yaoqing": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_yaoqing"
+    },
+    "yr_icon_nav_inform_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_nav_inform_n"
+    },
+    "yr_icon_nav_record": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_nav_record"
+    },
+    "yr_icon_nav_inform_f": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_nav_inform_f"
+    },
+    "icon_close_gery": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_close_gery"
+    },
+    "cr_anquan": {
+      "font": "CRIconFont.iconFont(withSize: {size})",
+      "text": "CRIconFont.shareInstance().iconCr_anquan"
+    },
+    "icon_copy_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_copy_12"
+    },
+    "ic_preside_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIc_preside_8"
+    },
+    "ic_crown_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIc_crown_12"
+    },
+    "icon_nav_setting": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_nav_setting"
+    },
+    "bx_game_create": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_game_create"
+    },
+    "yr_game_draw_fault": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_game_draw_fault"
+    },
+    "yr_icon_add": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_add"
+    },
+    "yr_icon_minus": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_minus"
+    },
+    "yr_icon_close_14": {
+      "font": "YRIconFont.newIconFont(withSize: 14)",
+      "text": "YRIconFont.shareInstance().iconYr_icon_close_14"
+    },
+    "yr_icon_chatroom_volume": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_volume"
+    },
+    "yr_icon_chatroom_invite_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_invite_24"
+    },
+    "yr_icon_dot": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_dot"
+    },
+    "yr_icon_add_s": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_add_s"
+    },
+    "yr_icon_add02_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_add02_n"
+    },
+    "yr_icon_like_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_like_n"
+    },
+    "yr_icon_pause": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_pause"
+    },
+    "yr_icon_circulation1": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_circulation1"
+    },
+    "yr_icon_circulation": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_circulation"
+    },
+    "yr_icon_nextpage_l": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_nextpage_l"
+    },
+    "yr_icon_random": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_random"
+    },
+    "yr_icon_play": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_play"
+    },
+    "yr_icon_edit": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_edit"
+    },
+    "yr_icon_like_s": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_like_s"
+    },
+    "yr_icon_nextpage_r": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_nextpage_r"
+    },
+    "yr_icon_sort": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_sort"
+    },
+    "女": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon女"
+    },
+    "男": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon男"
+    },
+    "0": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon0"
+    },
+    "1": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon1"
+    },
+    "2": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon2"
+    },
+    "3": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon3"
+    },
+    "4": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon4"
+    },
+    "5": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon5"
+    },
+    "6": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon6"
+    },
+    "7": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon7"
+    },
+    "8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon8"
+    },
+    "9": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon9"
+    },
+    "yr_icon_prohibit": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_prohibit"
+    },
+    "icon_networkerror_20": {
+      "font": "YRIconFont.newIconFont(withSize: 20)",
+      "text": "YRIconFont.shareInstance().iconIcon_networkerror_20"
+    },
+    "yr_icon_change_type": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_change_type"
+    },
+    "bx_detele_30": {
+      "font": "BXIconFont.iconFont(withSize: 30)",
+      "text": "BXIconFont.shareInstance().bx_iconBx_detele_30"
+    },
+    "icon_add": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_add"
+    },
+    "bx_icon_up": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_icon_up"
+    },
+    "bx_icon_nav_back": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_icon_nav_back"
+    },
+    "bx_icon_nav_history": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_icon_nav_history"
+    },
+    "bx_icon_refresh": {
+      "font": "BXIconFont.iconFont(withSize: {size})",
+      "text": "BXIconFont.shareInstance().bx_iconBx_icon_refresh"
+    },
+    "yr_icon_subscribe": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_subscribe"
+    },
+    "yr_icon_subscribed": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_subscribed"
+    },
+    "yr_icon_arrow_up": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_arrow_up"
+    },
+    "yr_icon_arrow_down": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_arrow_down"
+    },
+    "yr_icon_privacy": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_privacy"
+    },
+    "yr_icon_chatroom_bulletscreen": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_bulletscreen"
+    },
+    "yr_chatroom_nobility_bulletscreen": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_chatroom_nobility_bulletscreen"
+    },
+    "yr_icon_chatroom_cloaking_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_cloaking_n"
+    },
+    "yr_icon_chatroom_cloaking_s": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_cloaking_s"
+    },
+    "yr_icon_chatroom_songlist (1)": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_songlist (1)"
+    },
+    "yr_chatroom_sleep": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_chatroom_sleep"
+    },
+    "yr_chatroom_question": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_chatroom_question"
+    },
+    "yr_icon_lock": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_lock"
+    },
+    "yr_chatroom_manage": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_chatroom_manage"
+    },
+    "yr_chatroom_notice": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_chatroom_notice"
+    },
+    "yr_icon_chatroom_music": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_music"
+    },
+    "yr_icon_chatroom_report": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_report"
+    },
+    "yr_icon_chatroom_share": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_share"
+    },
+    "yr_icon_chatroom_collect": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_collect"
+    },
+    "yr_icon_chatroom_invite": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_chatroom_invite"
+    },
+    "yr_icon_universal_change": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_universal_change"
+    },
+    "yr_icon_face": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_face"
+    },
+    "icon_dynamic_share": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_dynamic_share"
+    },
+    "yr_icon_collect": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_collect"
+    },
+    "yr_icon_collect_grey": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_collect_grey"
+    },
+    "icon_me_more2": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_me_more2"
+    },
+    "icon_delete_30": {
+      "font": "YRIconFont.newIconFont(withSize: 30)",
+      "text": "YRIconFont.shareInstance().iconIcon_delete_30"
+    },
+    "icon_search_delect": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_search_delect"
+    },
+    "yr_icon_list_next": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_list_next"
+    },
+    "yr_icon_game_query": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_game_query"
+    },
+    "yr_toolbar_eye_on": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_toolbar_eye_on"
+    },
+    "yr_toolbar_eye_off": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_toolbar_eye_off"
+    },
+    "icon_list_selected": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_list_selected"
+    },
+    "yr_icon_game_chatroom": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_game_chatroom"
+    },
+    "yr_icon_game_back": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_game_back"
+    },
+    "icon_nav_close": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_nav_close"
+    },
+    "yr_icon_game_32": {
+      "font": "YRIconFont.newIconFont(withSize: 32)",
+      "text": "YRIconFont.shareInstance().iconYr_icon_game_32"
+    },
+    "yr_icon_game_hint_count": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconYr_icon_game_hint_count"
+    },
+    "icon_chatroom_down_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_down_12"
+    },
+    "icon_toolbar_voice_off": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_toolbar_voice_off"
+    },
+    "icon_toolbar_voice_on": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_toolbar_voice_on"
+    },
+    "icon_toolbar_manage": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_toolbar_manage"
+    },
+    "icon_rule": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_rule"
+    },
+    "icon_nav_search": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_nav_search"
+    },
+    "icon_nav_back": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_nav_back"
+    },
+    "icon_chatroom_clavier_24": {
+      "font": "YRIconFont.newIconFont(withSize: 24)",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_clavier_24"
+    },
+    "icon_chatroom_send_24_n": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_send_24_n"
+    },
+    "icon_chatroom_detele_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_detele_16"
+    },
+    "icon_dimond_white": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_dimond_white"
+    },
+    "icon_chatroom_up_12": {
+      "font": "YRIconFont.newIconFont(withSize: 12)",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_up_12"
+    },
+    "icon_chatroom_ diamond_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_ diamond_8"
+    },
+    "icon_chatroom_next_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_next_16"
+    },
+    "icon_chatroom_next_8": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_next_8"
+    },
+    "icon_chatroom_gift_w_16": {
+      "font": "YRIconFont.newIconFont(withSize: 16)",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_gift_w_16"
+    },
+    "勾选": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon勾选"
+    },
+    "未勾选": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().icon未勾选"
+    },
+    "icon_chatroom_more": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_chatroom_more"
+    },
+    "icon_room_close": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_close"
+    },
+    "icon_room_notice": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_notice"
+    },
+    "icon_room_report": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_report"
+    },
+    "icon_list_back": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_list_back"
+    },
+    "close": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconClose"
+    },
+    "icon_wallet_diamond": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_wallet_diamond"
+    },
+    "add": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconAdd"
+    },
+    "up": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconUp"
+    },
+    "icon_expression": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_expression"
+    },
+    "chat-talk": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconChat-talk"
+    },
+    "content-black": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconContent-black"
+    },
+    "content-gag": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconContent-gag"
+    },
+    "content-go-on": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconContent-go-on"
+    },
+    "content-lock": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconContent-lock"
+    },
+    "content-mute": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconContent-mute"
+    },
+    "content-out": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconContent-out"
+    },
+    "more": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconMore"
+    },
+    "tab-back": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconTab-back"
+    },
+    "icon-close": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon-close"
+    },
+    "right": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconRight"
+    },
+    "delete": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconDelete"
+    },
+    "close-s": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconClose-s"
+    },
+    "toast-right": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconToast-right"
+    },
+    "icon-list right": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon-list right"
+    },
+    "icon_search": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_search"
+    },
+    "icon-list_arrow": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon-list_arrow"
+    },
+    "icon_bar_search": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_bar_search"
+    },
+    "icon_room_card_music_open": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_card_music_open"
+    },
+    "icon_room_card_music_down": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_card_music_down"
+    },
+    "icon_keyboard": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_keyboard"
+    },
+    "icon_help": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_help"
+    },
+    "btn_room_player_voice_selected": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconBtn_room_player_voice_selected"
+    },
+    "icon_addchatroom": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_addchatroom"
+    },
+    "icon_nav_back_dark": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_nav_back_dark"
+    },
+    "icon_copy": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_copy"
+    },
+    "icon_delect": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_delect"
+    },
+    "icon_refresh": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_refresh"
+    },
+    "icon_small_search": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_small_search"
+    },
+    "icon_room_message_off": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_message_off"
+    },
+    "icon_room_message_on": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_message_on"
+    },
+    "icon_room_card_host": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_card_host"
+    },
+    "icon_clock": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_clock"
+    },
+    "icon_player_add_list": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_player_add_list"
+    },
+    "icon_room_card_music": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_room_card_music"
+    },
+    "icon_voice_player_list": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_voice_player_list"
+    },
+    "btn_room_player_voice_normal": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconBtn_room_player_voice_normal"
+    },
+    "btn_room_player_voiceoff_normal": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconBtn_room_player_voiceoff_normal"
+    },
+    "btn_room_player_voiceoff_selected": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconBtn_room_player_voiceoff_selected"
+    },
+    "icon_dimond_tool": {
+      "font": "YRIconFont.newIconFont(withSize: {size})",
+      "text": "YRIconFont.shareInstance().iconIcon_dimond_tool"
+    }
+  }
 }

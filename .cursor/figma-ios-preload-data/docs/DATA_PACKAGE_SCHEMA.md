@@ -283,16 +283,12 @@ cache/
     "is_iconfont": true
   },
   "iconfont": {
-    "symbol": "icon_query_24",       // 提取后的符号名
+    "symbol": "icon_query_24",       // 提取后的符号名（阶段 2 查 bindings/iconfont_map.json）
     "size_hint": 24,                 // 从命名提取的尺寸（可能为 null）
     "color": "rgba(255,255,255,1.0)", // 从 fills 提取
-    "source": "explicit",            // explicit / implicit / comment
-    // 以下 3 个字段由 figma-ios-preload-data 按 figma-ios-PROJECT_BINDING §3 预算，
-    // 阶段 2 直接消费，不要自己帕斯卡化拼属性名（历史事故来源）。
-    // 评论修正 symbol 时这 3 个字段会同步重算。
-    "lib_hint": "YR",                                  // YR / CR / BX
-    "objc_property": "iconIcon_query_24",              // OC 码点属性名
-    "font_call": "YRIconFont.newIconFont(withSize: 24)"   // Swift 字体表达式
+    "source": "explicit"             // explicit / implicit / comment
+    // 注意：lib_hint / objc_property / font_call 已废弃，不再写入数据包。
+    // 宿主调用代码见 .cursor/bindings/iconfont_map.json
   }
 }
 ```

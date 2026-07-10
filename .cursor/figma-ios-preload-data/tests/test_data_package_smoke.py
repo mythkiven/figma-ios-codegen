@@ -211,15 +211,9 @@ def test_iconfont_fields_normalized(data_dir: Path) -> None:
         if ic["source"] == "comment":
             assert "original_symbol" in ic
             assert "correction_comment_id" in ic
-        # 宿主映射字段（阶段 2 直接消费，不允许缺失）
-        assert ic.get("lib_hint") in {"YR", "CR", "BX"}, (
-            f"iconfont.lib_hint 缺失或非法：node={n.get('id')} lib_hint={ic.get('lib_hint')}"
-        )
-        assert ic.get("objc_property"), f"iconfont.objc_property 缺失：node={n.get('id')}"
-        fc = ic.get("font_call") or ""
-        lib = ic["lib_hint"]
-        method = "newIconFont" if lib == "YR" else "iconFont"
-        assert fc.startswith(f"{lib}IconFont.{method}(withSize: "), fc
+        # 宿主映射已迁到 bindings/iconfont_map.json，数据包不应再带这些字段
+        for k in ("lib_hint", "objc_property", "font_call"):
+            assert k not in ic, f"iconfont.{k} 不应再写入数据包：node={n.get('id')}"
 
 
 # ----------------- 7. 评论回写 iconfont.symbol -----------------

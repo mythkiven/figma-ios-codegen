@@ -45,7 +45,7 @@ design.json[node].iconfont.symbol
 | `color` | 走 color_map（见颜色 skill） |
 | `rotation` | 有且 \|deg\|≥1 时加 `transform`；评论要求不旋转则忽略 |
 
-> 若数据包仍带 `lib_hint` / `objc_property` / `font_call`：仅作参考。**生成以 `iconfont_map.json` 为准**；map 命中后不要再手工帕斯卡化。
+> 若数据包仍带旧字段 `lib_hint` / `objc_property` / `font_call`：**忽略**。阶段 1 已不再写入；**生成以 `iconfont_map.json` 为准**。
 
 `source`：`explicit` / `implicit` / `comment`（阶段 1 已处理评论覆盖，阶段 2 直接用 `symbol`）。
 

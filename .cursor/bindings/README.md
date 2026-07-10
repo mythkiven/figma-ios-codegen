@@ -1,47 +1,46 @@
 # Bindings：企业定制配置
 
-阶段 2 生成代码时，**企业差异只改本目录**，不要改 skill 正文。
+阶段 2 生成代码时，**企业差异只改本目录**。
+
+当前仓库已填入 **Lux / YR / CR** 公司映射（与历史 skill 表一致）。换宿主时改这些 JSON，或从空模板重建。
 
 ## 文件
 
-| 文件 | 用途 |
-|------|------|
-| `color_map.json` | 颜色：命中 → 代码片段；未命中 → UIKit fallback |
-| `font_map.json` | 字体：同上 |
-| `iconfont_map.json` | iconfont symbol → `{font, text}` |
-| `host.json` | 基类、类前缀、导航策略、屏宽/状态栏工具等 |
+| 文件 | 用途 | 当前 |
+|------|------|------|
+| `color_map.json` | 颜色 → Swift 代码片段 | 已填 Lux（504 key） |
+| `font_map.json` | 字体 → Swift 代码片段 | 已填 Lux（96 key） |
+| `iconfont_map.json` | symbol → `{font,text}` | 已填 YR/CR（253） |
+| `host.json` | 基类、前缀、导航、utils | 已填 Lux（Ypp / LuxBase*） |
+
+`examples/lux/` 为同内容备份，便于对照或重置：
+
+```bash
+cp examples/lux/*.json .
+```
 
 ## 查表规则（颜色 / 字体 / iconfont）
 
-1. 从数据包读出 Figma 事实（rgba / font / symbol）
+1. 从数据包读出 Figma 事实（rgba / font / **symbol**）
 2. 查对应 `map`
 3. **命中** → 原样输出 value（可替换 `{size}` / `{r}` 等）
-4. **未命中** → 用同文件 `fallback`
+4. **未命中** → 用同文件 `fallback`（标准 UIKit）
 
-## host.json（结构性宿主）
+阶段 1 **不再**往 `design.json` 写 `font_call` / `objc_property` / `lib_hint`；icon 代码只认本目录 `iconfont_map.json`。
+
+## host.json
 
 | 字段 | 含义 |
 |------|------|
-| `class_prefix` | 业务类前缀；空则用 `class_prefix_fallback`（可再被用户消息覆盖） |
-| `bases.*` | VC / Collection / Table / View 基类名 |
-| `base_is_objc` | 基类是否 OC；`true` 时重写方法需 `@objc` |
-| `vc_required_overrides` | 每个生成的 VC 必须带的方法模板；`{has_custom_nav}` = `true`/`false` |
-| `navigation.strategy` | `system` = 系统导航栏；`custom` = 用 `custom_nav_class` |
-| `utils.*` | 屏宽 / 状态栏高度等表达式 |
-| `layout_engine` | 如 `snapkit` |
-| `interaction` | 如 `target_action` / `rxswift` |
-| `image_load_template` | 远程图加载模板，`{url}` 占位 |
+| `class_prefix` | 业务类前缀 |
+| `bases.*` | VC / Collection / Table / View 基类 |
+| `base_is_objc` | 基类是否 OC（重写需 `@objc`） |
+| `vc_required_overrides` | VC 必带方法模板 |
+| `navigation.*` | `system` \| `custom` + 自定义导航类名 |
+| `utils.*` | 屏宽 / 状态栏高度表达式 |
+| `layout_engine` / `interaction` / `image_load_template` | 可选偏好 |
 
-## 接入
+## 换成自己的基建
 
-```bash
-# 个人：保持默认空 map + vanilla host.json 即可
-
-# 公司 Lux 示例：
-cp examples/lux/color_map.json color_map.json
-cp examples/lux/font_map.json font_map.json
-cp examples/lux/iconfont_map.json iconfont_map.json
-cp examples/lux/host.json host.json
-```
-
-`map` / host 里的代码字段必须是可编译 Swift 片段（或带占位符），不要只写 token 名。
+按「一个色值/字体/symbol → 一段代码」改 `map`；按公司基类改 `host.json`。  
+需要空白起步时，把各文件 `map` 清空并改 `host` 为 UIKit 即可（结构见 schema_version 字段说明）。

@@ -32,12 +32,12 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 
 ## 宿主绑定
 
-跨项目复用时只改 `.cursor/bindings/`：
+跨项目复用时改 `.cursor/bindings/`（**当前已填入公司 Lux 映射**）：
 
 1. `color_map.json` / `font_map.json` / `iconfont_map.json` — 命中输出代码，未命中 UIKit
 2. `host.json` — 基类、类前缀、导航策略、屏宽工具等
 
-Lux 示例：`bindings/examples/lux/`（含 `host.json`）。说明见 `bindings/README.md`。
+备份副本：`bindings/examples/lux/`。说明见 `bindings/README.md`。
 
 ## 安全
 
