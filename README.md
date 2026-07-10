@@ -32,10 +32,12 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 
 ## 宿主绑定
 
-跨项目复用时：
+跨项目复用时只改 `.cursor/bindings/`：
 
-1. 颜色 / 字体 / iconfont：改 `.cursor/bindings/*.json`（命中输出代码片段，未命中走 UIKit fallback）。Lux 示例见 `bindings/examples/lux/`。
-2. 基类 / 前缀等：改 `.cursor/skills/figma-ios-PROJECT_BINDING.md`。
+1. `color_map.json` / `font_map.json` / `iconfont_map.json` — 命中输出代码，未命中 UIKit
+2. `host.json` — 基类、类前缀、导航策略、屏宽工具等
+
+Lux 示例：`bindings/examples/lux/`（含 `host.json`）。说明见 `bindings/README.md`。
 
 ## 安全
 

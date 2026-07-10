@@ -107,18 +107,13 @@ driver 在 Phase 2 prompt 里会注入 `CLASS_PREFIX = <P>` 一行；结束后�
 
 > 以上规则优先级高于所有其他 Skill。发现冲突时，以本条为准。
 
-## ⛔ ViewController 强制要求（所有继承自 LuxBase* 的类）
+## ⛔ ViewController 强制要求（读 host.json）
 
-**所有继承自 `LuxBaseViewController` / `LuxBaseCollectionViewController` / `LuxBaseTableViewController` 的类，都必须实现以下方法：**
+1. 基类 = `bindings/host.json` → `bases.view_controller`（等）
+2. 若 `vc_required_overrides` **非空**：每个生成的 VC 必须按模板实现（如 Lux 示例里的 `isHideNavigationWhenPush`）；`{has_custom_nav}` 按本页是否自定义导航替换
+3. 若列表为空（vanilla）：**不**强制公司钩子方法
 
-```swift
-@objc public func isHideNavigationWhenPush() -> Bool {
-    return true   // 有自定义 LuxNavigationView 时
-    // return false  // 使用系统导航栏时
-}
-```
-
-**原因**：不实现会导致系统导航栏与自定义导航栏叠加显示。详见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md) §一。
+详见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md) §一、[PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md)。
 
 ---
 

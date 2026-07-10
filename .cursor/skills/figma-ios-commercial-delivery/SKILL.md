@@ -179,7 +179,7 @@ for nid, n in d['nodes'].items():
 图片若有占位，须标注 **占位** 与后续替换方式；异步加载须有取消/弱引用，避免泄漏与崩溃。
 
 ### 7. 导航/状态栏（强制）
-- **所有继承自 `LuxBaseViewController` / `LuxBaseCollectionViewController` / `LuxBaseTableViewController` 的类必须实现 `@objc public func isHideNavigationWhenPush() -> Bool`**
+- **若 `host.json` 的 `vc_required_overrides` 非空**：每个生成的 VC 必须按模板实现（Lux 示例含 `isHideNavigationWhenPush`）；列表为空则不强制公司钩子
   - 有自定义 `LuxNavigationView` → `return true`（隐藏系统导航栏）
   - 使用系统导航栏 → `return false`
   - 不实现 → ❌ 验收不通过（会导致导航栏叠加显示）
@@ -240,23 +240,23 @@ because it matches a requirement in public protocol 'UICollectionViewDataSource'
 
 **Step 1：在生成代码前，先探测宿主基类访问级别**
 
-宿主工程的基类（`LuxBaseViewController` / `LuxBaseView` 等）可能是 `public`、`open` 或 `internal`，三种情况生成的代码不同：
+宿主工程的基类（读 `host.json` → `bases.view_controller`，下称 `<VC_BASE>`）可能是 `public`、`open` 或 `internal`，三种情况生成的代码不同：
 
 ```bash
-# Agent 在生成代码前必跑（grep 宿主工程，含 OC 头文件）
-rg -n "^(public |open |@objc public |@objc open )?class\s+LuxBaseViewController\b" <host_project_root>
-rg -n "^@interface\s+LuxBaseViewController\b"  <host_project_root>
+# Agent 在生成代码前必跑（把 <VC_BASE> 换成 host 里的实际类名）
+rg -n "^(public |open |@objc public |@objc open )?class\s+<VC_BASE>\b" <host_project_root>
+rg -n "^@interface\s+<VC_BASE>\b"  <host_project_root>
 ```
 
 判定规则：
 
 | 基类形态 | 生成的 Swift 类 | 协议实现 extension |
 |---|---|---|
-| `open class LuxBaseViewController` | `open class XxxVC: LuxBaseViewController` | `extension XxxVC: ... { open func ... }` |
-| `public class LuxBaseViewController` | `public class XxxVC: LuxBaseViewController` | **`public extension XxxVC: ... { ... }`** |
-| `class LuxBaseViewController`（internal） | `class XxxVC: LuxBaseViewController` | `extension XxxVC: ... { ... }` |
-| OC `@interface LuxBaseViewController : UIViewController` | `class XxxVC: LuxBaseViewController`（internal 即可，OC 类天然全开放）| `extension XxxVC: ... { ... }` |
-| 探测失败 / 无法访问宿主源码 | **保守默认走 internal**（`class` 不写 `public`），并在文件顶部加 `// NOTE: 未探测到 LuxBase* 访问级别，默认 internal` | 同上 |
+| `open class <VC_BASE>` | `open class XxxVC: <VC_BASE>` | `extension XxxVC: ... { open func ... }` |
+| `public class <VC_BASE>` | `public class XxxVC: <VC_BASE>` | **`public extension XxxVC: ... { ... }`** |
+| `class <VC_BASE>`（internal） | `class XxxVC: <VC_BASE>` | `extension XxxVC: ... { ... }` |
+| OC `@interface <VC_BASE>` | `class XxxVC: <VC_BASE>` | `extension XxxVC: ... { ... }` |
+| 探测失败 / 无法访问宿主源码 | **保守默认走 internal**，文件顶加 NOTE | 同上 |
 
 **Step 2：基于探测结果选模板**
 
@@ -313,7 +313,7 @@ LuxBase* 等 OC 基类的可重写方法，Swift 子类重写时**必须显式�
 - [ ] 若类是 `public`/`open`，**所有协议实现 extension 也用 `public`/`open`**
 - [ ] 重写 OC 方法显式加了 `@objc`
 - [ ] 不向 OC 暴露 struct / 关联值 enum / 泛型类
-- [ ] **所有继承自 `LuxBaseViewController` 的类都实现了 `@objc public func isHideNavigationWhenPush() -> Bool`**（返回值根据是否有自定义导航栏决定）
+- [ ] **若 host.`vc_required_overrides` 非空**：已按模板实现（含 `{has_custom_nav}` 替换）
 
 ## 禁止项（默认不允许出现在「交付」里）
 

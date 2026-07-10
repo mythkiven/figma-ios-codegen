@@ -23,7 +23,7 @@ description: >-
 
 ```swift
 // ❌ 严重错误：把宽度比例用在 y / height
-let scale = LuxUtils.lux_screenWidth() / 375.0
+let scale = /* host.utils.screen_width */ / 375.0
 view.snp.makeConstraints { make in
     make.top.equalTo(...).offset(49 * scale)        // ❌
     make.height.equalTo(111 * scale)                 // ❌
@@ -43,7 +43,7 @@ view.snp.makeConstraints { make in
 
 ### 2. 禁止把 safeArea.top 当导航栏底
 
-如果设计稿没有原生导航栏（直接是吸顶卡片），用 `view.safeAreaLayoutGuide.snp.top` 即可；如果有导航栏，用 `LuxUtils.lux_systemNavStatusBarHeight()`，**不要混用**。
+如果设计稿没有原生导航栏（直接是吸顶卡片），用 `view.safeAreaLayoutGuide.snp.top` 即可；如果有导航栏，用 `host.json` → `utils.status_bar_nav_height` 的表达式，**不要混用**。
 
 ### 3. 禁止凭空给容器加 padding/margin
 
@@ -74,7 +74,7 @@ formScrollView.snp.makeConstraints { make in
 
 ## ⚡ 核心原则
 
-**统一使用 `LuxUtils.lux_systemNavStatusBarHeight()`，无需判断机型。**
+**统一使用 `host.json` → `utils.status_bar_nav_height` 表达式（原样粘贴），无需判断机型。**
 
 ---
 
@@ -91,7 +91,7 @@ formScrollView.snp.makeConstraints { make in
 
 **不需要再让 LLM 用导航栏 Y 坐标 / 页面总高度自己推算机型**。`is_sticky_bottom=true` 的节点就是要贴 `safeArea.bottom` 的吸底按钮。
 
-代码里仍然统一用 `LuxUtils.lux_systemNavStatusBarHeight()`，机型只作辅助判断（如 iPhone 8 没有 home indicator 就不用预留 34pt 安全区）。
+代码里仍然统一用 `/* host.utils.status_bar_nav_height */`，机型只作辅助判断（如 iPhone 8 没有 home indicator 就不用预留 34pt 安全区）。
 
 ---
 
@@ -101,7 +101,7 @@ formScrollView.snp.makeConstraints { make in
 // ✅ 推荐：统一写法，自动适配所有机型
 navigationView.snp.makeConstraints { make in
     make.top.leading.trailing.equalToSuperview()
-    make.height.equalTo(LuxUtils.lux_systemNavStatusBarHeight())
+    make.height.equalTo(/* host.utils.status_bar_nav_height */)
     // iPhone X: 返回 88 (44状态栏 + 44导航)
     // iPhone 8: 返回 64 (20状态栏 + 44导航)
 }
@@ -115,7 +115,7 @@ contentView.snp.makeConstraints { make in
 
 **为什么无需判断机型？**
 
-`LuxUtils.lux_systemNavStatusBarHeight()` 会根据当前设备自动返回正确高度：
+`host.utils.status_bar_nav_height` 表达式应由宿主实现按设备返回正确高度：
 
 ```objc
 // LuxUtils.m
@@ -307,7 +307,7 @@ private func setupConstraints() {
     // 1️⃣ 导航栏
     navigationView.snp.makeConstraints { make in
         make.top.leading.trailing.equalToSuperview()
-        make.height.equalTo(LuxUtils.lux_systemNavStatusBarHeight())
+        make.height.equalTo(/* host.utils.status_bar_nav_height */)
     }
     
     // 2️⃣ 步骤指示器（Figma: 导航栏下方 31pt）
@@ -352,7 +352,7 @@ navigationView.snp.makeConstraints { make in
 
 // ✅ 正确：自动适配
 navigationView.snp.makeConstraints { make in
-    make.height.equalTo(LuxUtils.lux_systemNavStatusBarHeight())
+    make.height.equalTo(/* host.utils.status_bar_nav_height */)
 }
 ```
 
@@ -441,5 +441,5 @@ figma-ios-playbook
 
 | 日期 | 版本 | 变更 |
 |------|------|------|
-| 2026-04-13 | v2.0 | 大幅精简：删除复杂的机型识别逻辑，统一使用 `LuxUtils.lux_systemNavStatusBarHeight()` |
+| 2026-04-13 | v2.0 | 大幅精简：删除复杂的机型识别逻辑，统一使用 `/* host.utils.status_bar_nav_height */` |
 | 2026-03-31 | v1.0 | 初始版本（1594 行） |

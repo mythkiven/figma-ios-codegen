@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Host project binding (non color/font/iconfont). Vanilla UIKit defaults. Copy examples/lux/host.json for Lux stack.",
+  "class_prefix": "",
+  "class_prefix_fallback": "App",
+  "bases": {
+    "view_controller": "UIViewController",
+    "collection_view_controller": "UICollectionViewController",
+    "table_view_controller": "UITableViewController",
+    "view": "UIView"
+  },
+  "base_is_objc": false,
+  "vc_required_overrides": [],
+  "navigation": {
+    "strategy": "system",
+    "custom_nav_class": null,
+    "custom_nav_item_class": null,
+    "hide_system_nav_when_custom": null
+  },
+  "utils": {
+    "screen_width": "UIScreen.main.bounds.width",
+    "status_bar_nav_height": "UIApplication.shared.statusBarFrame.height + 44",
+    "status_bar_height": "UIApplication.shared.statusBarFrame.height"
+  },
+  "layout_engine": "snapkit",
+  "interaction": "target_action",
+  "image_load_template": "sd_setImage(with: URL(string: {url}))"
+}
