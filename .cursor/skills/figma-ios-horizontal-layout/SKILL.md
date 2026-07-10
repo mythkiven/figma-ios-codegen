@@ -112,7 +112,7 @@ else:
 
 ```swift
 // 计算缩放比例
-let screenWidth = LuxUtils.lux_screenWidth()
+let screenWidth = /* host.utils.screen_width */
 let scale = (screenWidth - 32) / 343.0  // (屏幕宽 - 左右边距) / Figma 容器宽
 
 // 容器：动态宽度
@@ -174,7 +174,7 @@ let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout
 
 ```swift
 // 计算缩放比例
-let screenWidth = LuxUtils.lux_screenWidth()
+let screenWidth = /* host.utils.screen_width */
 let scale = (screenWidth - 20 - 8) / 347.0  // Figma 容器宽度
 
 // 容器：动态宽度
