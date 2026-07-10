@@ -72,12 +72,12 @@ _SIZE_FROM_NAME = re.compile(r"_(\d{2,3})$")
 
 
 def iconfont_host_binding(symbol: str, size_hint: int | None = None) -> dict[str, str]:
-    """可选工具：按旧 Lux/YR/CR/BX 规则生成宿主字段（仅用于维护 iconfont_map.json）。
+    """可选工具：按一套历史宿主规则生成 map 条目草稿（维护 iconfont_map 时用）。
 
     阶段 1 数据包 **不再**写入 lib_hint / objc_property / font_call。
-    阶段 2 请查 `.cursor/bindings/iconfont_map.json`。
+    阶段 2 只查 `.cursor/bindings/iconfont_map.json`。
 
-    规则（与历史 PROJECT_BINDING §3 一致，供导出 map 用）：
+    默认规则（可按宿主改写；`examples/lux` 沿用此约定）：
       - symbol 以 `bx_` 开头 → BXIconFont；属性前缀 `bx_icon`
       - symbol 以 `cr_` 开头 → CRIconFont；属性前缀 `icon`
       - 其余 → YRIconFont；属性前缀 `icon`

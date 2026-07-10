@@ -206,7 +206,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | `non_solid_fills` | 渐变退化成纯色（事故：编组 3 背景渐变） |
 | `non_solid_strokes` | 渐变边框消失（事故：编组 3 边框渐变） |
 | `with_effects` | 阴影漏画 |
-| `non_lux_fonts` | 自定义字体退化（事故：HYYaKuHei） |
+| `non_standard_fonts` | 自定义字体退化（事故：HYYaKuHei） |
 | `letter_spacing` | 字距漏读（事故：STEP.x .kern=-0.57） |
 | `non_normal_blend_modes` | 混合模式不对 |
 | `list_containers` ⭐ | UICollectionView 失效（事故：水平 5 品类 → UIScrollView，垂直 3 卡 → 被 bg 切图吃掉） |

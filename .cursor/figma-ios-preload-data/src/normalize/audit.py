@@ -10,7 +10,7 @@
   "non_solid_fills": [...],         # GRADIENT / IMAGE 填充
   "non_solid_strokes": [...],       # GRADIENT 边框
   "with_effects": [...],            # 阴影/模糊
-  "non_lux_fonts": [...],           # 非 LuxUIStyle 标准字体（如 HYYaKuHei）
+  "non_standard_fonts": [...],      # 非系统常见字体族（如 HYYaKuHei）；生成时查 font_map
   "letter_spacing": [...],          # 非 0 字距
   "non_normal_blend_modes": [...],  # 非 PASS_THROUGH/NORMAL 混合模式
   "list_containers": [...],         # _role.is_list_container=true 节点（必须 UICollectionView）
@@ -27,8 +27,8 @@ from __future__ import annotations
 
 from typing import Any
 
-# Lux 标准字体白名单（出自 figma-ios-lux-uistyle-mapping skill）；其余字体进入 non_lux_fonts
-LUX_STANDARD_FONTS = {
+# 系统常见字体族：不进 non_standard_fonts。其余自定义字体需查 font_map / UIFont(name:)。
+SYSTEM_FONT_FAMILIES = {
     "PingFang SC",
     "PingFangSC",
     "PingFang TC",
@@ -37,8 +37,8 @@ LUX_STANDARD_FONTS = {
     "Helvetica Neue",
     "DIN Alternate",
     "DINAlternate",
-    "DIN-Regular",  # 走 LuxUIStyle.dinAlternate
-    "DIN",          # Figma 里有时只填 "DIN"，仍走 dinAlternate
+    "DIN-Regular",  # 与 DIN Alternate 同族
+    "DIN",          # Figma 有时只填 "DIN"
 }
 
 NORMAL_BLEND_MODES = {None, "", "NORMAL", "PASS_THROUGH"}
@@ -104,7 +104,7 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
     non_solid_fills: list[dict[str, Any]] = []
     non_solid_strokes: list[dict[str, Any]] = []
     with_effects: list[dict[str, Any]] = []
-    non_lux_fonts: list[dict[str, Any]] = []
+    non_standard_fonts: list[dict[str, Any]] = []
     letter_spacing_list: list[dict[str, Any]] = []
     non_normal_blend_modes: list[dict[str, Any]] = []
     list_containers: list[dict[str, Any]] = []
@@ -182,19 +182,23 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 "must_use": "对应的 layer.shadow* 或 UIVisualEffectView",
             })
 
-        # 5. 非 Lux 标准字体
+        # 5. 非系统常见字体（自定义字体）
         font = n.get("font") or {}
         family = font.get("family")
-        if family and family not in LUX_STANDARD_FONTS:
-            non_lux_fonts.append({
+        if family and family not in SYSTEM_FONT_FAMILIES:
+            size = font.get("size")
+            non_standard_fonts.append({
                 "node_id": nid,
                 "name": name,
                 "type": ntype,
                 "font_family": family,
-                "font_size": font.get("size"),
+                "font_size": size,
                 "font_weight": font.get("weight"),
-                "must_use": f'UIFont(name: "{family}-XX", size: {font.get("size")}) ?? LuxUIStyle.lux_fXX_X()',
-                "forbidden": "禁止直接退化为 LuxUIStyle 默认字体（必须保留 family 名）",
+                "must_use": (
+                    f'查 `.cursor/bindings/font_map.json`；未命中则 '
+                    f'UIFont(name: "{family}-XX", size: {size}) ?? .systemFont(ofSize: {size})'
+                ),
+                "forbidden": "禁止丢弃 family 名、不查 font_map 就直接用系统默认字体",
             })
 
         # 6. letter_spacing 非 0
@@ -304,7 +308,8 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
             if _sticky_side == "top":
                 must_apply = (
                     "view.snp.top.equalTo(safeAreaLayoutGuide.snp.top) "
-                    "（或 LuxUtils.lux_systemNavStatusBarHeight 下沿），height 取 Figma 实测值"
+                    "（或 host.utils.status_bar_nav_height 下沿，见 bindings/host.json），"
+                    "height 取 Figma 实测值"
                 )
                 sibling_rule = (
                     "同父兄弟节点中位于本节点之下的「主内容区/列表」，"
@@ -363,7 +368,7 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "non_solid_fills_count": len(non_solid_fills),
         "non_solid_strokes_count": len(non_solid_strokes),
         "with_effects_count": len(with_effects),
-        "non_lux_fonts_count": len(non_lux_fonts),
+        "non_standard_fonts_count": len(non_standard_fonts),
         "letter_spacing_count": len(letter_spacing_list),
         "non_normal_blend_modes_count": len(non_normal_blend_modes),
         "list_containers_count": len(list_containers),
@@ -377,7 +382,7 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
             + len(non_solid_fills)
             + len(non_solid_strokes)
             + len(with_effects)
-            + len(non_lux_fonts)
+            + len(non_standard_fonts)
             + len(letter_spacing_list)
             + len(non_normal_blend_modes)
             + len(list_containers)
@@ -392,7 +397,7 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "non_solid_fills": non_solid_fills,
         "non_solid_strokes": non_solid_strokes,
         "with_effects": with_effects,
-        "non_lux_fonts": non_lux_fonts,
+        "non_standard_fonts": non_standard_fonts,
         "letter_spacing": letter_spacing_list,
         "non_normal_blend_modes": non_normal_blend_modes,
         "list_containers": list_containers,

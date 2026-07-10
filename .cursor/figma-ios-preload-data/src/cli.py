@@ -102,7 +102,7 @@ def main() -> int:
         print(f"  非 SOLID 填充       : {audit.get('non_solid_fills_count', 0)}")
         print(f"  非 SOLID 边框       : {audit.get('non_solid_strokes_count', 0)}")
         print(f"  阴影/模糊 effects   : {audit.get('with_effects_count', 0)}")
-        print(f"  非 Lux 标准字体     : {audit.get('non_lux_fonts_count', 0)}")
+        print(f"  非标准字体         : {audit.get('non_standard_fonts_count', 0)}")
         print(f"  非 0 字距           : {audit.get('letter_spacing_count', 0)}")
         print(f"  非 NORMAL 混合模式  : {audit.get('non_normal_blend_modes_count', 0)}")
         print(f"  列表容器(必CV)     : {audit.get('list_containers_count', 0)}")

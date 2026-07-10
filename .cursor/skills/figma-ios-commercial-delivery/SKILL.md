@@ -156,7 +156,7 @@ for nid, n in d['nodes'].items():
 | `non_solid_fills[].node_id`（IMAGE） | `UIImage(named:)` 引用 `assets/ios/manifest.json` 里的资源 | **资源未挂** |
 | `non_solid_strokes[].node_id` | `CAShapeLayer` mask + `CAGradientLayer` 实现渐变边框 | **边框未实现** |
 | `with_effects[].node_id` | `layer.shadow*` 或 `UIVisualEffectView` | **阴影未实现** |
-| `non_lux_fonts[].node_id` | `UIFont(name: "<family>-XX", size: ...)` 带 fallback | **字体退化** |
+| `non_standard_fonts[].node_id` | 查 `font_map`；未命中则 `UIFont(name:)` + systemFont fallback | **字体退化** |
 | `letter_spacing[].node_id` | `NSAttributedString` `.kern = <value>` | **字距漏读** |
 | `non_normal_blend_modes[].node_id` | `CALayer.compositingFilter = ...` 或自绘 | **混合模式未实现** |
 | `list_containers[].node_id`（⭐红线） | `UICollectionView`（按 `scroll_axis` 选 horizontal/vertical FlowLayout） | **列表退化** |

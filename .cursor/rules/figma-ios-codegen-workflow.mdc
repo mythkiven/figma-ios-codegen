@@ -347,7 +347,7 @@ python3 -m src.cli "<figma_url>" \
 | `non_solid_fills` | `GRADIENT_LINEAR/RADIAL/IMAGE` 填充。漏读 → 渐变退化成纯色、IMAGE 漏挂图 |
 | `non_solid_strokes` | 渐变边框。漏读 → 边框消失或退化成纯色 |
 | `with_effects` | 阴影/模糊。漏读 → 缺投影 |
-| `non_lux_fonts` | 非标准/特殊字体（历史字段名）。漏读 → 字重/字形错；生成时仍查 font_map |
+| `non_standard_fonts` | 非系统常见字体族。漏读 → 字重/字形错；生成时查 font_map |
 | `letter_spacing` | 非 0 字距。漏读 → 排版差几个像素 |
 | `non_normal_blend_modes` | 非 NORMAL 混合模式。漏读 → 颜色叠加不对 |
 | `list_containers` | `_role.is_list_container=true` 的节点。漏读 → 用 UIScrollView/UIView 偷懒，列表语义丢失（事故：水平 5 品类、垂直 3 卡） |
