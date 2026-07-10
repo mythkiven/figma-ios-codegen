@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "description": "MK host binding example (unified MK* APIs). Copy from examples/lux/ or edit in place.",
+  "description": "MK host binding example (unified MK* APIs). Copy from examples/mk/ or edit in place.",
   "class_prefix": "MK",
   "class_prefix_fallback": "MK",
   "bases": {

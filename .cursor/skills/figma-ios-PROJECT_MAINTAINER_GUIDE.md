@@ -4,7 +4,7 @@
 >
 > **Agent 代码生成不读此文件**——Agent 只读各 `SKILL.md`（有 frontmatter 的才是 Agent Skill）。
 >
-> **注意**：下文历史变更记录里可能仍出现 Lux / YRIconFont 等旧类名；**现行权威配置是 `.cursor/bindings/`**（host + 三张 map）。移植时改 JSON，不要按旧文「改 skill 里的类名」操作。
+> **注意**：现行权威配置是 `.cursor/bindings/`（host + 三张 map，统一 **MK** 前缀）。移植时改 JSON，不要在 skill 里写死宿主类名。
 
 ---
 
@@ -458,7 +458,7 @@ get_code_connect(fileKey, nodeId)
 
 #### 6. Dynamic Type 支持
 
-Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adjustsFontForContentSizeCategory = true`，字体用 `UIFont.preferredFont(forTextStyle:)` 而非固定 `lux_f*`。
+Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adjustsFontForContentSizeCategory = true`，字体用 `UIFont.preferredFont(forTextStyle:)` 而非固定 `mk_f*`。
 
 **当前缺口**：`figma-ios-design-token-mapping` 只做静态字号映射，没有 Dynamic Type 策略。
 
@@ -486,20 +486,21 @@ Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adj
 
 把 LLM 本来做不稳的「机械活」下沉到脚本层，LLM 只剩「生成代码 + 带 `// Figma node:` 注释」的语义活。
 
-### ✅ iconfont host binding 预计算
+### ✅ iconfont host binding 预计算（历史；阶段 1 已不再写入）
 
-Phase 1 产物 `design.json[node].iconfont` 新增 3 个预算字段：
+阶段 1 **不再**往 `design.json` 写 `lib_hint` / `objc_property` / `font_call`。阶段 2 只查 `.cursor/bindings/iconfont_map.json`（当前示例为 `MKIconFont`）。
+
+维护 map 时可用 `iconfont_detector.iconfont_host_binding` 生成草稿字段：
 
 | 字段 | 含义 | 示例 |
 |---|---|---|
-| `lib_hint` | 目标字体库 | `"YRIconFont"` / `"CRIconFont"` / `"BXIconFont"` |
-| `objc_property` | Pascal 化的 OC 属性名 | `"IconArrowRight16"` |
-| `font_call` | 可直接复制的 Swift 字号调用 | `"YRIconFont.newIconFont(withSize: 24)"` |
+| `lib_hint` | 目标字体库 | `"MK"` |
+| `objc_property` | 属性名 | `"mk_icon_arrow_right_16"` |
+| `font_call` | Swift 字号调用 | `"MKIconFont.iconFont(withSize: 24)"` |
 
 - 规则源点：`figma-ios-preload-data/src/normalize/iconfont_detector.py::iconfont_host_binding`
-- 评论修正 symbol 时（`icon_correction`）同步重算：见 `pipeline._apply_icon_corrections`
-- 单测：`tests/test_iconfont_detector.py::test_host_binding` + `tests/test_data_package_smoke.py`
-- LLM 侧：`figma-ios-iconfont-mapping/SKILL.md` 已改为"直接读这 3 个字段，禁止 Pascal 化"
+- 单测：`tests/test_iconfont_detector.py::test_host_binding`
+- LLM 侧：`figma-ios-iconfont-mapping/SKILL.md` — 查 `iconfont_map.json`，禁止臆造属性名
 
 ### ✅ 两套对账工具 CLI 化
 
@@ -560,8 +561,8 @@ Phase 1 产物 `design.json[node].iconfont` 新增 3 个预算字段：
 `tools/` 目录再加几个脚本，driver 都自动跑：
 
 1. **`assets_check.py`** — 校验 `UIImage(named:)` 引用的 asset 都在 `Assets.xcassets/` 实际存在；反向校验 imageset 都被引用（无用切图警告）
-2. **`iconfont_check.py`** — 校验代码里 `YRIconFont.XxxIcon` / `BXIconFont.XxxIcon` 的 property 名都能在 `design.json[node].iconfont.objc_property` 找到；反之 audit 里所有 iconfont 节点都有对应调用
-3. **`luxstyle_check.py`** — 校验没有裸 `UIColor(red:...)` / `UIFont(name:)`（除非注释里明确写了豁免理由）
+2. **`iconfont_check.py`** — 校验代码里 `MKIconFont.shared().mk_*`（或 map value）都能在 `iconfont_map.json` / 数据包 `symbol` 对上；反之 audit 里所有 iconfont 节点都有对应调用
+3. **`token_check.py`** — 校验没有裸 `UIColor(red:...)` / `UIFont(name:)`（除非注释里明确写了豁免理由；应走 color/font_map）
 4. **`lint_check.py`** — 跑 `swiftformat --lint` / `swiftlint`（如宿主装了），把 style 违反项也列入 `_lint_report.md`
 
 每个脚本都走"Markdown 报告 + 退出码 0/1/2"的统一 shape，方便后续接 MCP server / CI。

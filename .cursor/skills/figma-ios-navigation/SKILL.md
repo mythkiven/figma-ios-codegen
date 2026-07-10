@@ -105,7 +105,7 @@ class <P>XxxViewController: UIViewController {  // bases.view_controller
 
 使用 `host.navigation.custom_nav_class` / `custom_nav_item_class`，尺寸用 `utils.screen_width` 与 `utils.status_bar_nav_height`（**原样粘贴表达式**）。
 
-示意（类名来自 host，勿写死 Lux）：
+示意（类名来自 host，勿写死宿主类名）：
 
 ```swift
 class <P>XxxViewController: /* bases.view_controller */ {
@@ -134,7 +134,7 @@ class <P>XxxViewController: /* bases.view_controller */ {
 }
 ```
 
-企业示例配置见 `bindings/examples/lux/host.json`（含自定义导航类与 VC overrides）。
+企业示例配置见 `bindings/examples/mk/host.json`（含自定义导航类与 VC overrides）。
 
 ### 左右位置
 

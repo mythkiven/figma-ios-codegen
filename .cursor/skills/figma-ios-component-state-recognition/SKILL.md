@@ -183,7 +183,7 @@ private func updateAppearance() {
 | **❌ 跨组件复用颜色（最常见）** | 从 `design.json[node]` 读取该组件自己的颜色 | 品类 Cell 错误复用了性别按钮的文本颜色 |
 | **❌ 数据包缺少节点文本颜色** | 标注 TODO + 在 README "待人工确认" 列出，向 figma-ios-preload-data 反馈 | SYMBOL 节点 TEXT 颜色丢失 |
 | 所有按钮用相同样式，忽略状态差异 | 在 `updateAppearance()` 中根据 `isButtonSelected` 分支处理 | |
-| 字体不随状态变化（固定 Regular）| 已选中用 `lux_f*_m()`，未选中用 `lux_f*()` | |
+| 字体不随状态变化（固定 Regular）| 已选中用 `mk_f*_m()`，未选中用 `mk_f*()` | |
 | 边框始终存在 | 未选中时设 `borderWidth = 0` | |
 | `configure()` 中未调用 `updateAppearance()` | 每次更新 `isButtonSelected` 后必须调用 | |
 

@@ -6,7 +6,7 @@
 跨项目接入：
 
 ```bash
-cp .cursor/bindings/examples/lux/*.json .cursor/bindings/   # 或自建 map/host
+cp .cursor/bindings/examples/mk/*.json .cursor/bindings/   # 或自建 map/host
 ```
 
 详见 [bindings/README.md](../bindings/README.md)。
@@ -91,7 +91,7 @@ Skill：[design-token-mapping](./figma-ios-design-token-mapping/SKILL.md)、[ico
 ## 5. 接入清单
 
 1. 改 `bindings/host.json`（前缀、基类、导航、utils）
-2. 改三张 `*_map.json`（或从 `examples/lux/` 复制）
+2. 改三张 `*_map.json`（或从 `examples/mk/` 复制）
 3. `python3 -m src.cli --self-check-only`（preload-data）
 
 数据包字段语义与项目无关，无需改。

@@ -13,10 +13,10 @@
 | `iconfont_map.json` | symbol → `{font,text}` | `MKIconFont.shared().mk_*` |
 | `host.json` | 基类、前缀、导航、utils | `MK` / `MKBase*` |
 
-`examples/lux/` 为同内容备份（历史目录名），便于对照或重置：
+`examples/mk/` 为同内容备份，便于对照或重置：
 
 ```bash
-cp examples/lux/*.json .
+cp examples/mk/*.json .
 ```
 
 ## 查表规则（颜色 / 字体 / iconfont）

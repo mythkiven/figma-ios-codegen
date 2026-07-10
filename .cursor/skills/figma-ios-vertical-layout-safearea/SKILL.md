@@ -119,7 +119,7 @@ contentView.snp.makeConstraints { make in
 
 ```objc
 // host.utils 提供的导航总高表达式（示例）
-+ (CGFloat)lux_systemNavStatusBarHeight {
++ (CGFloat)mk_systemNavStatusBarHeight {
     CGFloat statusBarHeight = [UIApplication sharedApplication].statusBarFrame.size.height;
     CGFloat navBarHeight = 44;
     return statusBarHeight + navBarHeight;

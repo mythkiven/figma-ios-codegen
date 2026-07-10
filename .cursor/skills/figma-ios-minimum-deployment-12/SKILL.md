@@ -9,7 +9,7 @@ description: >-
 
 # 最低系统：iOS 12
 
-本仓库产出、或按 Figma/Lux 规范生成的 **Swift / Objective-C** 界面代码，**部署目标最低为 iOS 12.0**，除非用户显式提高版本。
+本仓库产出、或按 Figma/MK 规范生成的 **Swift / Objective-C** 界面代码，**部署目标最低为 iOS 12.0**，除非用户显式提高版本。
 
 ## Swift：禁止或需封装的 API（常见）
 

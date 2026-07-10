@@ -152,7 +152,7 @@ for nid, n in d['nodes'].items():
 | audit 字段 | 必须在代码中能找到 | 缺失则视为 |
 |---|---|---|
 | `non_default_opacity[].node_id` | `view.alpha = <opacity>` 在该节点对应 view 上 | **样式未实现** |
-| `non_solid_fills[].node_id`（GRADIENT） | `CAGradientLayer` / `applyGradient` / `CRGradientView` 等 | **样式未实现** |
+| `non_solid_fills[].node_id`（GRADIENT） | `CAGradientLayer` / `applyGradient` / `MKGradientView` 等 | **样式未实现** |
 | `non_solid_fills[].node_id`（IMAGE） | `UIImage(named:)` 引用 `assets/ios/manifest.json` 里的资源 | **资源未挂** |
 | `non_solid_strokes[].node_id` | `CAShapeLayer` mask + `CAGradientLayer` 实现渐变边框 | **边框未实现** |
 | `with_effects[].node_id` | `layer.shadow*` 或 `UIVisualEffectView` | **阴影未实现** |

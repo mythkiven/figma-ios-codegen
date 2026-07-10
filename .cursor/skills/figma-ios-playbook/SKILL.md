@@ -3,7 +3,7 @@ name: figma-ios-playbook
 description: >-
   Entry point for Figma → iOS UIKit/Swift code in this repo. Three-phase workflow:
   phase 1 runs figma-ios-preload-data to produce a unified data package; phase 2 (this playbook)
-  consumes it via linked specialized skills (Lux tokens, iOS 12, node conventions,
+  consumes it via linked specialized skills (MK tokens, iOS 12, node conventions,
   SnapKit layout) to emit **baseline UI code** — visual/layout fidelity at 100%, data
   is mock, business logic stubbed behind `// TODO(阶段3): ...` markers. Phase 3
   (PRD + API-doc rewrite into production code) is OUT OF SCOPE. Use when generating
@@ -110,7 +110,7 @@ driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 
 ## ⛔ ViewController 强制要求（读 host.json）
 
 1. 基类 = `bindings/host.json` → `bases.view_controller`（等）
-2. 若 `vc_required_overrides` **非空**：每个生成的 VC 必须按模板实现（见 `host.json` / `examples/lux`）；`{has_custom_nav}` 按本页是否自定义导航替换
+2. 若 `vc_required_overrides` **非空**：每个生成的 VC 必须按模板实现（见 `host.json` / `examples/mk`）；`{has_custom_nav}` 按本页是否自定义导航替换
 3. 若列表为空（vanilla）：**不**强制公司钩子方法
 
 详见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md) §一、[PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md)。
