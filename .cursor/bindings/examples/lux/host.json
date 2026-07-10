@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
-  "description": "Lux / company host binding example. cp to ../../host.json to activate.",
-  "class_prefix": "Ypp",
-  "class_prefix_fallback": "Ypp",
+  "description": "MK host binding example (unified MK* APIs). Copy from examples/lux/ or edit in place.",
+  "class_prefix": "MK",
+  "class_prefix_fallback": "MK",
   "bases": {
-    "view_controller": "LuxBaseViewController",
-    "collection_view_controller": "LuxBaseCollectionViewController",
-    "table_view_controller": "LuxBaseTableViewController",
+    "view_controller": "MKBaseViewController",
+    "collection_view_controller": "MKBaseCollectionViewController",
+    "table_view_controller": "MKBaseTableViewController",
     "view": "UIView"
   },
   "base_is_objc": true,
@@ -19,14 +19,14 @@
   ],
   "navigation": {
     "strategy": "custom",
-    "custom_nav_class": "LuxNavigationView",
-    "custom_nav_item_class": "LuxNavBarItem",
+    "custom_nav_class": "MKNavigationView",
+    "custom_nav_item_class": "MKNavBarItem",
     "hide_system_nav_when_custom": "isHideNavigationWhenPush"
   },
   "utils": {
-    "screen_width": "LuxUtils.lux_screenWidth()",
-    "status_bar_nav_height": "LuxUtils.lux_systemNavStatusBarHeight()",
-    "status_bar_height": "LuxUtils.lux_systemStatusBarHeight()"
+    "screen_width": "MKUtils.mk_screenWidth()",
+    "status_bar_nav_height": "MKUtils.mk_systemNavStatusBarHeight()",
+    "status_bar_height": "MKUtils.mk_systemStatusBarHeight()"
   },
   "layout_engine": "snapkit",
   "interaction": "rxswift",

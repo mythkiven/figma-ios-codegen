@@ -98,35 +98,32 @@ def test_negatives():
 def test_host_binding():
     print("\n[宿主映射：lib_hint / objc_property / font_call]")
 
-    # YR 默认主库
     yr = iconfont_host_binding("icon_next_12", 12)
-    assert yr["lib_hint"] == "YR", yr
-    assert yr["objc_property"] == "iconIcon_next_12", yr
-    assert yr["font_call"] == "YRIconFont.newIconFont(withSize: 12)", yr
-    print(f"  ✅ YR: icon_next_12 → {yr['objc_property']} / {yr['font_call']}")
+    assert yr["lib_hint"] == "MK", yr
+    assert yr["objc_property"] == "mk_icon_next_12", yr
+    assert yr["font_call"] == "MKIconFont.iconFont(withSize: 12)", yr
+    print(f"  ✅ MK: icon_next_12 → {yr['objc_property']} / {yr['font_call']}")
 
-    # CR：cr_ 前缀 → CRIconFont，属性前缀仍是 icon
     cr = iconfont_host_binding("cr_icon_people_12", 12)
-    assert cr["lib_hint"] == "CR", cr
-    assert cr["objc_property"] == "iconCr_icon_people_12", cr
-    assert cr["font_call"] == "CRIconFont.iconFont(withSize: 12)", cr
-    print(f"  ✅ CR: cr_icon_people_12 → {cr['objc_property']}")
+    assert cr["lib_hint"] == "MK", cr
+    assert cr["objc_property"] == "mk_icon_people_12", cr
+    assert cr["font_call"] == "MKIconFont.iconFont(withSize: 12)", cr
+    print(f"  ✅ MK: cr_icon_people_12 → {cr['objc_property']}")
 
-    # BX：bx_ 前缀 → 属性前缀 bx_icon（比 YR/CR 多一层）
     bx = iconfont_host_binding("bx_iconfont_14_arrow_left", 14)
-    assert bx["lib_hint"] == "BX", bx
-    assert bx["objc_property"] == "bx_iconBx_iconfont_14_arrow_left", bx
-    assert bx["font_call"] == "BXIconFont.iconFont(withSize: 14)", bx
-    print(f"  ✅ BX: bx_iconfont_14_arrow_left → {bx['objc_property']}")
+    assert bx["lib_hint"] == "MK", bx
+    assert bx["objc_property"] == "mk_iconfont_14_arrow_left", bx
+    assert bx["font_call"] == "MKIconFont.iconFont(withSize: 14)", bx
+    print(f"  ✅ MK: bx_iconfont_14_arrow_left → {bx['objc_property']}")
 
-    # BX nav 场景，确保保留所有字符
     bx_nav = iconfont_host_binding("bx_iconfont_nav_30_back", 30)
-    assert bx_nav["objc_property"] == "bx_iconBx_iconfont_nav_30_back", bx_nav
+    assert bx_nav["objc_property"] == "mk_iconfont_nav_30_back", bx_nav
 
     # 缺 size_hint 时仍应产出字段，但 font_call 留 <size> 占位
     fallback = iconfont_host_binding("icon_only")
     assert fallback["font_call"].endswith("<size>)"), fallback
-    assert fallback["lib_hint"] == "YR"
+    assert fallback["lib_hint"] == "MK"
+    assert fallback["objc_property"] == "mk_icon_only", fallback
 
     # 空 symbol → 空 dict（不产出错误字段）
     assert iconfont_host_binding("") == {}

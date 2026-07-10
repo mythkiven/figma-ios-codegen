@@ -72,37 +72,35 @@ _SIZE_FROM_NAME = re.compile(r"_(\d{2,3})$")
 
 
 def iconfont_host_binding(symbol: str, size_hint: int | None = None) -> dict[str, str]:
-    """可选工具：按一套历史宿主规则生成 map 条目草稿（维护 iconfont_map 时用）。
+    """可选工具：按统一 MK 规则生成 map 条目草稿（维护 iconfont_map.json 时用）。
 
     阶段 1 数据包 **不再**写入 lib_hint / objc_property / font_call。
     阶段 2 只查 `.cursor/bindings/iconfont_map.json`。
 
-    默认规则（可按宿主改写；`examples/lux` 沿用此约定）：
-      - symbol 以 `bx_` 开头 → BXIconFont；属性前缀 `bx_icon`
-      - symbol 以 `cr_` 开头 → CRIconFont；属性前缀 `icon`
-      - 其余 → YRIconFont；属性前缀 `icon`
-      - 帕斯卡化：symbol 首字母大写，其余原样保留
-      - 字体类方法：YR=`newIconFont`；CR/BX=`iconFont`
+    默认规则（与当前 bindings 的 MK 约定一致）：
+      - 类：`MKIconFont`；单例：`shared()`；字号：`iconFont(withSize:)`
+      - 属性：`mk_` + symbol（去掉常见库前缀后的语义段，见实现）
     """
     s = (symbol or "").strip()
     if not s:
         return {}
-    if s.startswith("bx_"):
-        lib = "BX"
-        prop = "bx_icon" + (s[0].upper() + s[1:])
-    elif s.startswith("cr_"):
-        lib = "CR"
-        prop = "icon" + (s[0].upper() + s[1:])
+    # 属性：尽量贴近 bindings 里已有的 mk_* 命名
+    rest = s
+    for prefix in ("bx_", "cr_", "yr_", "icon_"):
+        if rest.startswith(prefix) and prefix != "icon_":
+            rest = rest[len(prefix) :]
+            break
+    if rest.startswith("icon_"):
+        prop = f"mk_{rest}"
+    elif rest.startswith("mk_"):
+        prop = rest
     else:
-        lib = "YR"
-        prop = "icon" + (s[0].upper() + s[1:])
-    cls = f"{lib}IconFont"
+        prop = f"mk_{rest}"
     size_part = str(size_hint) if size_hint else "<size>"
-    font_method = "newIconFont" if lib == "YR" else "iconFont"
     return {
-        "lib_hint": lib,
+        "lib_hint": "MK",
         "objc_property": prop,
-        "font_call": f"{cls}.{font_method}(withSize: {size_part})",
+        "font_call": f"MKIconFont.iconFont(withSize: {size_part})",
     }
 
 
