@@ -1,15 +1,21 @@
-# Figma → iOS UIKit Skills
+# Figma → iOS UIKit（Agent Skills）
 
-开源范围：**仅 `.cursor/`**（skills + rules + 阶段 1 数据包工具）。
+把 Figma 设计稿变成 **基础 UIKit 代码** 的开源工具包：阶段 1 用 Python 预解析出数据包，阶段 2 用 Cursor / Claude / Codex 等 Agent 按 skills 生成 Swift。
 
-公司内部的 CLI driver、内网缓存代理、Pod 同步脚本等**不在本仓库**。
+> **本仓库不是 MCP server。** 目录名若含 `mcp` 仅为历史命名；默认用法是本地 CLI + Agent skills。可选的 `fetch_figma_design` MCP 需自行实现（见 `docs/MCP_INTERFACE.md`）。
+
+开源范围：`.cursor/`（skills、rules、bindings、预解析 CLI）+ 根目录 Agent 入口（`AGENTS.md` / `CLAUDE.md`）。  
+公司内部的 driver、内网代理、Pod 同步等**不在本仓库**。
+
+许可证：[MIT](./LICENSE)
 
 ## 目录
 
 ```
 .cursor/
-├── skills/                  # Figma → iOS 代码生成 skills（核心）
-├── rules/                   # 工作流规则（全量还原、双路径等）
+├── skills/                  # Figma → iOS 代码生成 skills
+├── rules/                   # 工作流规则（与 AGENTS.md 对齐）
+├── bindings/                # 宿主定制（host + color/font/iconfont map）
 ├── figma-ios-preload-data/  # 阶段 1：Figma URL → 规范化数据包（零 LLM）
 └── config/                  # 评论安全等辅助配置
 ```
@@ -34,12 +40,12 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 
 ## 宿主绑定
 
-跨项目复用时改 `.cursor/bindings/`（**当前已填入企业示例映射**，见 `examples/lux/`）：
+跨项目复用时改 `.cursor/bindings/`（当前默认含一份企业示例映射，备份见 `examples/lux/`）：
 
 1. `color_map.json` / `font_map.json` / `iconfont_map.json` — 命中输出代码，未命中 UIKit
 2. `host.json` — 基类、类前缀、导航策略、屏宽工具等
 
-备份副本：`bindings/examples/lux/`。说明见 `bindings/README.md`。
+说明见 `bindings/README.md`。换宿主时改这些 JSON，或从空 map + UIKit host 起步。
 
 ## 安全
 

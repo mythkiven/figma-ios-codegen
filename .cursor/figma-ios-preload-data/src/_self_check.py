@@ -1,19 +1,17 @@
-"""figma-data-mcp 启动自检。
+"""figma-ios-preload-data 启动自检。
 
 在 CLI 入口启动时跑一次，确保所有「必需子模块」都存在且可 import。
-任何缺失立刻 fail，并打印**确切**的修复指引——不让下游 LLM 自己瞎猜或重写。
+任何缺失立刻 fail，并打印确切的修复指引——不让下游 LLM 自己瞎猜或重写。
 
 为什么要这么做？
-- hub 仓库历史上发生过：`.gitignore` 写了裸 `cache/`，把 `src/cache/` 一起 ignore 掉，
-  导致 Pod 工程从 hub clone 下来时缺关键模块；
-- 缺模块时 ImportError 的报错信息容易被下游 agent 误诊为「LLM 重写补一份」，
-  造成更严重的隐蔽 bug（哈希算法/字段结构悄悄变化）；
-- 通过显式清单 + 自检，把「缺什么」从模糊的 ImportError 变成强定位 + 强告警。
+- 历史上 `.gitignore` 写过裸 `cache/`，把 `src/cache/` 一起 ignore 掉，导致缺关键模块；
+- 缺模块时 ImportError 易被 agent 误诊为「LLM 重写补一份」，造成隐蔽 bug；
+- 通过显式清单 + 自检，把「缺什么」变成强定位 + 强告警。
 
 维护规则：
 - 新增子模块时，在 REQUIRED_MODULES 末尾追加一行；
 - 删除子模块时，同步删本清单；
-- 这个清单是 hub 的「自我合约」，CI 可以用 `python3 -m src._self_check` 单独跑。
+- CI 可用 `python3 -m src.cli --self-check-only` 或本模块单独跑。
 """
 
 from __future__ import annotations

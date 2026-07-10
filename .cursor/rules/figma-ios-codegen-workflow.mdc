@@ -136,9 +136,9 @@ alwaysApply: true
 
 ---
 
-# ⛔ 废弃路径登记（多仓同步场景）
+# 路径变更提示
 
-若你把本目录同步到多个下游工程：重命名 / 删除 skill 或 `figma-ios-preload-data` 下路径时，应在同步清单里登记旧相对路径并清理下游残留，避免新旧并存。**单仓使用可忽略本节。**
+若你把本目录同步到多个工程：重命名 / 删除 skill 或 `figma-ios-preload-data` 时，清理下游旧路径，避免新旧并存。**单仓使用可忽略。**
 
 ---
 
@@ -154,15 +154,13 @@ alwaysApply: true
 
 ```bash
 # 自动定位仓库根（优先 git，否则用 PWD）
-# ⚠️ 远程服务器沙盒无 git 仓库，WORKSPACE_ROOT 退化为 pwd。
-#    前提：服务器以"方式 A"部署 .cursor/（即 pwd 为 .cursor/ 的上级目录）。
-#    若 pwd 不确定，请在服务器环境预先 export FIGMA_DATA_MCP_DIR=<绝对路径>。
+# 沙盒无 git 或 cwd 不确定时：预先 export FIGMA_DATA_MCP_DIR=<preload 绝对路径>
 WORKSPACE_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 # 候选路径，按优先级依次检查：
-# 1. 显式 env var（服务器沙盒推荐，彻底绕开路径推算）
-# 2. .cursor/figma-ios-preload-data（标准新布局，本地 Cursor + 方式 A 远程 Agent）
-# 3. 根目录旧路径（向后兼容尚未同步新布局的 Pod 仓）
+# 1. 显式 env var（推荐，绕开路径推算）
+# 2. .cursor/figma-ios-preload-data（本仓标准布局）
+# 3. 仓库根下的 figma-ios-preload-data（兼容旧布局）
 if [ -n "$FIGMA_DATA_MCP_DIR" ] && [ -f "$FIGMA_DATA_MCP_DIR/src/cli.py" ]; then
     DATA_MCP_DIR="$FIGMA_DATA_MCP_DIR"
 elif [ -f "$WORKSPACE_ROOT/.cursor/figma-ios-preload-data/src/cli.py" ]; then
@@ -192,9 +190,10 @@ python3 -m src.cli "<figma_url>" \
 
 **前置依赖**：系统 `python3` 即可（项目零第三方依赖，无需 venv / pip install）。
 
-#### 🅑 MODE=mcp（`.cursor/figma-ios-preload-data/` 不存在）→ 调用 MCP 工具
+#### 🅑 MODE=mcp（本仓未自带 MCP server，可选）→ 调用外部 MCP 工具
 
-调用 MCP 工具 `fetch_figma_design`（接口契约见 `.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`，未来在外部 MCP server 上实现）：
+仅当本地没有 preload CLI，且你**已自建/注册**提供 `fetch_figma_design` 的 MCP server 时使用。  
+接口契约见 `.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`（本开源包默认走 MODE=local）。
 
 ```jsonc
 // 工具调用入参
@@ -208,7 +207,7 @@ python3 -m src.cli "<figma_url>" \
 
 返回值结构与本地 CLI 一致（`data_dir` + `manifest.summary` + `warnings`），后续步骤完全相同。
 
-**MCP 工具未注册时**：提示用户「未发现 `.cursor/figma-ios-preload-data/` 目录，且未配置 `fetch_figma_design` MCP 工具，请二选一安装后重试」，**不要**降级回滚到旧的 `mcp_figma` / 直接调 Figma REST API 的方式。
+**既无 preload 目录、又无 MCP 时**：提示用户安装本仓的 `.cursor/figma-ios-preload-data/`（或设置 `FIGMA_DATA_MCP_DIR`），**不要**降级为 Agent 直接调 Figma REST API。
 
 ### Step 3：解析输出
 
@@ -238,7 +237,7 @@ python3 -m src.cli "<figma_url>" \
 | 执行方式 | shell 跑 `python3 -m src.cli` | 调用 MCP 工具 `fetch_figma_design` |
 | 数据包格式 | 完全一致（schema_version=1.0.0） | 完全一致 |
 | 阶段 2 消费方式 | 完全一致（读 `data_dir/*.json`） | 完全一致 |
-| 适用场景 | 本地 Cursor / 远程 Agent 方式 A（设 env var 最稳，不设则依赖 pwd 推算） | 不部署 figma-ios-preload-data / 纯 SaaS 场景 |
+| 适用场景 | 本仓默认：本地 CLI（设 `FIGMA_DATA_MCP_DIR` 最稳） | 可选：自建 MCP，本仓不附带 server |
 
 **核心承诺**：阶段 2 的 skill 与"哪条路径"完全无关，只认数据包文件本身。
 
@@ -292,7 +291,7 @@ python3 -m src.cli "<figma_url>" \
 
 | 失败原因 | 处置 |
 |---|---|
-| **`.cursor/figma-ios-preload-data/` 不存在 且 MCP 工具未注册** | 提示用户三选一：①确认 `.cursor/figma-ios-preload-data/` 目录已同步（hub sync 后应自动存在）；②在服务器环境设置 `export FIGMA_DATA_MCP_DIR=<绝对路径>`；③在 `.cursor/mcp.json` 注册提供 `fetch_figma_design` 工具的 MCP server。**禁止**降级到任何旧实现 |
+| **`.cursor/figma-ios-preload-data/` 不存在 且 MCP 未配置** | 提示用户：①确认本仓含 `.cursor/figma-ios-preload-data/`；②或 `export FIGMA_DATA_MCP_DIR=<绝对路径>`；③或自建并注册 `fetch_figma_design` MCP。**禁止** Agent 直接调 Figma REST API |
 | `URL 缺少 node-id 参数` | 提示用户：在 Figma 中**点击目标画板/Frame**，然后右上角 `Share → Copy link`，复制出来的 URL 才会带 `?node-id=...`；不要直接复制浏览器地址栏空打开的 URL |
 | `URL 是 FigJam (board) 或 Figma Make` | 当前不支持，仅支持 `figma.com/design/...` 和 `figma.com/file/...`；提示用户改用对应 design 文件 |
 | `FIGMA_TOKEN 未配置`（仅 MODE=local） | 修改 `.cursor/figma-ios-preload-data/config.json` 的 `figma_tokens` |
@@ -305,31 +304,31 @@ python3 -m src.cli "<figma_url>" \
 
 ## 1.5 诊断纪律（强制）⛔
 
-`figma-ios-preload-data/` 是受 hub 单点维护的项目，**禁止 agent 在出错时"自己写补丁修源码"**。常见反模式：
+`.cursor/figma-ios-preload-data/` 由本仓库维护。**禁止 agent 在出错时用 LLM「写补丁修源码」**。常见反模式：
 
-❌ **禁止**：CLI 报错 → agent 看到 `ImportError: No module named 'src.cache.store'` 之类 → 推断"模块缺失" → 用 LLM 重新生成 `store.py` 覆盖原文件。
+❌ **禁止**：CLI 报错 → 看到 `ImportError: No module named 'src.cache.store'` → 推断「模块缺失」→ 用 LLM 重新生成 `store.py` 覆盖原文件。
 
-这种"误诊→误修"会用 LLM 生成的近似代码**默默替换掉真实实现**，巧合下能跑通，但缓存/匹配/iconfont 等隐蔽逻辑可能出现微妙差异，后续触发难复现的 bug。
+这种「误诊→误修」会用近似代码默默替换真实实现，巧合下能跑通，但缓存 / 匹配 / iconfont 等隐蔽逻辑可能出现难复现差异。
 
 ✅ **正确诊断流程**：
 
-1. **第一步永远是跑自检**（`figma-ios-preload-data` 自带，零成本）：
+1. **第一步永远是跑自检**（零成本）：
    ```bash
    cd .cursor/figma-ios-preload-data && python3 -m src.cli --self-check-only
    ```
-   - 输出 `✅ 自检通过` → 模块齐全，报错的真实原因在别处（Python 版本、cwd、token、网络），按 §1.4 表格定位，**禁止改源码**。
+   - 输出 `✅ 自检通过` → 模块齐全，报错原因在别处（Python 版本、cwd、token、网络），按 §1.4 定位，**禁止改源码**。
    - 输出 `❌ 自检失败：以下模块缺失 ...` → 进入下一步。
 
-2. **自检失败说明 hub 同步不完整**。**绝对不要**本地用 LLM 凭空生成 `src/*.py` 来"修复"。这种做法已在历史上造成过事故：模型生成的近似代码（如 `safe_node_id` 替换字符 `;` 漏掉、哈希算法从 `sha1[:8]` 变 `sha256[:16]`、字段结构改变）会污染缓存层、导致缓存 key 错算 / 节点 id 解析错乱。
+2. **自检失败说明安装/拷贝不完整**。**绝对不要**用 LLM 凭空生成 `src/*.py`。历史上近似实现曾污染缓存 key / 节点 id 解析。
 
    **正确处置（按优先级）**：
-   - a. 先看是不是 hub `.gitignore` 的裸路径模式误伤了 `src/<name>/`（曾经发生过：`cache/` 没加 `/` 锚定，把 `src/cache/` 也 ignore 了）。如是：**报告给 hub 维护者**，让他改 `.gitignore` 为 `/cache/` 并补 commit。
-   - b. 如果不是 ignore 问题：从本仓库重新拷贝完整的 `.cursor/figma-ios-preload-data/`，并跑一次 `--self-check-only` 验收。
-   - c. 临时 workaround（如确实需要在等 hub 修复期间继续生成代码）：从 hub 主仓 `mcp_figma/.cursor/figma-ios-preload-data/src/...` **整文件 `cp` 过来**，**禁止用 LLM 重写**。
+   - a. 检查 `.gitignore` 是否用裸 `cache/` 误伤了 `src/cache/`（应写成 `/cache/`）。
+   - b. 从本仓库重新获取完整的 `.cursor/figma-ios-preload-data/`，再跑 `--self-check-only`。
+   - c. 临时恢复：从本仓库 **整文件 `cp`** 缺失模块，**禁止用 LLM 重写**。
 
-3. **任何对 `.cursor/figma-ios-preload-data/src/**` 的修改都属于 hub 维护范围**，应到 hub 仓库提 MR，不应在 Pod 工程内 fork。
+3. 对 preload `src/**` 的功能改动应通过本仓库的 PR / 贡献流程，不要在下游工程里长期 fork 一份私改。
 
-判定准则：**如果 agent 准备写 `.cursor/figma-ios-preload-data/src/` 下的任何 `.py` 文件，先停下来，跑一次 `--self-check-only` 看真实缺失项；即使文件确实缺失，也只允许 `cp` 不允许 LLM 重写**。
+判定准则：**准备写 preload `src/` 下任何 `.py` 前，先跑 `--self-check-only`；即使文件缺失，也只允许 `cp`，不允许 LLM 重写。**
 
 ---
 

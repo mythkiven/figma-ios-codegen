@@ -94,8 +94,8 @@ cd "$DATA_MCP_DIR"
 python3 -m src.cli "<figma_url>" --platforms ios
 ```
 
-**MODE=mcp：** 调用 `fetch_figma_design`（契约见 `.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`）。  
-未安装预解析器且无 MCP 时：**停止并提示用户安装**，禁止降级为手写调 Figma API。
+**MODE=mcp：** 仅当已自建并注册 `fetch_figma_design` 时使用（本仓**不附带** MCP server；契约见 `.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`）。  
+未安装预解析器且无 MCP 时：**停止并提示用户安装本仓 preload**，禁止降级为手写调 Figma API。
 
 ### 3. 成功判据
 
