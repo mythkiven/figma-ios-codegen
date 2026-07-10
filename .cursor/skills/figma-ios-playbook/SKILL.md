@@ -111,7 +111,7 @@ driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 
 
 1. 基类 = `bindings/host.json` → `bases.view_controller`（等）
 2. 若 `vc_required_overrides` **非空**：每个生成的 VC 必须按模板实现（见 `host.json` / `examples/mk`）；`{has_custom_nav}` 按本页是否自定义导航替换
-3. 若列表为空（vanilla）：**不**强制公司钩子方法
+3. 若列表为空（vanilla）：**不**强制宿主钩子方法
 
 详见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md) §一、[PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md)。
 

@@ -58,7 +58,7 @@ description: >-
 ### ✅ 一致项
 - 整体布局：与设计稿一致
 - 导航栏：高度用 host.utils.status_bar_nav_height，标题居中
-- 颜色：背景 mk_c10()、文字 mk_c2()
+- 颜色：背景 `MKUIStyle.mk_c10()`、文字 `MKUIStyle.mk_c2()`（以 color_map 为准）
 - iconfont：查 iconfont_map.json，与稿一致
 
 ### ⚠️ 差异项（已处置）

@@ -40,12 +40,14 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 
 ## 宿主绑定
 
-跨项目复用时改 `.cursor/bindings/`（当前默认 **MK** 统一前缀示例，备份见 `examples/mk/`）：
+跨项目复用时改 [`.cursor/bindings/`](.cursor/bindings/README.md)（当前默认 **MK** 示例，备份 `examples/mk/`）：
 
-1. `color_map.json` / `font_map.json` / `iconfont_map.json` — 命中输出代码，未命中 UIKit
-2. `host.json` — 基类、类前缀、导航策略、屏宽工具等
+1. `color_map.json` → 如 `MKUIStyle.mk_c*()`；未命中 UIKit  
+2. `font_map.json` → 如 `MKUIStyle.mk_f*()`；未命中 UIKit  
+3. `iconfont_map.json` → 如 `MKIconFont.shared().mk_*`  
+4. `host.json` → 如 `MK` / `MKBaseViewController` / `MKUtils.mk_*()`
 
-说明见 `bindings/README.md`。换宿主时改这些 JSON，或从空 map + UIKit host 起步。
+换宿主时改这些 JSON，或清空 `map` + UIKit host 起步。
 
 ## 安全
 

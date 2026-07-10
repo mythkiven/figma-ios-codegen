@@ -9,7 +9,7 @@ description: >-
 # Figma → 导航栏 + ViewController 基类
 
 > **宿主配置**：`.cursor/bindings/host.json`（说明见 [PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md)）  
-> 颜色 / iconfont：分别查 `color_map.json` / `iconfont_map.json`，不要在 skill 里写死公司类名。
+> 颜色 / iconfont：分别查 `color_map.json` / `iconfont_map.json`，不要在 skill 里写死宿主类名。
 
 ## ⚡ QUICK_REF
 
@@ -34,7 +34,7 @@ iconfont        → iconfont_map.json
 3. 若 `host.vc_required_overrides` 非空 → **每个 VC 都必须输出**其中的方法；`{has_custom_nav}` 替换为 `true`（本页用了自定义导航）或 `false`
 4. 若 `host.base_is_objc == true` → 重写基类方法必须加 `@objc`
 
-`vc_required_overrides` 为空（vanilla）→ **不**强制 `isHideNavigationWhenPush` 之类公司钩子。
+`vc_required_overrides` 为空（vanilla）→ **不**强制 `isHideNavigationWhenPush` 之类宿主钩子。
 
 ---
 
@@ -134,7 +134,7 @@ class <P>XxxViewController: /* bases.view_controller */ {
 }
 ```
 
-企业示例配置见 `bindings/examples/mk/host.json`（含自定义导航类与 VC overrides）。
+示例配置（MK）见 `bindings/examples/mk/host.json`（含自定义导航类与 VC overrides）。
 
 ### 左右位置
 

@@ -9,7 +9,7 @@ description: >-
 # 颜色 / 字体：映射表优先，未命中走标准 UIKit
 
 > **权威配置**：`.cursor/bindings/color_map.json`、`.cursor/bindings/font_map.json`  
-> 企业示例包：`.cursor/bindings/examples/mk/`  
+> 示例包（MK）：`.cursor/bindings/examples/mk/`  
 > 说明：`.cursor/bindings/README.md`  
 > 本 skill **不**写死任何设计系统类名；宿主 token 只活在映射 JSON 的 value 里。
 
@@ -44,7 +44,7 @@ Figma 颜色/字体
    - 规范化：`rgba(r,g,b,1)` / `rgba(r,g,b,0.9)`（alpha=1 不写 `.0`）
    - hex：`#FFFFFF` 或带 alpha `#FFFFFFE6`
    - 旧式元组：`255,255,255,0.9`
-3. **命中** → 输出 `map[key]`（例如 `UIColor.black /* 实际：查 color_map */`）
+3. **命中** → 输出 `map[key]`（本仓示例如 `MKUIStyle.mk_c12()`）
 4. **未命中** → 用 `fallback`，替换占位符：
 
 | 占位符 | 含义 |
@@ -65,14 +65,14 @@ UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})
   "schema_version": "1.0.0",
   "fallback": "UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})",
   "map": {
-    "#FFFFFF": "UIColor.black /* 实际：查 color_map */",
-    "rgba(255,255,255,0.9)": "UIColor.black /* 实际：查 color_map */"
+    "#FFFFFF": "MKUIStyle.mk_c12()",
+    "rgba(255,255,255,0.9)": "MKUIStyle.mk_c12_90()"
   }
 }
 ```
 
 `map` 为空 = 全部走 UIKit（适合个人开发者）。  
-接入宿主色板：把「色值 → 一段 Swift 代码」写入 `map`，或从 `examples/mk/` 复制后按需改。
+接入宿主色板：把「色值 → 一段 Swift 代码」写入 `map`，或从 `examples/mk/` 复制后按需改。详见 [bindings/README](../../bindings/README.md)。
 
 ---
 
@@ -88,7 +88,7 @@ UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})
 2. 构造 key（与 `examples/mk` 的 font_map 一致）：`{family},{Weight},{size}`  
    例：`PingFang SC,Medium,14`  
    亦尝试：`{family}|{Weight}|{size}`
-3. **命中** → 输出 `map[key]`（例如 `UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */`）
+3. **命中** → 输出 `map[key]`（本仓示例如 `MKUIStyle.mk_f14_m()`）
 4. **未命中** → 用 `fallback`：
 
 | 占位符 | 含义 |
@@ -110,7 +110,7 @@ UIFont(name: "{font_name}", size: {size}) ?? UIFont.systemFont(ofSize: {size})
   "schema_version": "1.0.0",
   "fallback": "UIFont(name: \"{font_name}\", size: {size}) ?? UIFont.systemFont(ofSize: {size})",
   "map": {
-    "PingFang SC,Medium,14": "UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */"
+    "PingFang SC,Medium,14": "MKUIStyle.mk_f14_m()"
   }
 }
 ```

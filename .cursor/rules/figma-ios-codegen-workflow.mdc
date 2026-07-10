@@ -546,11 +546,11 @@ rg -n "^@interface\s+<VC_BASE>\b" <host_root>
 - 评论（如有）已匹配到节点
 
 ✅ **阶段 2 代码**：
-- ViewController 继承 host.bases.view_controller
-- 颜色/字体查 bindings map
+- ViewController 继承 host.bases.view_controller（示例 `MKBaseViewController`）
+- 颜色/字体/iconfont 查 bindings map（示例 `MKUIStyle` / `MKIconFont`）
 - SnapKit 相对布局
 - iOS 12+ 兼容
-- 所有 iconfont 来自数据包 `iconfont` 字段
+- 所有 iconfont 来自数据包 `iconfont` 字段 + `iconfont_map.json`
 - 所有图片来自数据包 `assets/{platform}/manifest.json`
 - 所有 dark mode 警告已转译为代码注释
 

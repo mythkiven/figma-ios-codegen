@@ -109,7 +109,7 @@ imageView.sd_setImage(
 )
 ```
 
-mock URL 统一用数据包 `manifest.json.mock.default_image_url`，不要编造公司常量名。
+mock URL 统一用数据包 `manifest.json.mock.default_image_url`，不要编造宿主常量名。
 
 ### ⚠️ 严禁直接写 Figma S3 URL
 

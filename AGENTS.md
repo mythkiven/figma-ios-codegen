@@ -11,7 +11,8 @@
 | `.cursor/rules/figma-ios-codegen-workflow.mdc` | 用户给出 Figma 链接并要求转/生成 iOS 代码时：**强制**按该 workflow 执行 |
 
 详细 skill 目录：`.cursor/skills/`（按 mdc §2.2 依赖顺序按需加载）。  
-宿主定制：`.cursor/bindings/`（`host.json` + `*_map.json`）。
+宿主定制：`.cursor/bindings/`（权威说明见 [`bindings/README.md`](.cursor/bindings/README.md)）。  
+当前示例前缀 **MK**（`MKUIStyle` / `MKIconFont` / `MKBase*`）；换宿主只改 JSON，不改 skill。
 
 ---
 
@@ -135,7 +136,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 
 - VC 基类：`host.bases.view_controller`（生成前探测 `open` / `public` / internal）  
 - 类前缀 `<P>`：用户声明 → driver → `host.class_prefix` → `class_prefix_fallback`  
-- 颜色 / 字体 / iconfont：查 bindings map；未命中用 fallback（UIKit）  
+- 颜色 / 字体 / iconfont：查 bindings map（示例如 `MKUIStyle.mk_*` / `MKIconFont.shared().mk_*`）；未命中用 fallback（UIKit）  
 - **不要**强制 `import` 宿主 SDK；`@objcMembers` 仅当 `host.base_is_objc` 或用户要求
 
 ### Skill 入口（按需）

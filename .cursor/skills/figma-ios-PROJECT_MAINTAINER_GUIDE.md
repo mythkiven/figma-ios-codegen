@@ -249,24 +249,26 @@ description: >-
 
 ### 步骤
 
-```bash
-# 1. 复制 .cursor 目录与 figma-ios-preload-data 到新项目
+# 1. 复制 .cursor 到新项目（含 bindings + figma-ios-preload-data）
 cp -r /path/to/this-repo/.cursor /path/to/new-project/.cursor
-cp -r /path/to/this-repo/figma-ios-preload-data /path/to/new-project/figma-ios-preload-data
 
-# 2. 配置 Figma Token（编辑 figma-ios-preload-data/config.json，填入 figma_tokens 数组）
+# 2. 配置 Figma Token
+cp .cursor/figma-ios-preload-data/config.example.json \
+   .cursor/figma-ios-preload-data/config.json
+# 编辑 figma_tokens
 
-# 3. 自检（零三方依赖，系统 python3 即可，无需 venv / pip install）
-cd figma-ios-preload-data && python3 -m src.cli --self-check-only
+# 3. 自检
+cd .cursor/figma-ios-preload-data && python3 -m src.cli --self-check-only
 
-# 4. 按需修改 3 个项目特定 Skill（改类名/API名）
-# 见上方「改类名」分组
+# 4. 按宿主改 bindings（不要改 skill 正文）
+#    见 [.cursor/bindings/README.md](../bindings/README.md)
+#    或：cp .cursor/bindings/examples/mk/*.json .cursor/bindings/
 ```
 
 **复用率**：
-- 同项目新设计稿：100%，无需任何配置
-- 新项目（同技术栈 UIKit+Swift）：100%，改 4 个文件中的类名（约 10 分钟）
-- 新项目（不同布局库/iconfont）：80%，约 20 分钟
+- 同项目新设计稿：100%，无需改配置
+- 新项目（同技术栈 UIKit+Swift）：改 `bindings/*.json` 即可（约 10 分钟）
+- 新项目（不同布局库/iconfont）：改 bindings + 可选调 `host.layout_engine` / `interaction`（约 20 分钟）
 
 ---
 

@@ -177,13 +177,15 @@ PY
 // ❌ 漏读 opacity，看上去字太亮太重
 let l = UILabel()
 l.text = "STEP.1"
-l.font = UIFont.monospacedDigitSystemFont(ofSize: 16, weight: .regular) /* 实际：查 font_map */
+l.font = MKUIStyle.mk_f16() /* 等宽数字场景：优先 font_map；未命中再用 monospacedDigitSystemFont */
+
 applyGradient(...)  // 颜色对了
 
 // ✅ 正确：节点 341:277 数据包里 opacity=0.2033
 let l = UILabel()
 l.text = "STEP.1"
-l.font = UIFont.monospacedDigitSystemFont(ofSize: 16, weight: .regular) /* 实际：查 font_map */
+l.font = MKUIStyle.mk_f16() /* 等宽数字场景：优先 font_map；未命中再用 monospacedDigitSystemFont */
+
 applyGradient(...)
 l.alpha = 0.2033  // ⭐️ 节点级 opacity 必须落地
 ```
@@ -244,7 +246,7 @@ PY
 // ❌ 错误：把占位 RECT 渲染成实色，整片表单区背景被一块大灰矩形遮住
 private lazy var middleDimmingView: UIView = {
     let v = UIView()
-    v.backgroundColor = UIColor.luxColor(withHexString: "#D9D9D9", alpha: 1.0)
+    v.backgroundColor = MKUIStyle.mk_cXX() /* color_map: #D9D9D9 alpha=1.0 */
     return v
 }()
 view.addSubview(middleDimmingView)

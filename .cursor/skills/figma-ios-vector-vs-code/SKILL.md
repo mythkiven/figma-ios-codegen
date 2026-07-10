@@ -300,7 +300,7 @@ v.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMaxYCorner]
 // ✅ 推荐：用代码绘制（0KB，易维护）
 private lazy var maskView: UIView = {
     let v = UIView()
-    v.backgroundColor = UIColor.luxColor(withHexString: "#FFF606")  // 黄色
+    v.backgroundColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 */  // 黄色
     v.layer.cornerRadius = 25
     v.layer.cornerCurve = .continuous  // 平滑圆角（iOS 13+）
     return v
@@ -336,8 +336,8 @@ v.layer.cornerRadius = 27  // 视觉上接近 cornerSmoothing: 0.6
 private func setupGradient() {
     let gradientLayer = CAGradientLayer()
     gradientLayer.colors = [
-        UIColor.luxColor(withHexString: "#0093EE")!.cgColor,  // 起始色
-        UIColor.luxColor(withHexString: "#1E65DC")!.cgColor   // 结束色
+        MKUIStyle.mk_cXX() /* color_map: #0093EE */.cgColor,  // 起始色
+        MKUIStyle.mk_cXX() /* color_map: #1E65DC */.cgColor   // 结束色
     ]
     gradientLayer.startPoint = CGPoint(x: 0, y: 0.5)  // 左
     gradientLayer.endPoint = CGPoint(x: 1, y: 0.5)    // 右
@@ -482,8 +482,8 @@ v.layer.mask = mask
 
 ```swift
 // 使用 iconfont（最优）
-iconLabel.font = UIFont.systemFont(ofSize: 24) /* 实际：iconfont_map.font */
-iconLabel.text = "?" /* 实际：iconfont_map.text */
+iconLabel.font = MKIconFont.iconFont(withSize: 24)      // iconfont_map.font
+iconLabel.text = MKIconFont.shared().mk_icon_xxx        // iconfont_map.text
 ```
 
 ---
@@ -536,7 +536,7 @@ def should_download_as_image(node):
 // 决策: 简单矩形 + 纯色 + 统一圆角 → 用代码绘制 ✅
 private lazy var maskView: UIView = {
     let v = UIView()
-    v.backgroundColor = UIColor.luxColor(withHexString: "#FFF606")
+    v.backgroundColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 */
     v.layer.cornerRadius = 25
     v.layer.cornerCurve = .continuous  // iOS 13+
     return v
@@ -641,7 +641,7 @@ maskImageView.image = UIImage(named: "img_xxx_mask")
 
 ```swift
 // ✅ 推荐：用代码绘制（0KB）
-v.backgroundColor = UIColor.luxColor(withHexString: "#FFF606")
+v.backgroundColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 */
 v.layer.cornerRadius = 25
 ```
 
@@ -833,28 +833,19 @@ private class GenderButton: UIControl {
     
     private func updateAppearance() {
         if isButtonSelected {
-            // Figma 节点 1:379 - 已选中背景
-            // fills[0]: rgba(255, 246, 6, 0.1) - 黄色半透明
-            genderBackgroundView.backgroundColor = UIColor.luxColor(withHexString: "#FFF606", alpha: 0.1)
-            
-            // strokes[0]: #FFF606, weight: 1.0, align: INSIDE
-            genderBackgroundView.layer.borderColor = UIColor.luxColor(withHexString: "#FFF606")?.cgColor
+            // Figma 节点 1:379 - 已选中背景 / 边框 / 文字 → 查 color_map + font_map
+            genderBackgroundView.backgroundColor = MKUIStyle.mk_c26_10() /* 示例：以 color_map 为准 */
+            genderBackgroundView.layer.borderColor = MKUIStyle.mk_c26().cgColor
             genderBackgroundView.layer.borderWidth = 1.0
-            
-            // 已选中文字：#FFF606 黄色，Medium
-            titleLabel.textColor = UIColor.luxColor(withHexString: "#FFF606")
-            titleLabel.font = UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */
+            titleLabel.textColor = MKUIStyle.mk_c26()
+            titleLabel.font = MKUIStyle.mk_f14_m()
+
         } else {
-            // Figma 节点 1:382 - 未选中背景
-            // fills[0]: rgba(255, 255, 255, 0.1) - 白色半透明
-            genderBackgroundView.backgroundColor = UIColor(white: 1.0, alpha: 0.1)
-            
-            // strokes[0]: visible=false - 无边框
+            // Figma 节点 1:382 - 未选中
+            genderBackgroundView.backgroundColor = UIColor(white: 1.0, alpha: 0.1) /* 或 color_map 命中值 */
             genderBackgroundView.layer.borderWidth = 0
-            
-            // 未选中文字：rgba(255,255,255,0.8) 白色 80%，Regular
-            titleLabel.textColor = UIColor.black /* 实际：查 color_map */
-            titleLabel.font = UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */
+            titleLabel.textColor = MKUIStyle.mk_c12_80() /* 示例：以 color_map 为准 */
+            titleLabel.font = MKUIStyle.mk_f14()
         }
     }
 }

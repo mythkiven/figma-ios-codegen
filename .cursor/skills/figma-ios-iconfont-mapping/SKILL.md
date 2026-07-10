@@ -9,7 +9,7 @@ description: >-
 # Iconfont：映射表优先，未命中走 fallback
 
 > **权威配置**：`.cursor/bindings/iconfont_map.json`  
-> 企业示例包：`.cursor/bindings/examples/mk/iconfont_map.json`  
+> 示例包（MK）：`.cursor/bindings/examples/mk/iconfont_map.json`  
 > 颜色仍走 [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)（查 `color_map.json`）。  
 > 本 skill **不**写死宿主 iconfont 类名；调用约定只活在 `iconfont_map.json` 里。
 
@@ -81,19 +81,19 @@ label.textColor = <color_map 查 iconfont.color 的结果>
   },
   "map": {
     "icon_query_24": {
-      "font": "UIFont.systemFont(ofSize: 24)",
-      "text": "\"\\u{1000}\""
+      "font": "MKIconFont.iconFont(withSize: 24)",
+      "text": "MKIconFont.shared().mk_icon_query_24"
     },
     "icon_next_12": {
-      "font": "UIFont.systemFont(ofSize: {size})",
-      "text": "\"\\u{1001}\""
+      "font": "MKIconFont.iconFont(withSize: {size})",
+      "text": "MKIconFont.shared().mk_icon_next_12"
     }
   }
 }
 ```
 
 `map` 为空 = 全部走 fallback（个人开发者）。  
-接入宿主 iconfont：从 `examples/mk/iconfont_map.json` 复制后改，或按「一个 symbol → font/text 两段代码」自建。
+接入宿主 iconfont：从 `examples/mk/iconfont_map.json` 复制后改，或按「一个 symbol → font/text 两段代码」自建。详见 [bindings/README](../../bindings/README.md)。
 
 ---
 
@@ -115,8 +115,8 @@ icon.transform = CGAffineTransform(rotationAngle: CGFloat(rotation) * .pi / 180)
 ```swift
 // Figma node: I1:407;2:7337  iconfont/icon_query_24
 let queryIcon = UILabel()
-queryIcon.font = UIFont.systemFont(ofSize: 24)  // 实际来自 map.font
-queryIcon.text = "\u{1000}"  // 实际来自 map.text
+queryIcon.font = MKIconFont.iconFont(withSize: 24)           // map.font
+queryIcon.text = MKIconFont.shared().mk_icon_query_24       // map.text
 queryIcon.textColor = /* color_map 查 iconfont.color；未命中则 UIColor fallback */
 ```
 

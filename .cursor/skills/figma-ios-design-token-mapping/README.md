@@ -6,6 +6,6 @@
 
 - `.cursor/bindings/color_map.json`
 - `.cursor/bindings/font_map.json`
-- 企业示例包：`.cursor/bindings/examples/mk/`
+- 示例包（MK）：`.cursor/bindings/examples/mk/`
 
 规则见本目录 `SKILL.md`。

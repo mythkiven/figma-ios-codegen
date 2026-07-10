@@ -35,7 +35,7 @@ description: >-
 
 ## 宿主前提（不满足则必须在交付物中写明）
 
-- 已配置 `.cursor/bindings/`（`host.json` + 三张 map）；生成时按配置输出，**不要**在 skill/代码里强制写死某公司 `import`。
+- 已配置 `.cursor/bindings/`（`host.json` + 三张 map）；生成时按配置输出，**不要**在 skill/代码里强制写死某宿主 SDK `import`。
 - 布局：按 `host.layout_engine`（如 snapkit）；若工程无对应库，用 `NSLayoutConstraint`/`anchor`，**语义仍须是相对约束**。
 
 ## 类名前缀（强制）⚠️
@@ -52,7 +52,7 @@ description: >-
 - **引用**宿主已有类型：`host.bases.*` 里的基类名、以及 color/font/iconfont map **value 里已出现的类型**（只引用、不新建）
 - `private` / `fileprivate` 的文件内辅助类型
 
-不必再单独列公司类名豁免表。
+不必再单独列宿主类名豁免表。
 
 ## 交付前自检（生成或审阅时逐项打勾）
 
@@ -185,7 +185,7 @@ for nid, n in d['nodes'].items():
 
 ### 7. 导航/状态栏（强制）
 - **若 `host.json` 的 `vc_required_overrides` 非空**：每个生成的 VC 必须按模板实现；`{has_custom_nav}` 按是否使用 `navigation.custom_nav_class` 替换
-- `navigation.strategy == "system"` → 用系统导航栏，不强制公司钩子
+- `navigation.strategy == "system"` → 用系统导航栏，不强制宿主钩子
 - 若全屏自定义顶栏，须处理返回栈预期（避免闪栏、叠栏），与宿主约定一致时在注释中写一句。
 
 ### 8. 无障碍（⚠️ 当前未实现）

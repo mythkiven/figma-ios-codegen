@@ -487,7 +487,7 @@ private var categories: [CategoryModel] = [
 
 ```swift
 // 需要导入图片库
-// 远程图按 host.image_load_template，勿写死公司图片库 import
+// 远程图按 host.image_load_template，勿写死宿主图片库 import
 
 func configure(item: CategoryModel) {
     titleLabel.text = item.title
@@ -507,7 +507,7 @@ func configure(item: CategoryModel) {
 ```
 
 **注意**：
-- 远程图按 `host.image_load_template`（默认可用 `sd_setImage`）；**不要**写死公司图片库类名
+- 远程图按 `host.image_load_template`（默认可用 `sd_setImage`）；**不要**写死宿主图片库类名
 - 服务器下发图片**统一用** `{data_dir}/manifest.json` 的 `mock.default_image_url`
 - ⛔ **严禁** 在 Mock 数据中直接写 `https://figma-alpha-api.s3.*` 临时 URL（24h 失效）
 - ⛔ **严禁** 写 `example.com` / `placeholder.com` 等假 URL（运行时只能看到失败占位）

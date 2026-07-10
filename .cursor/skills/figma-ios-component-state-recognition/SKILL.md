@@ -139,17 +139,17 @@ private class CategoryButton: UIControl {
     private func updateAppearance() {
         if isButtonSelected {
             // 从 Figma 已选中节点提取
-            backgroundView.backgroundColor = UIColor.luxColor(withHexString: "#FFF606", alpha: 0.1)
-            backgroundView.layer.borderColor = UIColor.luxColor(withHexString: "#FFF606")?.cgColor
+            backgroundView.backgroundColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 alpha=0.1 */
+            backgroundView.layer.borderColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 */.cgColor
             backgroundView.layer.borderWidth = 0.946
-            titleLabel.textColor = UIColor.luxColor(withHexString: "#FFF606")
-            titleLabel.font = /* font_map 命中或 UIFont fallback */
+            titleLabel.textColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 */
+            titleLabel.font = MKUIStyle.mk_f14_m() /* font_map */
         } else {
             // 从 Figma 未选中节点提取
             backgroundView.backgroundColor = /* color_map 命中或 UIColor fallback */
             backgroundView.layer.borderWidth = 0  // 未选中时移除边框
             titleLabel.textColor = /* color_map */
-            titleLabel.font = /* font_map */
+            titleLabel.font = MKUIStyle.mk_f14() /* font_map */
         }
     }
 }
@@ -162,7 +162,7 @@ private func updateAppearance() {
     if isButtonSelected {
         // asset 名称从 {data_dir}/assets/ios/manifest.json 取（见 figma-ios-image-assets-download）
         backgroundImageView.image = UIImage(named: "img_xxxxx_selected")
-        titleLabel.textColor = UIColor.luxColor(withHexString: "#FFF606")
+        titleLabel.textColor = MKUIStyle.mk_cXX() /* color_map: #FFF606 */
         titleLabel.font = /* font_map */
     } else {
         backgroundImageView.image = UIImage(named: "img_xxxxx_unselected")
