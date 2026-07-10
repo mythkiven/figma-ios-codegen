@@ -325,7 +325,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 
 1. **节点跳过规则** → [figma-ios-to-code-conventions](../figma-ios-to-code-conventions/SKILL.md)（Home Indicator、Status Bar 等不实现）
 2. **层级保持** → [figma-ios-hierarchy-preservation](../figma-ios-hierarchy-preservation/SKILL.md)（不拍平 Frame/Group；遇到 `_role.is_transparent_wrapper` 可考虑透传）
-3. **iconfont** → [figma-ios-iconfont-mapping](../figma-ios-iconfont-mapping/SKILL.md)（直接读 `node.iconfont`，无需解析名称）
+3. **iconfont** → [figma-ios-iconfont-mapping](../figma-ios-iconfont-mapping/SKILL.md)（`symbol` 查 `iconfont_map.json`）
 4. **导航栏 + VC 基类** → [figma-ios-navigation](../figma-ios-navigation/SKILL.md)
 5. **矢量绘制 vs 切图** → [figma-ios-vector-vs-code](../figma-ios-vector-vs-code/SKILL.md)（切图节点已下载，路径在 `assets/ios/manifest.json`）
 6. **图片引用** → [figma-ios-image-assets-download](../figma-ios-image-assets-download/SKILL.md)（仅作引用规范说明；下载已在阶段 1 完成）
@@ -334,7 +334,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 9. **状态切换** → [figma-ios-component-state-recognition](../figma-ios-component-state-recognition/SKILL.md)
 10. **选择交互** → [figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md)
 11. **SnapKit 布局** → [figma-ios-snapkit-layout](../figma-ios-snapkit-layout/SKILL.md)（用 `frame.relative`）
-12. **Lux 颜色与字体** → [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)（`fills[].color` rgba → `LuxUIStyle.lux_c*`）
+12. **颜色与字体** → [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)（查 `.cursor/bindings/color_map.json` / `font_map.json`；未命中 UIKit fallback）
 13. **交互事件** → [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md)
 14. **系统能力边界** → [figma-ios-minimum-deployment-12](../figma-ios-minimum-deployment-12/SKILL.md)
 15. **商用一次交付** → [figma-ios-commercial-delivery](../figma-ios-commercial-delivery/SKILL.md)
@@ -435,7 +435,7 @@ def decide_list_component(node):
 | [figma-ios-component-state-recognition](../figma-ios-component-state-recognition/SKILL.md) | 视觉状态提取 + updateAppearance() |
 | [figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md) | 单选/多选/Toggle 交互生成 |
 | [figma-ios-vector-vs-code](../figma-ios-vector-vs-code/SKILL.md) | 矢量是绘制还是切图 |
-| [figma-ios-iconfont-mapping](../figma-ios-iconfont-mapping/SKILL.md) | `node.iconfont` → YRIconFont/CRIconFont |
+| [figma-ios-iconfont-mapping](../figma-ios-iconfont-mapping/SKILL.md) | `node.iconfont.symbol` → `iconfont_map.json` |
 | [figma-ios-navigation](../figma-ios-navigation/SKILL.md) | 导航栏 + VC 基类 |
 | [figma-ios-screenshot-verification](../figma-ios-screenshot-verification/SKILL.md) | 视觉验收 |
 | [figma-ios-vertical-layout-safearea](../figma-ios-vertical-layout-safearea/SKILL.md) | 设计稿机型识别 + 安全区策略 |
@@ -446,7 +446,7 @@ def decide_list_component(node):
 |-------|---------|
 | [figma-ios-snapkit-layout](../figma-ios-snapkit-layout/SKILL.md) | SnapKit 相对约束、底部安全区域 |
 | [figma-ios-horizontal-layout](../figma-ios-horizontal-layout/SKILL.md) | 横向适配（对称 / 流式）|
-| [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md) | rgba → `LuxUIStyle.lux_c*` / `lux_f*` |
+| [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md) | rgba/font → bindings map，未命中 UIKit |
 | [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md) | 按钮点击、手势 |
 
 ### 验收类（Acceptance & Verification）

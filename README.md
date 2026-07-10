@@ -32,8 +32,10 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 
 ## 宿主绑定
 
-跨项目复用时，优先只改 `.cursor/skills/figma-ios-PROJECT_BINDING.md`
-（类前缀、基类、设计系统、iconfont），其它 skill 尽量不动。
+跨项目复用时：
+
+1. 颜色 / 字体 / iconfont：改 `.cursor/bindings/*.json`（命中输出代码片段，未命中走 UIKit fallback）。Lux 示例见 `bindings/examples/lux/`。
+2. 基类 / 前缀等：改 `.cursor/skills/figma-ios-PROJECT_BINDING.md`。
 
 ## 安全
 

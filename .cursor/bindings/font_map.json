@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Active font map. Empty = always use fallback.",
+  "fallback": "UIFont(name: \"{font_name}\", size: {size}) ?? UIFont.systemFont(ofSize: {size})",
+  "map": {}
+}

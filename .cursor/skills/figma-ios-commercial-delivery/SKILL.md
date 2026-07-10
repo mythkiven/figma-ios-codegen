@@ -102,7 +102,7 @@ description: >-
 |---|---|---|
 | **整组用切图代替含语义子节点的容器** | `stepStripImageView` 用一张 `img_7ebee_3` 代替了 6 个 STEP 文本/箭头子节点 | 子节点全部算未实现，按 [`figma-ios-vector-vs-code` §「红线规则」](../figma-ios-vector-vs-code/SKILL.md) 拆解 |
 | **hardcode 文字数组** | `let titles = ["排位赛","娱乐赛","QQ区"]` | 每个字符串对应的 TEXT node_id 都算未实现，必须改成读 `design.json[node].text` |
-| **hardcode 颜色 hex** | `UIColor.luxColor(withHexString: "#3A3A40")` | 颜色未走数据包 fills → 视为「样式未实现」，按 [`figma-ios-lux-uistyle-mapping`](../figma-ios-lux-uistyle-mapping/SKILL.md) 重做 |
+| **绕过映射表硬编码色** | 未查 `color_map.json` 就写死色值/臆造 token | 视为「样式未实现」，按 [`figma-ios-lux-uistyle-mapping`](../figma-ios-lux-uistyle-mapping/SKILL.md) 重做（命中 map / 未命中 fallback） |
 | **hardcode 尺寸/坐标 但与 design.json 不一致** | offset(49) 但 `frame.relative.y == 96` | 视为「布局未实现」，按 `frame.relative` 修正 |
 | **图标用普通 UIView 替代 iconfont 节点** | `let plus = UIButton(title:"+")` 代替 `iconfont/icon_plus_24` | iconfont node 算未实现，按 [`figma-ios-iconfont-mapping`](../figma-ios-iconfont-mapping/SKILL.md) 重做 |
 | **节点级 `opacity` 漏读**（⭐️常见事故） | `design.json[341:277].opacity = 0.2033`，代码里没设 `view.alpha` | 视为「样式未实现」，按 [`figma-ios-to-code-conventions` §5](../figma-ios-to-code-conventions/SKILL.md) 补 `view.alpha = opacity` |
@@ -167,7 +167,7 @@ for nid, n in d['nodes'].items():
 主要 UI **非**「整屏 `frame` 堆砌」；相对约束 + SnapKit（或等价的 Auto Layout）；安全区、横竖屏/不同宽度下无灾难性断裂（至少 leading/trailing 有依据）。
 
 ### 3. 色与字
-颜色与字体走 [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)，**无**裸 `UIColor(red:...)` / `UIFont(name:)` 替代规范 token（除非映射表明确允许且注释原因）。
+颜色与字体走 [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)：先查 `.cursor/bindings` map；**仅未命中时**才用 fallback 的 `UIColor` / `UIFont`；禁止臆造未在 map 中的设计系统 API。
 
 ### 4. 系统版本
 符合 [figma-ios-minimum-deployment-12](../figma-ios-minimum-deployment-12/SKILL.md)；无未包裹的 iOS 13+ API。

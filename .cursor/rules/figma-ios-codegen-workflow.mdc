@@ -470,7 +470,7 @@ rg -n "^@interface\s+LuxBaseViewController\b" <host_root>
 节点识别
 ├─ figma-ios-to-code-conventions       哪些节点跳过
 ├─ figma-ios-hierarchy-preservation    保层级、相对布局
-├─ figma-ios-iconfont-mapping          直接读 design.json[node_id].iconfont
+├─ figma-ios-iconfont-mapping          symbol → bindings/iconfont_map.json
 ├─ figma-ios-navigation                导航栏识别 + LuxNavigationView
 ├─ figma-ios-vector-vs-code            判断 VECTOR 是绘制还是用切图
 ├─ figma-ios-image-assets-download     ⚠ 已被数据包替代，仅作引用规范说明
@@ -483,7 +483,7 @@ rg -n "^@interface\s+LuxBaseViewController\b" <host_root>
 ├─ figma-ios-vertical-layout-safearea  机型识别（Status Bar 高度）
 ├─ figma-ios-horizontal-layout         横向适配（对称 / 流式）
 ├─ figma-ios-snapkit-layout        SnapKit 相对约束
-└─ figma-ios-lux-uistyle-mapping             rgba → LuxUIStyle.lux_c* / lux_f*
+└─ figma-ios-lux-uistyle-mapping             rgba/font → bindings map，未命中 UIKit
 
 交互
 └─ figma-ios-rxswift-interaction-pattern     RxSwift + RxCocoa

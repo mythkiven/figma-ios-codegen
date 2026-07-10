@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Active iconfont map. Empty = always use fallback.",
+  "fallback": {
+    "font": "UIFont.systemFont(ofSize: {size})",
+    "text": "\"?\"",
+    "comment": "// TODO(阶段2): iconfont `{symbol}` 未在 iconfont_map.json 命中"
+  },
+  "map": {}
+}
