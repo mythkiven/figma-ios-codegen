@@ -110,7 +110,7 @@ driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 
 ## ⛔ ViewController 强制要求（读 host.json）
 
 1. 基类 = `bindings/host.json` → `bases.view_controller`（等）
-2. 若 `vc_required_overrides` **非空**：每个生成的 VC 必须按模板实现（如 Lux 示例里的 `isHideNavigationWhenPush`）；`{has_custom_nav}` 按本页是否自定义导航替换
+2. 若 `vc_required_overrides` **非空**：每个生成的 VC 必须按模板实现（见 `host.json` / `examples/lux`）；`{has_custom_nav}` 按本页是否自定义导航替换
 3. 若列表为空（vanilla）：**不**强制公司钩子方法
 
 详见 [figma-ios-navigation](../figma-ios-navigation/SKILL.md) §一、[PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md)。
@@ -329,7 +329,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 9. **状态切换** → [figma-ios-component-state-recognition](../figma-ios-component-state-recognition/SKILL.md)
 10. **选择交互** → [figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md)
 11. **SnapKit 布局** → [figma-ios-snapkit-layout](../figma-ios-snapkit-layout/SKILL.md)（用 `frame.relative`）
-12. **颜色与字体** → [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)（查 `.cursor/bindings/color_map.json` / `font_map.json`；未命中 UIKit fallback）
+12. **颜色与字体** → [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)（查 `.cursor/bindings/color_map.json` / `font_map.json`；未命中 UIKit fallback）
 13. **交互事件** → [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md)
 14. **系统能力边界** → [figma-ios-minimum-deployment-12](../figma-ios-minimum-deployment-12/SKILL.md)
 15. **商用一次交付** → [figma-ios-commercial-delivery](../figma-ios-commercial-delivery/SKILL.md)
@@ -441,7 +441,7 @@ def decide_list_component(node):
 |-------|---------|
 | [figma-ios-snapkit-layout](../figma-ios-snapkit-layout/SKILL.md) | SnapKit 相对约束、底部安全区域 |
 | [figma-ios-horizontal-layout](../figma-ios-horizontal-layout/SKILL.md) | 横向适配（对称 / 流式）|
-| [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md) | rgba/font → bindings map，未命中 UIKit |
+| [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md) | rgba/font → bindings map，未命中 UIKit |
 | [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md) | 按钮点击、手势 |
 
 ### 验收类（Acceptance & Verification）
@@ -473,7 +473,7 @@ graph TD
     A --> B[figma-ios-to-code-conventions]
     A --> C[figma-ios-hierarchy-preservation]
     A --> D[figma-ios-iconfont-mapping]
-    A --> E[figma-ios-lux-uistyle-mapping]
+    A --> E[figma-ios-design-token-mapping]
     A --> F[figma-ios-navigation]
     C --> G[figma-ios-snapkit-layout]
     F --> G

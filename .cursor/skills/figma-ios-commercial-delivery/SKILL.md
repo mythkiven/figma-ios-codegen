@@ -25,7 +25,7 @@ description: >-
 ## 职责边界
 
 - **负责**：规定 **阶段 2 基础 UI 代码** 的最低质量标准（自检清单、禁止项、须显式声明的依赖）。
-- **不负责**：重复 `figma-ios-lux-uistyle-mapping`、`figma-ios-minimum-deployment-12`、`figma-ios-to-code-conventions`、`figma-ios-snapkit-layout` 的正文；以链接为准。
+- **不负责**：重复 `figma-ios-design-token-mapping`、`figma-ios-minimum-deployment-12`、`figma-ios-to-code-conventions`、`figma-ios-snapkit-layout` 的正文；以链接为准。
 - **不负责**：阶段 3 的任何内容（接口接入 / ViewModel / 业务逻辑 / 埋点），这些应该保留 `// TODO(阶段3): ...` 注释，交给阶段 3。
 
 ## 目标（与「来回改细节」的关系）
@@ -107,7 +107,7 @@ description: >-
 |---|---|---|
 | **整组用切图代替含语义子节点的容器** | `stepStripImageView` 用一张 `img_7ebee_3` 代替了 6 个 STEP 文本/箭头子节点 | 子节点全部算未实现，按 [`figma-ios-vector-vs-code` §「红线规则」](../figma-ios-vector-vs-code/SKILL.md) 拆解 |
 | **hardcode 文字数组** | `let titles = ["排位赛","娱乐赛","QQ区"]` | 每个字符串对应的 TEXT node_id 都算未实现，必须改成读 `design.json[node].text` |
-| **绕过映射表硬编码色** | 未查 `color_map.json` 就写死色值/臆造 token | 视为「样式未实现」，按 [`figma-ios-lux-uistyle-mapping`](../figma-ios-lux-uistyle-mapping/SKILL.md) 重做（命中 map / 未命中 fallback） |
+| **绕过映射表硬编码色** | 未查 `color_map.json` 就写死色值/臆造 token | 视为「样式未实现」，按 [`figma-ios-design-token-mapping`](../figma-ios-design-token-mapping/SKILL.md) 重做（命中 map / 未命中 fallback） |
 | **hardcode 尺寸/坐标 但与 design.json 不一致** | offset(49) 但 `frame.relative.y == 96` | 视为「布局未实现」，按 `frame.relative` 修正 |
 | **图标用普通 UIView 替代 iconfont 节点** | `let plus = UIButton(title:"+")` 代替 `iconfont/icon_plus_24` | iconfont node 算未实现，按 [`figma-ios-iconfont-mapping`](../figma-ios-iconfont-mapping/SKILL.md) 重做 |
 | **节点级 `opacity` 漏读**（⭐️常见事故） | `design.json[341:277].opacity = 0.2033`，代码里没设 `view.alpha` | 视为「样式未实现」，按 [`figma-ios-to-code-conventions` §5](../figma-ios-to-code-conventions/SKILL.md) 补 `view.alpha = opacity` |
@@ -172,7 +172,7 @@ for nid, n in d['nodes'].items():
 主要 UI **非**「整屏 `frame` 堆砌」；相对约束 + SnapKit（或等价的 Auto Layout）；安全区、横竖屏/不同宽度下无灾难性断裂（至少 leading/trailing 有依据）。
 
 ### 3. 色与字
-颜色与字体走 [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)：先查 `.cursor/bindings` map；**仅未命中时**才用 fallback 的 `UIColor` / `UIFont`；禁止臆造未在 map 中的设计系统 API。
+颜色与字体走 [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)：先查 `.cursor/bindings` map；**仅未命中时**才用 fallback 的 `UIColor` / `UIFont`；禁止臆造未在 map 中的设计系统 API。
 
 ### 4. 系统版本
 符合 [figma-ios-minimum-deployment-12](../figma-ios-minimum-deployment-12/SKILL.md)；无未包裹的 iOS 13+ API。
@@ -193,7 +193,7 @@ for nid, n in d['nodes'].items():
 
 ### 9. Swift / OC 互操作（按需）
 **仅当** `host.base_is_objc == true` 或用户明确要求 OC 混编时，才按下文「Swift / OC 互操作约定」加 `@objc` / `@objcMembers`。  
-纯 Swift / 系统基类场景**不必**默认加 `@objcMembers`，也**不必**写公司 SDK 的 `import`。
+纯 Swift / 系统基类场景**不必**默认加 `@objcMembers`，也**不必**写宿主 SDK 的 `import`。
 
 ## 回复纪律（禁止的措辞模式，与「全量还原原则」配套）⛔
 
@@ -215,7 +215,7 @@ for nid, n in d['nodes'].items():
 
 - 需要被 OC 调用时：类可加 `@objcMembers`；访问级别与基类一致。
 - **不要**无脑加 `@objcMembers`；纯 Swift UIKit 场景可省略。
-- **不要**在 skill 里强制写某公司 SDK 的 `import`。
+- **不要**在 skill 里强制写某宿主 SDK 的 `import`。
 
 ```swift
 // 示例：系统基类 + 业务前缀（来自 host）

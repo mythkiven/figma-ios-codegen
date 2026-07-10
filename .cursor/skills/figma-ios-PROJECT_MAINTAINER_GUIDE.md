@@ -20,7 +20,7 @@
 | **数据消费类** | 3 个 | 评论/图片/Variables 警告（读数据包字段） |
 | **识别判断类** | 6 个 | 组件识别、向量判断、交互识别 |
 | **布局生成类** | 4 个 | SnapKit、SafeArea、水平/垂直布局 |
-| **组件映射类** | 3 个 | iconfont、LuxUIStyle、导航栏 |
+| **组件映射类** | 3 个 | iconfont、颜色/字体 map、导航栏 |
 | **代码生成类** | 1 个 | UICollectionView 生成 |
 | **交互模式类** | 1 个 | RxSwift 模式 |
 | **验收质量类** | 2 个 | 视觉验收、商用交付 |
@@ -55,8 +55,8 @@
 - [figma-ios-hierarchy-preservation](./figma-ios-hierarchy-preservation/SKILL.md) - 保留层级结构（避免拍平）
 
 #### 🎨 组件映射类（3 个）
-- [figma-ios-iconfont-mapping](./figma-ios-iconfont-mapping/SKILL.md) - iconfont 名称映射（YRIconFont/CRIconFont）
-- [figma-ios-lux-uistyle-mapping](./figma-ios-lux-uistyle-mapping/SKILL.md) - Figma 字体/颜色 → LuxUIStyle
+- [figma-ios-iconfont-mapping](./figma-ios-iconfont-mapping/SKILL.md) - iconfont → bindings/iconfont_map.json
+- [figma-ios-design-token-mapping](./figma-ios-design-token-mapping/SKILL.md) - 颜色/字体 → bindings color/font map
 - [figma-ios-navigation](./figma-ios-navigation/SKILL.md) - 导航栏识别与生成
 
 #### 🏗️ 代码生成类（1 个）
@@ -80,7 +80,7 @@
 
 | 问题 | 找哪个 Skill |
 |------|------------|
-| 颜色/字体写错，不符合 Lux 规范 | [figma-ios-lux-uistyle-mapping](./figma-ios-lux-uistyle-mapping/SKILL.md) |
+| 颜色/字体写错，未按 bindings map | [figma-ios-design-token-mapping](./figma-ios-design-token-mapping/SKILL.md) |
 | iconfont 图标名/尺寸/颜色不对 | [figma-ios-iconfont-mapping](./figma-ios-iconfont-mapping/SKILL.md) |
 | 设计师评论里改了颜色/iconfont | [figma-ios-comments-integration](./figma-ios-comments-integration/SKILL.md) |
 | 层级被"拍平"，少了容器视图 | [figma-ios-hierarchy-preservation](./figma-ios-hierarchy-preservation/SKILL.md) |
@@ -241,11 +241,11 @@ description: >-
 | 分组 | Skill | 需要改什么 |
 |------|-------|----------|
 | ✅ 不用改 | figma-ios-playbook、figma-ios-comments-integration、figma-ios-vector-vs-code、figma-ios-image-assets-download、figma-ios-hierarchy-preservation、figma-ios-snapkit-layout、figma-ios-minimum-deployment-12 | — |
-| 🔧 改类名 | figma-ios-lux-uistyle-mapping | `LuxUIStyle` → 你的设计系统 |
-| 🔧 改类名 | figma-ios-iconfont-mapping | `YRIconFont/BXIconFont` → 你的 iconfont 库 |
-| 🔧 改类名 | figma-ios-navigation | `LuxBaseViewController`、`LuxNavigationView`、`BXIconFont` → 你的对应类 |
+| 🔧 改 bindings | figma-ios-design-token-mapping | 改 `color_map.json` / `font_map.json` |
+| 🔧 改 bindings | figma-ios-iconfont-mapping | 改 `iconfont_map.json` |
+| 🔧 改 bindings | figma-ios-navigation | 改 `host.json` 的 bases / navigation |
 
-> 🆕 **集中改类名**：上面三个 skill 涉及的项目专有类名，已统一抽到 [`figma-ios-PROJECT_BINDING.md`](./figma-ios-PROJECT_BINDING.md)。**跨项目复用时优先改 `figma-ios-PROJECT_BINDING.md`**，三个 skill 主体文档保持不动。
+> 🆕 **集中改宿主**：企业差异已抽到 [`.cursor/bindings/`](../bindings/README.md)（及说明 [`PROJECT_BINDING`](./figma-ios-PROJECT_BINDING.md)）。**跨项目复用时优先改 bindings JSON**，skill 正文保持不动。
 
 ### 步骤
 
@@ -282,7 +282,7 @@ cd figma-ios-preload-data && python3 -m src.cli --self-check-only
 |------|-------|
 | 数据消费 | figma-ios-comments-integration、figma-ios-image-assets-download、figma-ios-variables-detection |
 | 规则转换 | figma-ios-to-code-conventions、figma-ios-hierarchy-preservation、figma-ios-listview-recognition、figma-ios-component-state-recognition、figma-ios-standard-components、figma-ios-selection-interaction、figma-ios-vector-vs-code、figma-ios-iconfont-mapping、figma-ios-vertical-layout-safearea |
-| 代码生成 | figma-ios-navigation、figma-ios-snapkit-layout、figma-ios-horizontal-layout、figma-ios-lux-uistyle-mapping、figma-ios-rxswift-interaction-pattern、figma-ios-uicollectionview-codegen |
+| 代码生成 | figma-ios-navigation、figma-ios-snapkit-layout、figma-ios-horizontal-layout、figma-ios-design-token-mapping、figma-ios-rxswift-interaction-pattern、figma-ios-uicollectionview-codegen |
 | 验收 | figma-ios-screenshot-verification、figma-ios-commercial-delivery |
 | 约束规范 | figma-ios-minimum-deployment-12 |
 | 总入口 | figma-ios-playbook |
@@ -373,12 +373,12 @@ pytest tests/ -v
 
 **背景**：Figma Variables（2023 发布）支持多 Mode（Light/Dark/Brand），每个变量有语义名称（`bg-primary`、`text-secondary`），通过 `get_variable_defs` 可以拿到所有模式下的解析值。
 
-**当前缺口**：`figma-ios-lux-uistyle-mapping` 只做 RGB → `lux_c*` 静态映射，没有处理 Figma Variables 多 Mode 差异的流程。如果设计师用了 Variables 做暗色模式，Agent 会生成错误的单色代码。
+**当前缺口**：`figma-ios-design-token-mapping` 只做 RGB → bindings 静态 map，没有处理 Figma Variables 多 Mode 差异的流程。如果设计师用了 Variables 做暗色模式，Agent 会生成错误的单色代码。
 
 **建议**：新增 `figma-variables-tokens` Skill，专门处理：
 - `get_variable_defs` 返回的 mode 数据结构解析
 - Light/Dark 两套值 → `UIColor(dynamicProvider:)` 生成逻辑
-- 语义色 token 名称（`bg-primary`）→ `LuxUIStyle` 或 `UIColor` 的映射优先级
+- 语义色 token 名称（`bg-primary`）→ map value 或 `UIColor` 的映射优先级
 
 **参考工具**：ExFig（CLI，导出 Color Sets + light/dark variant）、SwiftTokenGen（Figma Variables → Swift 类型安全颜色代码）
 
@@ -388,7 +388,7 @@ pytest tests/ -v
 
 **背景**：Figma MCP 支持 `get_code_connect_*` 工具，可以查询某个 Figma 组件是否已经映射到代码里的具体类/函数。
 
-**当前缺口**：没有任何流程要求 Agent 在生成代码前先查询 Code Connect，导致已实现的组件（如 `LuxButton`、`通用组件/导航栏/左右icon导航栏`）被重复编写。
+**当前缺口**：没有任何流程要求 Agent 在生成代码前先查询 Code Connect，导致已实现的组件被重复编写。
 
 **建议**：在 Playbook 阶段 3 代码生成前增加"查询 Code Connect"步骤：
 ```
@@ -460,9 +460,9 @@ get_code_connect(fileKey, nodeId)
 
 Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adjustsFontForContentSizeCategory = true`，字体用 `UIFont.preferredFont(forTextStyle:)` 而非固定 `lux_f*`。
 
-**当前缺口**：`figma-ios-lux-uistyle-mapping` 只做静态字号映射，没有 Dynamic Type 策略。
+**当前缺口**：`figma-ios-design-token-mapping` 只做静态字号映射，没有 Dynamic Type 策略。
 
-**建议**：在 `figma-ios-lux-uistyle-mapping` 中补充"何时用 Dynamic Type vs 何时用固定字号"的判断规则（例如正文 label 应适配，图标/数字类 label 可固定）。
+**建议**：在 `figma-ios-design-token-mapping` 中补充"何时用 Dynamic Type vs 何时用固定字号"的判断规则（例如正文 label 应适配，图标/数字类 label 可固定）。
 
 ---
 
@@ -525,16 +525,16 @@ Phase 1 产物 `design.json[node].iconfont` 新增 3 个预算字段：
 
 新增业务类命名规则，避免各次产物风格漂移，跨项目可 1 行切换：
 
-- **默认前缀**：`Ypp`（Pascal case，可直接拼接类名：`YppFillOrderViewController`）
+- **默认前缀**：读 `host.json` 的 `class_prefix` / `class_prefix_fallback`（vanilla 默认 `App`）
 - **应用范围**：所有新建顶层 `class` / `struct` / `enum` / `protocol` / `actor`
-- **豁免**：`extension` / 继承或直接引用宿主基类（`LuxBase*` / `LuxUIStyle` / `YRIconFont` / `CRIconFont` / `BXIconFont`）/ `private`、`fileprivate` 文件内辅助类型
+- **豁免**：`extension` / 引用 `host.bases` 或 map value 中已有类型 / `private`、`fileprivate` 文件内辅助类型
 - **消费优先级（4 级）**：
-  1. **用户消息显式声明**（IDE 聊天场景，如「前缀CR」/「prefix: BX」），由 agent 在读 workflow 时正则抓取
+  1. **用户消息显式声明**（如「前缀 App」/「prefix: Foo」），由 agent 在读 workflow 时抓取
   2. CLI `--class-prefix Xyz`（若使用外部 driver）
-  3. `.cursor/skills/figma-ios-PROJECT_BINDING.md §0` 的 `class_prefix = Xyz`
-  4. 默认 `Ypp`
+  3. `host.json` 的 `class_prefix`（非空）
+  4. `host.json` 的 `class_prefix_fallback`
 - **落地点**：
-  - 声明源：`figma-ios-PROJECT_BINDING.md §0`
+  - 声明源：`bindings/host.json` + `figma-ios-PROJECT_BINDING.md §0`
   - skill 同步：`figma-ios-playbook` / `figma-ios-commercial-delivery` / `figma-ios-uicollectionview-codegen` / `figma-ios-codegen-workflow.mdc` 的 `XxxVC` 占位均改为 `<P>XxxVC`
   - 交付前自查命名前缀
 
@@ -548,8 +548,8 @@ Phase 1 产物 `design.json[node].iconfont` 新增 3 个预算字段：
 
 现阶段 LLM 仍在做几类"规则明确但易错"的字符串拼接，都可以搬到 Phase 1 预算：
 
-1. **颜色 → Lux token 预查表**：`design.json[node].fills` 多一层 `lux_hint: "lux_c02" | null`，由 `figma-ios-lux-uistyle-mapping` 里那份静态映射表在 Phase 1 执行一次，避免 LLM 每次对表
-2. **字体 → Lux font 预查表**：同上，`text.font` 多一层 `lux_hint: "lux_f05_bold" | null`
+1. **颜色 → token 预查表（可选）**：`design.json[node].fills` 多一层 `token_hint`（来自 color_map 命中 key），由 Phase 1 或预处理器执行一次，避免 LLM 每次对表
+2. **字体 → token 预查表（可选）**：同上，`text.font` 多一层 `token_hint`
 3. **切图节点 → Swift asset ref 字符串**：每个 `export.is_export_asset=true` 节点多一行 `asset_ref: "UIImage(named: \"img_xxx\")"`，省掉 LLM 拼名字
 4. **Navigation / TabBar 命中结果**：`figma-ios-navigation` 的识别规则落成 `_role.is_navigation_bar` / `is_tab_bar` + 推荐继承链
 
@@ -582,17 +582,17 @@ Phase 1 产物 `design.json[node].iconfont` 新增 3 个预算字段：
 
 ### E. class_prefix 从 Pod 上下文自动推断（方案 B）
 
-当前 `class_prefix` 走方案 A：显式 CLI 参数 / figma-ios-PROJECT_BINDING.md / 默认 Ypp。
+当前 `class_prefix` 走方案 A：显式 CLI 参数 / `host.json` / `class_prefix_fallback`（默认 `App`）。
 
 下一步可以加"方案 B · 基于 `--output-dir` / Pod 环境自动推断"：
 
-1. driver 识别 `--output-dir` 路径里的 Pod 目录特征（如 `.../YRPodX/...` → 提 `YR`；`.../BXPodFoo/...` → 提 `BX`）
-2. 识别宿主工程根的 `Podspec` `s.name = "YRCore"` / `BXCore` 推断
+1. driver 识别 `--output-dir` 路径里的模块目录特征（如 `.../FooKit/...` → 提 `Foo`）
+2. 识别宿主工程根的 Podspec / 模块名推断
 3. 识别 `--output-dir` 同级已存在的 Swift 文件里出现频率最高的类前缀
 
-三者合并优先级低于 `--class-prefix` 和 `figma-ios-PROJECT_BINDING.md`，只在两者都缺时兜底覆盖默认 `Ypp`。
+三者合并优先级低于 `--class-prefix` 和 `host.json`，只在两者都缺时兜底覆盖 `class_prefix_fallback`。
 
-**前置条件**：先在多个真实 Pod 上跑几次，收集命名样本确认规则可靠，再加这层自动推断。**不要**在样本不足时提前实现——误判比默认 Ypp 更糟。
+**前置条件**：先在多个真实模块上跑几次，收集命名样本确认规则可靠，再加这层自动推断。**不要**在样本不足时提前实现——误判比默认 `App` 更糟。
 
 ---
 
@@ -663,7 +663,7 @@ Phase 1 产物 `design.json[node].iconfont` 新增 3 个预算字段：
 
 **问题示例**：
 ```swift
-class FillOrderRequirementViewController: LuxBaseViewController {
+class AppFillOrderRequirementViewController: UIViewController {
     // 100+ 个 UI 属性混在一起
     let backgroundView = UIView()
     let titleLabel = UILabel()
@@ -696,7 +696,7 @@ class FillOrderRequirementViewController: LuxBaseViewController {
 **优化后示例**：
 ```swift
 // ViewController 变简洁
-class FillOrderRequirementViewController: LuxBaseViewController {
+class AppFillOrderRequirementViewController: UIViewController {
     let headerView = OrderHeaderView()        // 独立组件（可复用）
     let requirementListView = RequirementListView()  // 独立组件（可复用）
     let bottomActionView = BottomActionView() // 独立组件（可复用）

@@ -134,7 +134,7 @@ class <P>XxxViewController: /* bases.view_controller */ {
 }
 ```
 
-公司示例配置见 `bindings/examples/lux/host.json`（含自定义导航类与 VC overrides）。
+企业示例配置见 `bindings/examples/lux/host.json`（含自定义导航类与 VC overrides）。
 
 ### 左右位置
 
@@ -176,5 +176,5 @@ class <P>XxxViewController: /* bases.view_controller */ {
 
 - [PROJECT_BINDING](../figma-ios-PROJECT_BINDING.md) / [bindings/README](../bindings/README.md)
 - [iconfont-mapping](../figma-ios-iconfont-mapping/SKILL.md)
-- [lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)（颜色字体）
+- [design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)（颜色字体）
 - [playbook](../figma-ios-playbook/SKILL.md)

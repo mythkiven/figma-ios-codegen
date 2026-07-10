@@ -276,7 +276,7 @@ view.addSubview(middleDimmingView)
 - 规则优先于「逐节点 1:1 贴齐」：被跳过的节点不参与代码生成。
 - 若用户明确要求保留某类节点（例如为截图测试画 Indicator），以用户当次说明为准。
 - **布局**：优先相对约束、少用整控件绝对 `frame`；SnapKit 与 Figma 数值对应见 skill **`figma-ios-snapkit-layout`**。
-- **颜色 / 字体**：从 `design.json[node]` 读取 `fills[].color`（背景）、`text.color`（文本）、`iconfont.color`（图标）、`font.{family,weight,size}`，查 **`bindings/color_map.json` / `font_map.json`**，见 skill **`figma-ios-lux-uistyle-mapping`**。所有字段已规范化（snake_case + `rgba(...)` 字符串），无需自己解析 Tailwind 或 fills。
+- **颜色 / 字体**：从 `design.json[node]` 读取 `fills[].color`（背景）、`text.color`（文本）、`iconfont.color`（图标）、`font.{family,weight,size}`，查 **`bindings/color_map.json` / `font_map.json`**，见 skill **`figma-ios-design-token-mapping`**。所有字段已规范化（snake_case + `rgba(...)` 字符串），无需自己解析 Tailwind 或 fills。
 - **最低系统**：生成代码默认可在 **iOS 12** 编译运行，见 skill **`figma-ios-minimum-deployment-12`**（避免无条件使用 SF Symbols、`darkContent`、`.cornerCurve` 等）。
 - **商用一次交付**：默认可合并主线的自检与禁止项见 skill **`figma-ios-commercial-delivery`**。
 

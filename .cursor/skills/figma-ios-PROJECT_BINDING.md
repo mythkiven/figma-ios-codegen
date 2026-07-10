@@ -22,7 +22,7 @@ cp .cursor/bindings/examples/lux/*.json .cursor/bindings/   # 或自建 map/host
 
 **消费优先级（4 级，第一条命中即生效）**：
 
-1. 用户消息显式声明（如「前缀 CR」）— 见 workflow 规则
+1. 用户消息显式声明（如「前缀 App」）— 见 workflow 规则
 2. CLI `--class-prefix`（若有外部 driver）
 3. `host.json` 的 `class_prefix`（非空时）
 4. `host.json` 的 `class_prefix_fallback`
@@ -58,7 +58,7 @@ cp .cursor/bindings/examples/lux/*.json .cursor/bindings/   # 或自建 map/host
 | iconfont | `bindings/iconfont_map.json` |
 
 命中 → 输出 map value；未命中 → fallback。  
-Skill：[lux-uistyle-mapping](./figma-ios-lux-uistyle-mapping/SKILL.md)、[iconfont-mapping](./figma-ios-iconfont-mapping/SKILL.md)。
+Skill：[design-token-mapping](./figma-ios-design-token-mapping/SKILL.md)、[iconfont-mapping](./figma-ios-iconfont-mapping/SKILL.md)。
 
 ---
 

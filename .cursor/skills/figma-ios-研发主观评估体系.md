@@ -82,7 +82,7 @@
 | 50~69 | 多处违反规范，需要批量修改 |
 | <50 | 大量硬编码、不兼容语法或错误架构模式 |
 
-**关联 Skill**：`figma-ios-to-code-conventions` · `figma-ios-lux-uistyle-mapping` · `figma-ios-minimum-deployment-12` · `figma-ios-rxswift-interaction-pattern`
+**关联 Skill**：`figma-ios-to-code-conventions` · `figma-ios-design-token-mapping` · `figma-ios-minimum-deployment-12` · `figma-ios-rxswift-interaction-pattern`
 
 ---
 

@@ -9,9 +9,9 @@ description: >-
 # Iconfont：映射表优先，未命中走 fallback
 
 > **权威配置**：`.cursor/bindings/iconfont_map.json`  
-> 企业示例（YR/CR/BX）：`.cursor/bindings/examples/lux/iconfont_map.json`  
-> 颜色仍走 [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)（查 `color_map.json`）。  
-> 本 skill **不**写死公司 iconfont 类名；调用约定只活在 `iconfont_map.json` 里。
+> 企业示例包：`.cursor/bindings/examples/lux/iconfont_map.json`  
+> 颜色仍走 [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)（查 `color_map.json`）。  
+> 本 skill **不**写死宿主 iconfont 类名；调用约定只活在 `iconfont_map.json` 里。
 
 ## 核心规则（强制）
 
@@ -93,7 +93,7 @@ label.textColor = <color_map 查 iconfont.color 的结果>
 ```
 
 `map` 为空 = 全部走 fallback（个人开发者）。  
-接入公司 iconfont：`cp examples/lux/iconfont_map.json iconfont_map.json`，或按「一个 symbol → font/text 两段代码」自建。
+接入宿主 iconfont：从 `examples/lux/iconfont_map.json` 复制后改，或按「一个 symbol → font/text 两段代码」自建。
 
 ---
 

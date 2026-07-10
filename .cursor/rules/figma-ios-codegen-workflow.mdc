@@ -448,12 +448,12 @@ rg -n "^@interface\s+<VC_BASE>\b" <host_root>
 
 > `<P>` = 业务类前缀。**阶段 2 开始前按下面优先级确定 `<P>`**：
 >
-> 1. 用户消息显式声明（如「前缀 CR」）
+> 1. 用户消息显式声明（如「前缀 App」）
 > 2. driver 注入的 `CLASS_PREFIX = <P>`（若有）
 > 3. `host.json` 的 `class_prefix`（非空）
 > 4. `host.json` 的 `class_prefix_fallback`
 >
-> 所有新建顶层 `class/struct/protocol` 必须带此前缀；豁免见 `PROJECT_BINDING` / commercial-delivery（extension、引用宿主已有类型、private 辅助类型）。**不要**强制写公司 SDK 的 `import`。
+> 所有新建顶层 `class/struct/protocol` 必须带此前缀；豁免见 `host.json` / commercial-delivery（extension、引用宿主已有类型、private 辅助类型）。**不要**强制写宿主 SDK 的 `import`。
 
 **目的**：规避「Method must be declared public」编译错误，并统一类名前缀。
 
@@ -479,7 +479,7 @@ rg -n "^@interface\s+<VC_BASE>\b" <host_root>
 ├─ figma-ios-vertical-layout-safearea  机型识别（Status Bar 高度）
 ├─ figma-ios-horizontal-layout         横向适配（对称 / 流式）
 ├─ figma-ios-snapkit-layout        SnapKit 相对约束
-└─ figma-ios-lux-uistyle-mapping             rgba/font → bindings map，未命中 UIKit
+└─ figma-ios-design-token-mapping             rgba/font → bindings map，未命中 UIKit
 
 交互
 └─ figma-ios-rxswift-interaction-pattern     RxSwift + RxCocoa

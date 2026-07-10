@@ -206,6 +206,6 @@ private func updateAppearance() {
 - **组件类型识别**：[figma-ios-standard-components](../figma-ios-standard-components/SKILL.md)（先识别是 Selector/Stepper/Toggle 再来这里）
 - **点击交互逻辑**：[figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md)
 - **图片 vs 代码绘制判断**：[figma-ios-vector-vs-code](../figma-ios-vector-vs-code/SKILL.md)
-- **颜色字体 Token**：[figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)
+- **颜色字体 Token**：[figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)
 - **图片资源**：[figma-ios-image-assets-download](../figma-ios-image-assets-download/SKILL.md)
 - **总入口**：[figma-ios-playbook](../figma-ios-playbook/SKILL.md)

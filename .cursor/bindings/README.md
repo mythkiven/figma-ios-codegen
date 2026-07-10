@@ -2,16 +2,16 @@
 
 阶段 2 生成代码时，**企业差异只改本目录**。
 
-当前仓库已填入 **Lux / YR / CR** 公司映射（与历史 skill 表一致）。换宿主时改这些 JSON，或从空模板重建。
+当前仓库默认填入一份**企业示例映射**（与 `examples/lux/` 同内容）。换宿主时改这些 JSON，或清空 `map` 只用 UIKit fallback。
 
 ## 文件
 
 | 文件 | 用途 | 当前 |
 |------|------|------|
-| `color_map.json` | 颜色 → Swift 代码片段 | 已填 Lux（504 key） |
-| `font_map.json` | 字体 → Swift 代码片段 | 已填 Lux（96 key） |
-| `iconfont_map.json` | symbol → `{font,text}` | 已填 YR/CR（253） |
-| `host.json` | 基类、前缀、导航、utils | 已填 Lux（Ypp / LuxBase*） |
+| `color_map.json` | 颜色 → Swift 代码片段 | 已填示例色板（504 key） |
+| `font_map.json` | 字体 → Swift 代码片段 | 已填示例字体（96 key） |
+| `iconfont_map.json` | symbol → `{font,text}` | 已填示例 iconfont（253） |
+| `host.json` | 基类、前缀、导航、utils | 已填示例宿主 |
 
 `examples/lux/` 为同内容备份，便于对照或重置：
 
@@ -42,5 +42,5 @@ cp examples/lux/*.json .
 
 ## 换成自己的基建
 
-按「一个色值/字体/symbol → 一段代码」改 `map`；按公司基类改 `host.json`。  
+按「一个色值/字体/symbol → 一段代码」改 `map`；按宿主基类改 `host.json`。  
 需要空白起步时，把各文件 `map` 清空并改 `host` 为 UIKit 即可（结构见 schema_version 字段说明）。

@@ -13,7 +13,7 @@ description: >-
 
 - **本 Skill 负责**：**约束写法**（SnapKit 语法、相对 vs 绝对选择、offset 值如何从 Figma 数值得出、Safe Area 处理）。
 - **不负责**：层级映射（哪些 Figma 节点对应哪些 UIView、addSubview 顺序）→ 见 [figma-ios-hierarchy-preservation](../figma-ios-hierarchy-preservation/SKILL.md)。
-- **不负责**：颜色/字体 token → 见 [figma-ios-lux-uistyle-mapping](../figma-ios-lux-uistyle-mapping/SKILL.md)。
+- **不负责**：颜色/字体 token → 见 [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)。
 - **不负责**：iOS 最低版本 API 限制 → 见 [figma-ios-minimum-deployment-12](../figma-ios-minimum-deployment-12/SKILL.md)。
 - **不负责**：节点跳过规则 → 见 [figma-ios-to-code-conventions](../figma-ios-to-code-conventions/SKILL.md)。
 

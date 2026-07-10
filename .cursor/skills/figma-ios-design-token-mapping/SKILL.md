@@ -1,5 +1,5 @@
 ---
-name: figma-ios-lux-uistyle-mapping
+name: figma-ios-design-token-mapping
 description: >-
   Map Figma colors and fonts from the data package into Swift via configurable
   JSON maps under .cursor/bindings/. Hit → emit mapped code snippet; miss →
@@ -9,9 +9,9 @@ description: >-
 # 颜色 / 字体：映射表优先，未命中走标准 UIKit
 
 > **权威配置**：`.cursor/bindings/color_map.json`、`.cursor/bindings/font_map.json`  
-> 企业示例（Lux）：`.cursor/bindings/examples/lux/`  
+> 企业示例包：`.cursor/bindings/examples/lux/`  
 > 说明：`.cursor/bindings/README.md`  
-> 本 skill **不**写死任何设计系统类名；公司 token 只活在映射 JSON 的 value 里。
+> 本 skill **不**写死任何设计系统类名；宿主 token 只活在映射 JSON 的 value 里。
 
 ## 核心规则（强制）
 
@@ -23,7 +23,7 @@ Figma 颜色/字体
 ```
 
 禁止：
-- ❌ 无视映射表手写未在 map 中的公司 API / 臆造 token
+- ❌ 无视映射表手写未在 map 中的宿主 API / 臆造 token
 - ❌ 映射未命中时编造不存在的设计系统 API
 - ❌ 把映射 value 再「翻译」一遍（value 已是最终代码）
 
@@ -72,7 +72,7 @@ UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})
 ```
 
 `map` 为空 = 全部走 UIKit（适合个人开发者）。  
-接入公司色板：把「色值 → 一段 Swift 代码」写入 `map`，或 `cp examples/lux/color_map.json color_map.json`。
+接入宿主色板：把「色值 → 一段 Swift 代码」写入 `map`，或从 `examples/lux/` 复制后按需改。
 
 ---
 
@@ -85,7 +85,7 @@ UIColor(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0, alpha: {a})
 ### 查表步骤
 
 1. 读 `.cursor/bindings/font_map.json`
-2. 构造 key（与 Lux 示例一致）：`{family},{Weight},{size}`  
+2. 构造 key（与 `examples/lux` 的 font_map 一致）：`{family},{Weight},{size}`  
    例：`PingFang SC,Medium,14`  
    亦尝试：`{family}|{Weight}|{size}`
 3. **命中** → 输出 `map[key]`（例如 `UIFont.systemFont(ofSize: 14) /* 实际：查 font_map */`）
@@ -122,10 +122,10 @@ UIFont(name: "{font_name}", size: {size}) ?? UIFont.systemFont(ofSize: {size})
 | 场景 | 做法 |
 |------|------|
 | 个人 / 无设计系统 | 保持 `map: {}`，只用 fallback |
-| 公司 Lux | `cp .cursor/bindings/examples/lux/color_map.json .cursor/bindings/color_map.json`（font 同理） |
-| 其他公司 | 按「一个色值/字体 → 一段代码」填自己的 `map` |
+| 使用示例包 | `cp .cursor/bindings/examples/lux/*.json .cursor/bindings/` 后按需改 |
+| 自建设计系统 | 按「一个色值/字体 → 一段代码」填自己的 `map` |
 
-旧路径 `skills/figma-ios-lux-uistyle-mapping/lux_*.json` 仅作历史备份；**阶段 2 只认 `.cursor/bindings/`**。
+旧路径 `skills/figma-ios-design-token-mapping/legacy_*.json` 仅作历史备份；**阶段 2 只认 `.cursor/bindings/`**。
 
 ---
 
@@ -133,5 +133,5 @@ UIFont(name: "{font_name}", size: {size}) ?? UIFont.systemFont(ofSize: {size})
 
 - [ ] 颜色/字体都先查了 bindings map
 - [ ] 命中项与 map value **逐字一致**（未再包装）
-- [ ] 未命中走 fallback，未编造公司 API
+- [ ] 未命中走 fallback，未编造宿主 API
 - [ ] 未在 skill 或代码里写死另一套色表
