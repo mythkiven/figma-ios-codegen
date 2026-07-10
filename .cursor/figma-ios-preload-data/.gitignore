@@ -1,0 +1,11 @@
+/cache/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log
+.DS_Store
+
+# 含 Figma token / 内网代理，勿提交
+/config.json
+/proxy_config.json

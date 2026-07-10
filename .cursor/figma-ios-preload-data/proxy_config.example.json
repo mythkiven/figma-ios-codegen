@@ -1,0 +1,36 @@
+{
+  "_comment": "Figma API 路径代理配置示例文件",
+  "_usage": "复制为 proxy_config.json 并修改后使用",
+  "_说明": {
+    "启用代理": "配置 path_mappings，key 是路径前缀，value 是代理完整地址",
+    "禁用代理": "删除 proxy_config.json 文件，或将 path_mappings 设为空对象 {}",
+    "部分禁用": "删除不需要代理的 key，或将对应 value 设为空字符串 \"\""
+  },
+
+  "path_mappings": {
+    "_comment_v1_files": "代理 /v1/files/ 路径到本地缓存代理服务（可选）",
+    "/v1/files/": "http://127.0.0.1:28543/v1/files/",
+
+    "_comment_v1_images": "也可以代理图片渲染 API（可选）",
+    "_disabled_/v1/images/": "http://127.0.0.1:28543/v1/images/",
+
+    "_comment_multiple": "可以配置多个不同的代理地址",
+    "_disabled_/v1/comments/": "http://127.0.0.1:8080/v1/comments/"
+  },
+
+  "_examples": {
+    "单机开发": {
+      "path_mappings": {
+        "/v1/files/": "http://127.0.0.1:28543/v1/files/"
+      }
+    },
+    "禁用所有代理": {
+      "path_mappings": {}
+    },
+    "仅代理 files API": {
+      "path_mappings": {
+        "/v1/files/": "http://127.0.0.1:28543/v1/files/"
+      }
+    }
+  }
+}

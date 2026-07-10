@@ -1,0 +1,585 @@
+---
+name: figma-ios-codegen-workflow
+description: 强制执行 Figma → iOS Swift 代码生成完整流程（数据包优先 + 评论 + 图片 + 代码）
+globs:
+alwaysApply: true
+---
+
+# ⛔ 全量还原原则（最高优先级，覆盖所有阶段）
+
+> 本节优先级**高于**下文所有阶段细节。任何阶段产物若与本节冲突，以本节为准。
+
+> 📌 **适用范围**：本原则管的是**阶段 2 的 UI 节点覆盖率**（视觉/布局/样式还原）。
+> 业务逻辑、接口对接、数据流、埋点等属于**阶段 3**（结合 PRD + 接口文档二次加工），不在本原则约束范围内——阶段 2 代码里遇到这类需求，用 mock 占位 + `// TODO(阶段3): ...` 注释标记即可。
+
+**默认承诺**：把数据包 `{data_dir}/design.json` 中**所有应实现的节点**（按 `figma-ios-to-code-conventions` 跳过 Home Indicator / Status Bar / Device Frame / 设计标注后的剩余集合）**全部生成对应代码**。**禁止**「先做主体后补细节」式的渐进交付。
+
+## 禁止行为
+
+| ❌ 禁止 | ✅ 正确 |
+|---|---|
+| 把缺失节点伪装成"可选增量"，例如「若你希望，我可以继续把 X / Y 也按节点 ID 全部对齐」 | 「本轮已实现 A / B / C，design.json 中 D / E / F（节点 ID: ...）未实现，**违反全量还原原则**，现在继续补齐」 |
+| 用"为简化代码示例，省略了 ..."等措辞 | 直接生成完整代码；上下文不足时按下文「未完成模板」声明并继续 |
+| 用截图比对替代节点对账（截图能验"画得对不对"，验不了"少画了什么"） | 阶段 4 视觉验收**之前**先做节点 ID 对账（见 `figma-ios-screenshot-verification`） |
+| 把"完成度"问题表述为"是否需要更细粒度还原"——这是**规范**，不是**偏好** | 完成度是默认值，无需向用户征求意见 |
+
+## 唯一允许的简化场景（须显式列出，并标 TODO）
+
+1. 节点对应**后端动态数据**（无 mock 不可演示）→ 在代码中写 mock 占位 + `// TODO(阶段3): 接入 xxx 接口`
+2. 用户在**本轮请求**中显式说"只做某某区块"/"快速验证某某"
+3. 节点已被 `figma-ios-to-code-conventions` 明确列入跳过规则
+
+除上述三类之外的任何"未生成"，一律视为**未完成**。
+
+> **TODO 格式统一（强制）**：阶段 2 产出的代码里，TODO 注释只允许两种格式：
+>
+> - `// TODO(阶段3): <要做的事>` — **业务/数据/接口类**（接入接口、补业务逻辑、路由跳转、埋点、错误提示等），阶段 3 结合 PRD + 接口文档补齐。阶段 3 的人/AI 一条 `rg "TODO\(阶段3\)"` 就能把所有待补点扫出来。
+> - `// TODO(阶段2): <要做的事>` — **阶段 2 自身未决的问题**（如 iconfont symbol 不在映射表、某 VECTOR 节点暂未拆解、复杂路径降级为 mock 图），应该由**当前这一轮**或人工复核补齐，不是阶段 3 的问题。
+>
+> 禁止散落的 `// TODO:` / `// FIXME:` / 中文"待接入"等自由写法。阶段 2 交付前**自检不得存在无限定语的 `// TODO:`**。
+
+## 未完成处置模板（强制，违反即视为交付失败）
+
+若因 token / 时间 / 上下文限制无法一次性完成全量代码：
+
+1. **回复开头**先声明（不要藏到末尾）：
+   > ⚠️ 本轮未完成全量还原。  
+   > 已实现节点：N1 / N2 / ...  
+   > **缺失节点**：N3 / N4 / N5（节点 ID + name 一一列出）  
+   > 缺失原因：上下文/时间限制（**不是**设计选择）  
+   > 下一步：我现在继续补齐 N3，请确认是否同意继续。
+2. 给出剩余节点的**明确清单**（节点 ID + name），禁止使用"标签组""段位"等模糊描述
+3. 默认行为是**直接在同一会话继续生成**，除非用户明确喊停
+
+## 与「视觉差异」的边界
+
+- "颜色稍偏""间距 2pt 误差""字重看上去差一点" → 属于视觉差异，可在阶段 4 报告里标注
+- "整个标签组没生成""价格步进器只画了一个示意" → **不是**视觉差异，是**节点缺失**，归本节管，必须补全
+
+---
+
+# 🎯 适用场景（自动触发）
+
+**当且仅当**用户请求**同时**满足以下两点时启用：
+
+1. 提到 `figma`（或给出 `figma.com/...` 链接），且
+2. 表达了"转/生成代码"的意图，例如：
+   - figma 转代码 / figma 转 swift / figma → iOS
+   - 根据 figma 设计稿生成代码
+   - 把这个 figma 链接转成 ui 代码
+
+❌ **不触发**的场景（避免误命中）：
+- 单说"生成代码""帮我写个登录页"——没提 figma
+- 只是问 figma 怎么用、figma 设计原则——不是转代码
+
+👉 满足条件 → 必须启用本 workflow
+
+> 当前版本**只支持 iOS Swift（UIKit）**。如未来扩展 Android / Kuikly / 鸿蒙，
+> 需要复制本目录另起 workflow，禁止往本文件叠加多端逻辑。
+
+---
+
+# 整体架构（三阶段）
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  阶段 1：数据包获取（双路径自动选择，无大模型参与生成）              │
+│                                                                  │
+│  figma URL  ──┬─► [MODE=local] cd .cursor/figma-ios-preload-data/ && cli ──┐ │
+│               │   （.cursor/figma-ios-preload-data/ 存在时走这条）          │ │
+│               │                                                     │ │
+│               └─► [MODE=mcp]   call fetch_figma_design ────────────┤ │
+│                   （.cursor/ 内没有 figma-ios-preload-data/ 时走 MCP 工具） │ │
+│                                                             ▼    │
+│                                              统一数据包          │
+│                                              (design.json /     │
+│                                               comments.json /   │
+│                                               index.json /      │
+│                                               assets/ios/ /     │
+│                                               screenshot.png /  │
+│                                               manifest.json)    │
+└──────────────────────────────────────────────────────────────────┘
+                              ↓
+┌──────────────────────────────────────────────────────────────────┐
+│  阶段 2：基础 UI 代码生成（大模型 + skill）   ← 本 workflow 的终点  │
+│                                                                  │
+│  数据包  ──►  iOS skill 消费  ──►  Swift 基础 UI 代码              │
+│                              （UIKit + SnapKit + Lux，mock 数据）  │
+│                                                                  │
+│  ⚠️  阶段 2 禁止再调用任何 MCP / Figma REST API                    │
+│      所有节点信息一律查 design.json                                │
+│  ⚠️  阶段 2 产物是 **基础 UI 代码**，不是最终业务代码                │
+│      业务逻辑 / 真实数据 / 接口对接 → 阶段 3                       │
+└──────────────────────────────────────────────────────────────────┘
+                              ↓
+┌──────────────────────────────────────────────────────────────────┐
+│  阶段 3：商用代码二次加工（结合 PRD + 接口文档，不在本 workflow 内） │
+│                                                                  │
+│  阶段 2 基础 UI 代码  ──►  结合 PRD + 接口文档  ──►  商用业务代码    │
+│    +  // TODO(阶段3):                  (人工 / 另一个 AI 会话)    │
+│                                                                  │
+│  → 把 mock URL / mock 数据换成真实接口                             │
+│  → 补业务逻辑、路由、埋点、错误处理                                 │
+│  → 接入 ViewModel / Service / Reactive stream                    │
+│                                                                  │
+│  本 workflow **不负责**阶段 3；只需确保阶段 2 产物里所有待补点都有  │
+│  `// TODO(阶段3): ...` 注释，方便阶段 3 一次性 grep 出来。          │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+> 📌 **阶段分工一句话**：
+> - **阶段 1** = 把 Figma 的 REST 数据 → 规范化数据包（零 LLM）
+> - **阶段 2** = 把数据包 → **基础 UI 代码**（UI 还原 100%，业务逻辑留 TODO）
+> - **阶段 3** = 把基础 UI 代码 + PRD + 接口文档 → **最终商用代码**（不在本 workflow 内）
+>
+> 「基础 UI 代码」= 视觉 / 布局 / 样式 / 交互骨架齐全，但数据是 mock、业务逻辑打桩、接口未接。**阶段 2 的目标就是"UI 能跑能看，阶段 3 接手时只改数据层不动视图层"。**
+
+---
+
+# ⛔ 废弃路径登记（多仓同步场景）
+
+若你把本目录同步到多个下游工程：重命名 / 删除 skill 或 `figma-ios-preload-data` 下路径时，应在同步清单里登记旧相对路径并清理下游残留，避免新旧并存。**单仓使用可忽略本节。**
+
+---
+
+# 阶段 1：数据包获取（强制第一步）
+
+## 1.1 唯一入口（强制 · 双路径自动选择）⭐️
+
+**收到 Figma 链接后，第一件事是执行下面的「路径探测」，根据探测结果二选一：**
+
+### Step 1：路径探测（必须先跑）
+
+在 `.cursor/figma-ios-preload-data/` 查找（新标准路径），不存在时 fallback 到工作区根（向后兼容旧布局）：
+
+```bash
+# 自动定位仓库根（优先 git，否则用 PWD）
+# ⚠️ 远程服务器沙盒无 git 仓库，WORKSPACE_ROOT 退化为 pwd。
+#    前提：服务器以"方式 A"部署 .cursor/（即 pwd 为 .cursor/ 的上级目录）。
+#    若 pwd 不确定，请在服务器环境预先 export FIGMA_DATA_MCP_DIR=<绝对路径>。
+WORKSPACE_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
+# 候选路径，按优先级依次检查：
+# 1. 显式 env var（服务器沙盒推荐，彻底绕开路径推算）
+# 2. .cursor/figma-ios-preload-data（标准新布局，本地 Cursor + 方式 A 远程 Agent）
+# 3. 根目录旧路径（向后兼容尚未同步新布局的 Pod 仓）
+if [ -n "$FIGMA_DATA_MCP_DIR" ] && [ -f "$FIGMA_DATA_MCP_DIR/src/cli.py" ]; then
+    DATA_MCP_DIR="$FIGMA_DATA_MCP_DIR"
+elif [ -f "$WORKSPACE_ROOT/.cursor/figma-ios-preload-data/src/cli.py" ]; then
+    DATA_MCP_DIR="$WORKSPACE_ROOT/.cursor/figma-ios-preload-data"
+elif [ -f "$WORKSPACE_ROOT/figma-ios-preload-data/src/cli.py" ]; then
+    DATA_MCP_DIR="$WORKSPACE_ROOT/figma-ios-preload-data"
+fi
+
+if [ -n "$DATA_MCP_DIR" ]; then
+    echo "MODE=local"
+    echo "DATA_MCP_DIR=$DATA_MCP_DIR"
+else
+    echo "MODE=mcp"
+fi
+```
+
+### Step 2：按探测结果走对应入口
+
+#### 🅐 MODE=local（`.cursor/figma-ios-preload-data/` 存在）→ 执行本地 CLI
+
+```bash
+cd "$DATA_MCP_DIR"
+python3 -m src.cli "<figma_url>" \
+    --platforms ios       # 当前只支持 ios
+    # 默认带切图与截图，可加 --no-assets / --no-screenshot 关闭
+```
+
+**前置依赖**：系统 `python3` 即可（项目零第三方依赖，无需 venv / pip install）。
+
+#### 🅑 MODE=mcp（`.cursor/figma-ios-preload-data/` 不存在）→ 调用 MCP 工具
+
+调用 MCP 工具 `fetch_figma_design`（接口契约见 `.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`，未来在外部 MCP server 上实现）：
+
+```jsonc
+// 工具调用入参
+{
+  "url": "<figma_url>",
+  "platforms": ["ios"],
+  "with_screenshot": true,
+  "with_assets": true
+}
+```
+
+返回值结构与本地 CLI 一致（`data_dir` + `manifest.summary` + `warnings`），后续步骤完全相同。
+
+**MCP 工具未注册时**：提示用户「未发现 `.cursor/figma-ios-preload-data/` 目录，且未配置 `fetch_figma_design` MCP 工具，请二选一安装后重试」，**不要**降级回滚到旧的 `mcp_figma` / 直接调 Figma REST API 的方式。
+
+### Step 3：解析输出
+
+无论走哪条路径，输出末尾都包含一段摘要（含 `data_dir`）：
+
+```
+✅ 数据包生成成功
+  data_dir   : /path/figma-ios-preload-data/cache/V6D6Uaw6H7zVNxTRcc1As9/1-280/a3f2b1c4
+  from_cache : false
+  elapsed    : 6526 ms
+
+摘要:
+  总节点数      : 209
+  评论数        : 5 (未匹配 0)
+  切图数        : 10
+  iconfont 数   : 9
+  多 Mode       : False
+```
+
+**必须把 `data_dir` 记住**，后续所有 skill 都基于它做读文件。
+
+### 双路径设计原则
+
+| 项 | MODE=local | MODE=mcp |
+|---|---|---|
+| 触发条件 | `$FIGMA_DATA_MCP_DIR` 已设，或 `.cursor/figma-ios-preload-data/` 存在，或根目录旧路径兜底 | 三个候选路径均不存在时 |
+| 执行方式 | shell 跑 `python3 -m src.cli` | 调用 MCP 工具 `fetch_figma_design` |
+| 数据包格式 | 完全一致（schema_version=1.0.0） | 完全一致 |
+| 阶段 2 消费方式 | 完全一致（读 `data_dir/*.json`） | 完全一致 |
+| 适用场景 | 本地 Cursor / 远程 Agent 方式 A（设 env var 最稳，不设则依赖 pwd 推算） | 不部署 figma-ios-preload-data / 纯 SaaS 场景 |
+
+**核心承诺**：阶段 2 的 skill 与"哪条路径"完全无关，只认数据包文件本身。
+
+## 1.2 数据包目录结构（约定）
+
+```
+{data_dir}/
+├── manifest.json              ← 入口元信息（含 summary、warnings、文件清单、audit summary）
+├── design.json                ← 核心：所有节点完整数据（节点 id 索引）
+├── index.json                 ← 节点索引（by_id / by_type / by_role / tree / depth）
+├── comments.json              ← 评论 + 已匹配的节点 + 候选 + confidence
+├── audit.json                 ← ⭐ 高风险字段审计（必读，详见 §2.0）
+├── variables.json             ← Figma Variables（如有，可能为空）
+├── screenshot.png             ← 设计稿截图
+├── assets/
+│   └── ios/
+│       ├── manifest.json      ← node_id → asset_name 映射
+│       ├── img_xxxxx_*.imageset/
+│       │   ├── Contents.json
+│       │   ├── *@2x.png
+│       │   └── *@3x.png
+│       └── ...
+└── raw/                       ← 原始 REST API 响应（调试用，阶段 2 不读）
+```
+
+## 1.3 数据包字段语义（节选）
+
+每个节点（`design.json` 的 `nodes[node_id]`）至少包含：
+
+| 字段 | 含义 |
+|---|---|
+| `id` / `name` / `type` | Figma 原始信息 |
+| `parent_id` / `children` | 树结构 |
+| `frame.absolute` | 相对画板的绝对坐标 `{x,y,w,h}` |
+| `frame.relative` | 相对父节点的相对坐标 `{x,y}`（**布局时优先用这个**）|
+| `fills` / `strokes` / `effects` | 已规范化为 `rgba(...)` 字符串 |
+| `corner_radius` / `corner_radii` | 圆角 |
+| `text` / `font` | TEXT 节点专有 |
+| `auto_layout` | Figma Auto Layout（mode/spacing/padding/sizing）|
+| `iconfont` | 命中 iconfont 命名约定时存在：`{symbol, size_hint, color, rotation, source, original_symbol?, correction_comment_id?}`。`source=comment` 表示由评论修正过 |
+| `iconfont_library` | 集合容器（如 `iconfont_24`）标记 |
+| `export.is_export_asset` / `export.settings` | 切图标记（同时 `assets/{platform}/manifest.json` 有对应文件）|
+| `overrides` | INSTANCE 覆盖 |
+| `comments` | 已匹配到该节点的评论 ID 列表 |
+| `_role` | 节点角色：`is_iconfont` / `is_iconfont_library` / `is_export_asset` / `is_layout_container` / `is_transparent_wrapper` / `is_single_child_wrapper` / `is_list_container` / `is_sticky_top` / `is_sticky_bottom` |
+| `_layout_hint` | 容器节点的布局提示（脚本预算）：`{horizontal_pattern: "symmetric"\|"near_full_width"\|"free", left_inset, right_inset, child_count, list?: {scroll_axis, cell_template_node_id, cell_count}, screen_kind: "iphone_x"\|"iphone_8"}`。**优先查这个字段，不要再让 LLM 算坐标** |
+
+完整 schema 见 `.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`。
+
+## 1.4 失败处置
+
+| 失败原因 | 处置 |
+|---|---|
+| **`.cursor/figma-ios-preload-data/` 不存在 且 MCP 工具未注册** | 提示用户三选一：①确认 `.cursor/figma-ios-preload-data/` 目录已同步（hub sync 后应自动存在）；②在服务器环境设置 `export FIGMA_DATA_MCP_DIR=<绝对路径>`；③在 `.cursor/mcp.json` 注册提供 `fetch_figma_design` 工具的 MCP server。**禁止**降级到任何旧实现 |
+| `URL 缺少 node-id 参数` | 提示用户：在 Figma 中**点击目标画板/Frame**，然后右上角 `Share → Copy link`，复制出来的 URL 才会带 `?node-id=...`；不要直接复制浏览器地址栏空打开的 URL |
+| `URL 是 FigJam (board) 或 Figma Make` | 当前不支持，仅支持 `figma.com/design/...` 和 `figma.com/file/...`；提示用户改用对应 design 文件 |
+| `FIGMA_TOKEN 未配置`（仅 MODE=local） | 修改 `.cursor/figma-ios-preload-data/config.json` 的 `figma_tokens` |
+| `401/403 token 失效` | token 已被 Figma 撤销/过期，提示用户更新 `config.json` 的 `figma_tokens`；token 池会自动 failover 到下一个可用 token |
+| `429 Rate Limit` | token 池自动 failover；如所有 token 都被限流，等待 60s 后自动重试；持续失败提示用户换出口 IP / 加新 token |
+| `节点不存在` | 提示用户检查 URL 的 `?node-id=` 是否对应有效画板（可能被设计师删除/改名） |
+| 网络失败 | 流水线已对 `file_meta` 容错降级；其余调用失败需重新执行 CLI |
+
+**数据包未生成成功，禁止进入阶段 2。**
+
+## 1.5 诊断纪律（强制）⛔
+
+`figma-ios-preload-data/` 是受 hub 单点维护的项目，**禁止 agent 在出错时"自己写补丁修源码"**。常见反模式：
+
+❌ **禁止**：CLI 报错 → agent 看到 `ImportError: No module named 'src.cache.store'` 之类 → 推断"模块缺失" → 用 LLM 重新生成 `store.py` 覆盖原文件。
+
+这种"误诊→误修"会用 LLM 生成的近似代码**默默替换掉真实实现**，巧合下能跑通，但缓存/匹配/iconfont 等隐蔽逻辑可能出现微妙差异，后续触发难复现的 bug。
+
+✅ **正确诊断流程**：
+
+1. **第一步永远是跑自检**（`figma-ios-preload-data` 自带，零成本）：
+   ```bash
+   cd .cursor/figma-ios-preload-data && python3 -m src.cli --self-check-only
+   ```
+   - 输出 `✅ 自检通过` → 模块齐全，报错的真实原因在别处（Python 版本、cwd、token、网络），按 §1.4 表格定位，**禁止改源码**。
+   - 输出 `❌ 自检失败：以下模块缺失 ...` → 进入下一步。
+
+2. **自检失败说明 hub 同步不完整**。**绝对不要**本地用 LLM 凭空生成 `src/*.py` 来"修复"。这种做法已在历史上造成过事故：模型生成的近似代码（如 `safe_node_id` 替换字符 `;` 漏掉、哈希算法从 `sha1[:8]` 变 `sha256[:16]`、字段结构改变）会污染缓存层、导致缓存 key 错算 / 节点 id 解析错乱。
+
+   **正确处置（按优先级）**：
+   - a. 先看是不是 hub `.gitignore` 的裸路径模式误伤了 `src/<name>/`（曾经发生过：`cache/` 没加 `/` 锚定，把 `src/cache/` 也 ignore 了）。如是：**报告给 hub 维护者**，让他改 `.gitignore` 为 `/cache/` 并补 commit。
+   - b. 如果不是 ignore 问题：从本仓库重新拷贝完整的 `.cursor/figma-ios-preload-data/`，并跑一次 `--self-check-only` 验收。
+   - c. 临时 workaround（如确实需要在等 hub 修复期间继续生成代码）：从 hub 主仓 `mcp_figma/.cursor/figma-ios-preload-data/src/...` **整文件 `cp` 过来**，**禁止用 LLM 重写**。
+
+3. **任何对 `.cursor/figma-ios-preload-data/src/**` 的修改都属于 hub 维护范围**，应到 hub 仓库提 MR，不应在 Pod 工程内 fork。
+
+判定准则：**如果 agent 准备写 `.cursor/figma-ios-preload-data/src/` 下的任何 `.py` 文件，先停下来，跑一次 `--self-check-only` 看真实缺失项；即使文件确实缺失，也只允许 `cp` 不允许 LLM 重写**。
+
+---
+
+# 阶段 2：代码生成（大模型 + skill）
+
+## 2.0 必读：audit.json（高风险字段清单）⭐️⭐️⭐️
+
+**这是阶段 2 第一个必须读的文件**，**不读 = 交付不算完成**。
+
+`audit.json` 由 figma-ios-preload-data 在阶段 1 末尾自动生成，扫了全量节点，把所有「LLM 历史上漏读过的字段」预先汇总成清单：
+
+| 字段 | 漏读后果（历史事故） |
+|---|---|
+| `non_default_opacity` | 节点级 `opacity != 1.0`。漏读 → 文字/控件"太亮太重"（事故：STEP.1 看上去太重） |
+| `non_solid_fills` | `GRADIENT_LINEAR/RADIAL/IMAGE` 填充。漏读 → 渐变退化成纯色、IMAGE 漏挂图 |
+| `non_solid_strokes` | 渐变边框。漏读 → 边框消失或退化成纯色 |
+| `with_effects` | 阴影/模糊。漏读 → 缺投影 |
+| `non_lux_fonts` | `HYYaKuHei` 等非 Lux 标准字体。漏读 → 字重/字形错 |
+| `letter_spacing` | 非 0 字距。漏读 → 排版差几个像素 |
+| `non_normal_blend_modes` | 非 NORMAL 混合模式。漏读 → 颜色叠加不对 |
+| `list_containers` | `_role.is_list_container=true` 的节点。漏读 → 用 UIScrollView/UIView 偷懒，列表语义丢失（事故：水平 5 品类、垂直 3 卡） |
+| `list_keyword_hits` | 名字含「可滚动/列表/标签组/...」的节点。需二次校验子节点是否同构 |
+| `sticky_keyword_hits` | 名字含「吸顶/吸底/sticky_top/sticky_bottom」的节点。漏读 → 底部 CTA 没吸底、滚动时导航栏没吸顶；吸底节点不要再手工叠加 `+34` Home Indicator 高度（几何已处理）。详见 `figma-ios-vertical-layout-safearea` skill |
+| `chip_group_hits` | 父容器 children 整体异构，但里面藏了**连续 ≥4 同构 INSTANCE/COMPONENT/FRAME** 的 chip 子段（`list_containers` 只覆盖"全部同构"的父，覆盖不到"父异构 + 子段同构"）。漏读 → 每个 chip 单写 lazy var + 硬坐标（事故：`rankChipViews` 5 个 view 里 1 个越界导致 hitTest 失效）。`must_use` 已写死为 `UICollectionView` + `FlowLayout` / `LeftAlignedFlow`，校验脚本见 `figma-ios-listview-recognition` skill |
+| `export_asset_with_semantic_children` | 设计师勾了 export 但子树含 TEXT/INSTANCE/list_container。漏读 → 整组切图吃掉子节点（事故：bg 切图吃掉 Object 列表） |
+| `placeholder_rectangles` | D9D9D9 默认占位 RECTANGLE（Figma 画矩形不改填充色时的默认值）。漏读 → 把"设计师占位"当真渲染为实色背景（掩盖底部真实切图或刻意透明区域）。`must_skip=true` 的必跳过；`should_skip=true` 的建议跳过。详见 `figma-ios-to-code-conventions` §6 |
+
+**强制流程**：
+
+1. **读** `{data_dir}/audit.json`
+2. **每条 entry 都有 `must_apply` 或 `must_use` 字段**，明确告诉你该写什么代码、不能怎么退化
+3. 生成代码时，**对照 entry 落地**；不能"觉得复杂就跳过"
+4. 阶段 4 验收时，**用 audit.json 反查代码**：每条 `node_id` 都必须能在 `.swift` 文件里搜到对应处理（如 opacity → `view.alpha`，gradient → `CAGradientLayer`）
+
+**自检**：阶段 2 结束后对照 `audit.json` 逐条对账（见 `figma-ios-commercial-delivery`）。若自备离线对账脚本，可对 `<data_dir>` / `<output_dir>` 跑 coverage / audit / naming 检查；本开源包不附带 CLI driver。
+
+**禁止**：声称"已实现某节点"但 audit 里对应 entry 没落地——这是「假覆盖」（详见 `figma-ios-commercial-delivery` §0.1）。
+
+> 💡 对账可纯离线完成（不依赖 MCP / 网络）。
+
+## 2.1 唯一数据来源（强制）⭐️
+
+| 信息 | 文件 |
+|---|---|
+| **高风险字段清单**（必读） | `{data_dir}/audit.json` |
+| 节点完整数据 | `{data_dir}/design.json` |
+| 节点索引 / 角色 / 树 | `{data_dir}/index.json` |
+| 评论及匹配 | `{data_dir}/comments.json` |
+| 切图清单 + 文件路径 | `{data_dir}/assets/ios/manifest.json` |
+| Variables 多 Mode 警告 | `{data_dir}/manifest.json` 的 `summary.has_dark_mode` 与 `warnings` |
+| 设计稿截图 | `{data_dir}/screenshot.png` |
+
+**强制规则**：
+- ✅ **唯一数据来源**就是上述文件，禁止以任何方式再调用 Figma MCP / REST API
+- ✅ 字段已规范化（snake_case + `rgba(...)` 字符串 + 双坐标），可直接消费
+- ✅ 颜色优先级已固化在脚本里：评论 → fills/strokes → 子节点反查（iconfont）。阶段 2 直接读字段即可，无需再做"数据源选择"
+- ✅ 评论已挂到节点：`design.json[node_id].comments = [comment_id, ...]`
+- ✅ 命中 iconfont 的节点已有 `iconfont` 字段（symbol + size + color），无需再去解析 `<img>` 标签
+
+## 2.2 代码生成流程（按依赖顺序）
+
+```
+1. 读 manifest.json → 强制校验 schema_version；读取 warnings + summary.audit
+2. 读 audit.json   → ⭐ 高风险字段清单，逐条理解后续要怎么落地
+3. 读 index.json   → 拿节点树和角色索引
+4. 按需读 design.json[node_id] / comments.json
+5. 进入「iOS 子流程」生成 Swift 代码（见下）
+6. 跑 §2.0 自检脚本，对照 audit.json 检漏
+7. 调用 Phase 4 视觉验收（拉 screenshot.png 与生成结果比对）
+```
+
+### ⚠️ schema_version 强制校验
+
+**当前期望版本**：`SUPPORTED_SCHEMA_VERSION = "1.0.0"`
+
+读取每个 JSON 文件后**第一件事**就是核对 `schema_version`：
+
+```python
+SUPPORTED_SCHEMA_VERSION = "1.0.0"
+
+def load_data_package_file(path: str) -> dict:
+    with open(path) as f:
+        data = json.load(f)
+    actual = data.get("schema_version")
+    if actual != SUPPORTED_SCHEMA_VERSION:
+        raise RuntimeError(
+            f"❌ 数据包 schema 版本不匹配（{path}）：\n"
+            f"   实际 = {actual!r}\n"
+            f"   期望 = {SUPPORTED_SCHEMA_VERSION!r}\n"
+            f"   请重跑 figma-ios-preload-data 生成数据包，或对齐 skill 版本。"
+        )
+    return data
+```
+
+**不一致时的行为**：**立即停止代码生成、向用户报错**，不要"自动适配"或"忽略字段"。这是为了避免 schema 升级时静默吃错数据。
+
+### iOS 子流程（按 skill 依赖顺序）
+
+#### 🔍 Step 0：宿主基类访问级别探测（强制，先于一切代码生成）
+
+生成任何 Swift 代码前，先用 `rg` 扫宿主工程，确定基类（LuxBaseViewController / LuxBaseView 等）的访问级别：
+
+```bash
+rg -n "^(public |open |@objc public |@objc open )?class\s+LuxBaseViewController\b" <host_root>
+rg -n "^@interface\s+LuxBaseViewController\b" <host_root>
+```
+
+按结果选模板（详见 `figma-ios-commercial-delivery` 的「访问级别」章节）：
+
+| 探测结果 | 生成 |
+|---|---|
+| `open class LuxBase...` | `open class <P>XxxVC` + `open func` 协议方法 |
+| `public class LuxBase...` | `public class <P>XxxVC` + **`public extension`** |
+| `class LuxBase...` / OC `@interface` | `class <P>XxxVC` + 普通 `extension` |
+| 探测失败 | 保守 `class <P>XxxVC`（internal）+ 文件顶部加 NOTE |
+
+> `<P>` = 业务类前缀。**阶段 2 开始前必须按下面 4 级优先级确定 `<P>`**（命中第 1 条就用第 1 条，以此类推）：
+>
+> 1. **用户消息里的显式声明** —— 从本轮用户提示词（含上下文）里抓第一个命中的模式：
+>    - 中文：`前缀\s*([A-Za-z][A-Za-z0-9]{1,9})` / `用\s*([A-Za-z][A-Za-z0-9]{1,9})\s*前缀` / `类前缀[:：是为=]\s*([A-Za-z][A-Za-z0-9]{1,9})`
+>    - 英文：`(?:class[_\s]*)?prefix\s*[:=]\s*([A-Za-z][A-Za-z0-9]{1,9})` / `use\s+prefix\s+([A-Za-z][A-Za-z0-9]{1,9})`
+>    - 抓到后大小写保持原样（用户写 `CR` 就用 `CR`，写 `Ypp` 就用 `Ypp`），首字母必须是大写字母（否则视为未命中）；
+>    - 命中一次就够，忽略同一消息里后面的重复声明；抓到后必须在回复开头确认：「类名前缀：`<P>`（来源：用户消息）」。
+> 2. **driver 注入的 `CLASS_PREFIX = <P>`**（CLI 场景下由 `figma_to_code.py` 在 prompt 里显式注入）。
+> 3. **`.cursor/skills/figma-ios-PROJECT_BINDING.md §0` 的 `class_prefix` 声明**（当前值 `Ypp`）。
+> 4. **默认 `Ypp`**（以上全部缺失时）。
+>
+> 所有新建顶层 `class/struct/protocol` 必须带此前缀；豁免范围见 `figma-ios-PROJECT_BINDING §0`。交付前请自查命名前缀。
+
+**目的**：从根上规避「Method must be declared public」编译错误，并统一类名前缀。
+
+```
+基础规范
+├─ figma-ios-minimum-deployment-12       最低 iOS 12
+├─ figma-ios-commercial-delivery   商用交付清单（含 Swift/OC 混编 + 访问级别匹配规则）
+└─ ⚠️ 强制：所有生成的 Swift 类默认可被 OC 调用（@objcMembers）+ extension 访问级别 = 类访问级别
+
+节点识别
+├─ figma-ios-to-code-conventions       哪些节点跳过
+├─ figma-ios-hierarchy-preservation    保层级、相对布局
+├─ figma-ios-iconfont-mapping          直接读 design.json[node_id].iconfont
+├─ figma-ios-navigation                导航栏识别 + LuxNavigationView
+├─ figma-ios-vector-vs-code            判断 VECTOR 是绘制还是用切图
+├─ figma-ios-image-assets-download     ⚠ 已被数据包替代，仅作引用规范说明
+├─ figma-ios-listview-recognition      UICollectionView 识别
+├─ figma-ios-standard-components       Selector/Stepper/Toggle 识别
+├─ figma-ios-component-state-recognition  状态切换
+└─ figma-ios-selection-interaction     选中态交互
+
+布局与样式
+├─ figma-ios-vertical-layout-safearea  机型识别（Status Bar 高度）
+├─ figma-ios-horizontal-layout         横向适配（对称 / 流式）
+├─ figma-ios-snapkit-layout        SnapKit 相对约束
+└─ figma-ios-lux-uistyle-mapping             rgba → LuxUIStyle.lux_c* / lux_f*
+
+交互
+└─ figma-ios-rxswift-interaction-pattern     RxSwift + RxCocoa
+
+验收
+└─ figma-ios-screenshot-verification   读 screenshot.png 视觉比对
+```
+
+## 2.3 评论应用规则
+
+`comments.json` 中每条评论：
+
+```json
+{
+  "1693773932": {
+    "message": "这个是iconfont：icon_next_12",
+    "parsed": { "tags": ["iconfont","icon_correction"], "iconfont_name": "icon_next_12" },
+    "match": {
+      "best_node_id": "I1:343;1:342;30:8689",
+      "confidence": "high",
+      "candidates": [...]
+    }
+  }
+}
+```
+
+应用规则：
+- `confidence=high` 的评论 → **直接应用**（如纠正 iconfont 名、修改颜色）
+- `confidence=medium` → 应用，但在生成代码注释中标注「评论建议」
+- `confidence=low` / `unmatched` → 不应用，但在 README 中列出供人工确认
+
+## 2.4 警告处理
+
+读 `manifest.json` 的 `summary.warnings` 数组：
+
+| 警告类型 | 处置 |
+|---|---|
+| `Variables 包含多个 Mode` | 在生成的 Swift 文件顶部加注释，提示 dark mode 需手工处理 |
+| 其他 | 转译为代码顶部的 `// WARNING: ...` 注释 |
+
+---
+
+# 阶段 4：视觉还原验收（强制）
+
+代码生成完成后必须执行：
+
+1. **节点覆盖率对账（先于视觉比对）**：按 `figma-ios-commercial-delivery` 自检 §0 输出 `节点覆盖率报告`。覆盖率 < 100% 且无显式豁免理由 → **不进入视觉比对**，回到阶段 2 补齐缺失节点
+2. 读取 `{data_dir}/screenshot.png`（数据包阶段已下载好，不要再调 MCP）
+3. 对生成代码做视觉比对（按 `figma-ios-screenshot-verification` skill）
+4. 输出 `视觉还原比对报告`，明确：
+ - ✅ 一致项
+ - ⚠️ 差异项 + 处置方式
+ - ❌ 无法还原项 + 告知用户
+
+**豁免条件**：用户明确写「无需比对」（豁免视觉比对，**不豁免节点覆盖率对账**）。
+
+---
+
+# 验收标准
+
+✅ **阶段 1 数据包**：
+- `data_dir` 已生成且 `manifest.json` 存在
+- `summary.warnings` 已检查
+- 切图（如有）已下载到 `assets/{platform}/`
+- 评论（如有）已匹配到节点
+
+✅ **阶段 2 代码**：
+- ViewController 继承 LuxBase*
+- 颜色用 LuxUIStyle，字体用 LuxUIStyle
+- SnapKit 相对布局
+- iOS 12+ 兼容
+- 所有 iconfont 来自数据包 `iconfont` 字段
+- 所有图片来自数据包 `assets/{platform}/manifest.json`
+- 所有 dark mode 警告已转译为代码注释
+
+✅ **阶段 4 验收**：
+- **节点覆盖率报告已输出，覆盖率 = 100%（或缺失项已属于「唯一允许的简化场景」三类之一）**
+- 视觉还原报告已输出
+- 一致 / 差异 / 无法还原项已明确分类
+
+✅ **可追溯性**：
+- 每个节点代码带注释 `// Figma node: 1:291`
+- 数据包 `manifest.json` 与生成代码同时归档
+
+---
+
+# 时间估算
+
+| 阶段 | 典型时间（首次） | 缓存命中 |
+|---|---|---|
+| 阶段 1 数据包 | 5-80s（取决于切图数量） | ~3s |
+| 阶段 2 代码生成 | 15-30s（取决于页面复杂度） | - |
+| 阶段 4 视觉验收 | 5-10s | - |
+| **总计** | **~30-120s** | **~20-45s** |
+
+相比旧 workflow（MCP + 多脚本串行）：
+- **复杂度从 3 套数据源 → 1 个数据包**
+- **API 调用从 N 次 → 1 次（带缓存）**
+- **AI 上下文从 ~490KB raw → ~128KB 规范化**（节省 70%+ token）

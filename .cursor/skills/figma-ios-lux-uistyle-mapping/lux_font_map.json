@@ -1,0 +1,347 @@
+{
+  "forward_map": {
+    "lux_f8": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 8.0
+    },
+    "lux_f9": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 9.0
+    },
+    "lux_f10": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 10.0
+    },
+    "lux_f11": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 11.0
+    },
+    "lux_f12": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 12.0
+    },
+    "lux_f13": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 13.0
+    },
+    "lux_f14": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 14.0
+    },
+    "lux_f15": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 15.0
+    },
+    "lux_f16": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 16.0
+    },
+    "lux_f18": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 18.0
+    },
+    "lux_f20": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 20.0
+    },
+    "lux_f22": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 22.0
+    },
+    "lux_f24": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 24.0
+    },
+    "lux_f28": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 28.0
+    },
+    "lux_f30": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 30.0
+    },
+    "lux_f36": {
+      "font_name": "PingFangSC-Regular",
+      "family": "PingFang SC",
+      "weight": "Regular",
+      "size": 36.0
+    },
+    "lux_f8_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 8.0
+    },
+    "lux_f9_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 9.0
+    },
+    "lux_f10_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 10.0
+    },
+    "lux_f11_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 11.0
+    },
+    "lux_f12_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 12.0
+    },
+    "lux_f13_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 13.0
+    },
+    "lux_f14_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 14.0
+    },
+    "lux_f15_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 15.0
+    },
+    "lux_f16_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 16.0
+    },
+    "lux_f18_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 18.0
+    },
+    "lux_f20_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 20.0
+    },
+    "lux_f22_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 22.0
+    },
+    "lux_f24_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 24.0
+    },
+    "lux_f28_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 28.0
+    },
+    "lux_f30_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 30.0
+    },
+    "lux_f36_m": {
+      "font_name": "PingFangSC-Medium",
+      "family": "PingFang SC",
+      "weight": "Medium",
+      "size": 36.0
+    },
+    "lux_f8_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 8.0
+    },
+    "lux_f9_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 9.0
+    },
+    "lux_f10_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 10.0
+    },
+    "lux_f11_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 11.0
+    },
+    "lux_f12_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 12.0
+    },
+    "lux_f13_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 13.0
+    },
+    "lux_f14_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 14.0
+    },
+    "lux_f15_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 15.0
+    },
+    "lux_f16_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 16.0
+    },
+    "lux_f18_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 18.0
+    },
+    "lux_f20_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 20.0
+    },
+    "lux_f22_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 22.0
+    },
+    "lux_f24_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 24.0
+    },
+    "lux_f28_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 28.0
+    },
+    "lux_f30_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 30.0
+    },
+    "lux_f36_s": {
+      "font_name": "PingFangSC-Semibold",
+      "family": "PingFang SC",
+      "weight": "Semibold",
+      "size": 36.0
+    }
+  },
+  "reverse_map": {
+    "PingFang SC,Regular,8": "lux_f8",
+    "PingFang SC,Regular,9": "lux_f9",
+    "PingFang SC,Regular,10": "lux_f10",
+    "PingFang SC,Regular,11": "lux_f11",
+    "PingFang SC,Regular,12": "lux_f12",
+    "PingFang SC,Regular,13": "lux_f13",
+    "PingFang SC,Regular,14": "lux_f14",
+    "PingFang SC,Regular,15": "lux_f15",
+    "PingFang SC,Regular,16": "lux_f16",
+    "PingFang SC,Regular,18": "lux_f18",
+    "PingFang SC,Regular,20": "lux_f20",
+    "PingFang SC,Regular,22": "lux_f22",
+    "PingFang SC,Regular,24": "lux_f24",
+    "PingFang SC,Regular,28": "lux_f28",
+    "PingFang SC,Regular,30": "lux_f30",
+    "PingFang SC,Regular,36": "lux_f36",
+    "PingFang SC,Medium,8": "lux_f8_m",
+    "PingFang SC,Medium,9": "lux_f9_m",
+    "PingFang SC,Medium,10": "lux_f10_m",
+    "PingFang SC,Medium,11": "lux_f11_m",
+    "PingFang SC,Medium,12": "lux_f12_m",
+    "PingFang SC,Medium,13": "lux_f13_m",
+    "PingFang SC,Medium,14": "lux_f14_m",
+    "PingFang SC,Medium,15": "lux_f15_m",
+    "PingFang SC,Medium,16": "lux_f16_m",
+    "PingFang SC,Medium,18": "lux_f18_m",
+    "PingFang SC,Medium,20": "lux_f20_m",
+    "PingFang SC,Medium,22": "lux_f22_m",
+    "PingFang SC,Medium,24": "lux_f24_m",
+    "PingFang SC,Medium,28": "lux_f28_m",
+    "PingFang SC,Medium,30": "lux_f30_m",
+    "PingFang SC,Medium,36": "lux_f36_m",
+    "PingFang SC,Semibold,8": "lux_f8_s",
+    "PingFang SC,Semibold,9": "lux_f9_s",
+    "PingFang SC,Semibold,10": "lux_f10_s",
+    "PingFang SC,Semibold,11": "lux_f11_s",
+    "PingFang SC,Semibold,12": "lux_f12_s",
+    "PingFang SC,Semibold,13": "lux_f13_s",
+    "PingFang SC,Semibold,14": "lux_f14_s",
+    "PingFang SC,Semibold,15": "lux_f15_s",
+    "PingFang SC,Semibold,16": "lux_f16_s",
+    "PingFang SC,Semibold,18": "lux_f18_s",
+    "PingFang SC,Semibold,20": "lux_f20_s",
+    "PingFang SC,Semibold,22": "lux_f22_s",
+    "PingFang SC,Semibold,24": "lux_f24_s",
+    "PingFang SC,Semibold,28": "lux_f28_s",
+    "PingFang SC,Semibold,30": "lux_f30_s",
+    "PingFang SC,Semibold,36": "lux_f36_s"
+  },
+  "metadata": {
+    "total_methods": 48,
+    "source_file": "LuxUIStyle.m",
+    "extraction_date": "2026-04-13"
+  }
+}

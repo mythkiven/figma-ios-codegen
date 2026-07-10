@@ -1,0 +1,25 @@
+{
+  "description": "Figma 评论安全检查 - 只拦截包含可执行代码的评论",
+  
+  "dangerous_keywords": [
+    "[self ",
+    "self?.",
+    "performSelector",
+    "valueForKey:",
+    "setValue:",
+    "deleteAll",
+    "removeAll",
+    "clearAll",
+    "logout(",
+    "exit(",
+    "abort(",
+    "URL(string:",
+    "URL(fileURLWithPath:",
+    "../",
+    "~/",
+    "/etc/",
+    "; rm ",
+    "$(", 
+    "`"
+  ]
+}
