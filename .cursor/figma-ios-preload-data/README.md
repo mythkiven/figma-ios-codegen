@@ -1,116 +1,127 @@
 # figma-ios-preload-data
 
-> 跨端 Figma 设计数据采集与清洗服务（阶段 1）
+> **阶段 1**：把 Figma URL 变成确定性、可缓存的数据包（纯脚本，无 LLM）。  
+> 位于开源仓库 [figma-ios-codegen](https://github.com/mythkiven/figma-ios-codegen) 的 `.cursor/figma-ios-preload-data/`。
 
-## 项目定位
-
-这是 Figma → 多端代码生成方案的**第一阶段**：把 Figma 链接转换成一份**跨端通用、确定性、可缓存**的数据包，供 iOS / Android / Kuikly / HarmonyOS 等各端 skill（阶段 2）使用。
+## 在整条链路中的位置
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│  阶段 1：figma-ios-preload-data（本项目）                          │
-│  输入：Figma URL                                           │
-│  输出：跨端通用数据包（JSON + 切图 + 截图 + 评论）         │
-│  特性：纯脚本、无大模型、可缓存、可独立部署为 MCP 服务      │
-└──────────────────────────────────────────────────────────┘
-                              ↓
-        ┌─────────────────┬───┼───┬─────────────────┐
-        ↓                 ↓       ↓                 ↓
-   iOS skills      Android skills  Kuikly skills  Harmony skills
-   （阶段 2，各端独立）
+Figma URL
+    │
+    ▼
+┌─────────────────────────────────────────────────────────┐
+│  本目录（阶段 1）                                        │
+│  REST 拉取 → 清洗 / 标注 → design.json + audit + 切图… │
+│  零大模型 · 可缓存 · 只存事实、不写宿主 API              │
+└─────────────────────────────────────────────────────────┘
+    │
+    ▼
+阶段 2（本仓 `.cursor/skills`）→ iOS UIKit 基础 UI
+阶段 3（PRD / 接口）→ 不在本目录
 ```
+
+本仓阶段 2 **只交付 iOS UIKit skills**。数据包字段刻意做成端无关事实，其它端若以后要接，可复用同一份包；**本 README 不承诺已附带 Android / Kuikly / Harmony 的 codegen**。
+
+可选 MCP：契约见 [docs/MCP_INTERFACE.md](docs/MCP_INTERFACE.md)。**本包不附带可运行 MCP server**；默认入口是本地 CLI。
 
 ## 核心原则
 
-1. **阶段 1 只做"机械的、确定性的"事**：数据采集、清洗、标注；不做语义识别、不做代码映射
-2. **保留所有节点**：哪怕"看起来没用"的中间壳子也不丢，承担坐标系/Auto Layout/裁剪等职责
-3. **只存事实，不存映射**：存 `rgba(255,255,255,0.8)`，不存设计系统色 token / Swift 调用
-4. **数据可追溯**：每个字段标注来源（rest_api / comment / inferred）
-5. **跨端通用 + 端特化分层**：通用数据 1 份；切图按端各 1 份
+1. **只做机械、确定性的事**：采集、清洗、角色/hint 标注；不做「这是按钮」类语义 codegen。
+2. **保留全部节点**：中间壳子也不丢（坐标系 / Auto Layout / 裁剪）。
+3. **只存事实，不存宿主映射**：存 `rgba(...)` / `font` / iconfont `symbol`；**不**写 `MKUIStyle` / `lib_hint` / `font_call` 等（阶段 2 查 `.cursor/bindings/`）。
+4. **可追溯**：字段带来源（rest_api / comment / inferred）。
+5. **通用数据 + 按端切图**：JSON 一份；`assets/{platform}/` 按 `--platforms` 分包（本仓常用 `ios`）。
+
+## 快速使用
+
+```bash
+# 在仓库内
+cd .cursor/figma-ios-preload-data
+
+cp config.example.json config.json          # 填入 figma_tokens；勿提交
+# 可选：cp proxy_config.example.json proxy_config.json
+
+python3 -m src.cli --self-check-only        # 安装完整性自检
+
+python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
+    --platforms ios
+```
+
+成功时终端会打印 `data_dir`。阶段 2 **只读该目录下的文件**，不要再调 Figma REST。
+
+**依赖**：系统 `python3`（无第三方 pip 依赖）。URL 须带 `?node-id=`（在 Figma 选中 Frame 后 Share → Copy link）。
+
+### 常用 CLI
+
+| 参数 | 作用 |
+|------|------|
+| `--platforms ios` | 切图平台（可逗号分隔；本仓默认只测 ios） |
+| `--no-assets` / `--no-screenshot` | 跳过切图 / 截图 |
+| `--force-refresh` | 忽略本地缓存，强制重拉 |
+| `--self-check-only` | 只做模块完整性检查 |
+
+环境变量 `FIGMA_DATA_MCP_DIR`（历史名）：可指向本目录绝对路径，供 workflow 路径探测（本地 CLI，不是 MCP）。
+
+## 输出（`{data_dir}/`）
+
+```
+manifest.json       # 入口：schema_version、summary、warnings
+design.json         # 节点事实（id 索引）
+index.json          # by_id / tree / roles
+comments.json       # 评论 + 匹配结果
+audit.json          # 高风险字段清单（阶段 2 必读）
+variables.json      # Variables（可空）
+screenshot.png
+assets/ios/         # imageset + manifest（当 platforms 含 ios）
+raw/                # 原始 REST（调试用；阶段 2 不读）
+```
+
+契约： [docs/DATA_PACKAGE_SCHEMA.md](docs/DATA_PACKAGE_SCHEMA.md) · schema `1.0.0`。
 
 ## 目录结构
 
 ```
 figma-ios-preload-data/
-├── README.md                    # 本文档
-├── docs/
-│   ├── ARCHITECTURE.md          # 架构总览
-│   ├── DATA_PACKAGE_SCHEMA.md   # 数据包 schema v1.0.0（核心契约）
-│   ├── PIPELINE.md              # 流水线步骤说明
-│   └── MCP_INTERFACE.md         # MCP 工具接口定义
-├── schema/
-│   └── data_package.schema.json # JSON Schema（机器可校验）
-├── src/                         # 实现代码
-│   ├── cli.py                   # 命令行入口
-│   ├── pipeline.py              # 流水线编排
-│   ├── config.py                # 配置加载
-│   ├── fetch/                   # Figma REST API 拉取（含 token 池）
-│   ├── normalize/               # 节点清洗 / flatten / hint 标注 / 索引
-│   ├── match/                   # 评论 ↔ 节点匹配 + iconfont 修正
-│   ├── assets/                  # 切图下载 + 多端打包
-│   ├── cache/                   # 缓存命中、LRU 淘汰
-│   └── screenshot/              # 设计稿截图
-├── tests/                       # 单元测试
-├── config.example.json          # token / 缓存上限 / scale 等（复制为 config.json）
-└── cache/                       # 数据包缓存目录（gitignore）
-```
-
-## 快速使用
-
-```bash
-# 1. 复制并编辑配置，填入 figma_tokens
-cp config.example.json config.json
-
-# 2. 一行生成数据包
-python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
-    --platforms ios
-
-# 输出位置打印在最后一行：cache/<fileKey>/<safe_node_id>/<version_hash>/
+├── README.md
+├── docs/                 # ARCHITECTURE / SCHEMA / PIPELINE / MCP_INTERFACE
+├── schema/               # JSON Schema
+├── src/                  # cli · pipeline · fetch · normalize · match · assets · cache
+├── tests/
+├── config.example.json
+├── proxy_config.example.json
+└── cache/                # gitignore；数据包落盘处
 ```
 
 ## 可选：路径代理（缓解 429）
 
-若自建了 Figma REST 缓存代理，在 `config.json` 中配置 `path_mappings`（`api_base_url` 仍为官方）：
+在 `config.json`（或覆盖用的 `proxy_config.json`）里配 `path_mappings`；`api_base_url` 仍可保持官方。详见 example 文件。
 
-```json
-"path_mappings": {
-  "/v1/files/": "http://127.0.0.1:28543/v1/files/",
-  "/v1/images/": "http://127.0.0.1:28543/v1/images/"
-}
-```
+确认方式：
 
-也可复制 `proxy_config.example.json` → `proxy_config.json`；其中的 `path_mappings` 会覆盖 `config.json` 同名 key。
+1. 日志有 **`已加载路径代理 path_mappings`**（若写 **`path_mappings 未配置`** 则路径不对）。
+2. 请求日志里 **`Figma REST /v1/files|images 实际请求`** 的主机应是代理。
+3. **缓存命中**时不会打 REST；验证代理请加 `--force-refresh`。
 
-**如何确认真的走了代理**
+截图缩放：`config.example.json` 的 `default_screenshot_scale`（示例为 `1`）；若配置缺省，代码回退为 `3`。切图默认 `asset_download_scale: 4`。
 
-1. 启动日志里应有 **`已加载路径代理 path_mappings`**；若只有 **`path_mappings 未配置`**，说明配置文件路径不对。
-2. 每次发起对应 REST 时会打印 **`Figma REST /v1/files 实际请求`** 或 **`/v1/images 实际请求`**，主机应为你的代理地址。
-3. **本地数据包缓存命中**时整轮不会打 REST，代理上无新流量是正常现象；要验证代理可加 **`--force-refresh`** 强制重拉。
+## 现状（相对本开源仓）
 
-## 当前进度
+| 能力 | 状态 |
+|------|------|
+| CLI + 缓存 + token 池 + 429 failover | ✅ |
+| 节点清洗 / role / `_layout_hint` / iconfont / 评论匹配 | ✅ |
+| iOS @2x/@3x `.imageset` + 截图 + `audit.json` | ✅ |
+| `--self-check-only` + 单元/冒烟测试 | ✅（约 `129` passed） |
+| 其它 `--platforms` 切图打包 | 🟡 有入口；分辨率策略仍偏通用，非本仓重点 |
+| MCP server 进程 | ❌ 未附带（仅有接口文档） |
 
-| 模块 | 状态 | 备注 |
-|---|---|---|
-| 项目骨架 + 架构文档 | ✅ 100% | |
-| 数据采集（REST API + token 池） | ✅ 100% | round-robin + 429 failover |
-| 节点清洗 / flatten / role 标注 | ✅ 100% | |
-| 布局/列表/吸顶吸底 hint 标注 | ✅ 100% | `_layout_hint` + `_role.is_*` |
-| iconfont 识别（显式/隐式/集合/变体） | ✅ 100% | + rotation 合并 |
-| 评论匹配（bbox + 关键词 + iconfont 祖先） | ✅ 100% | high/medium/low/unmatched |
-| 评论 icon_correction 回写 | ✅ 100% | confidence ≥ medium 自动覆盖 |
-| 切图下载（iOS @2x/@3x + .imageset） | ✅ 100% | |
-| 切图下载（android/harmony/kuikly） | 🟡 60% | manifest 已生成，分辨率仍是 4x 通用 |
-| 设计稿截图（默认 scale=3） | ✅ 100% | |
-| 缓存机制（lastModified + LRU） | ✅ 100% | 默认上限 2GB，配置可调 |
-| 缓存完整性校验（按平台/截图/切图） | ✅ 100% | 缺失自动重跑 |
-| Token 池 | ✅ 100% | |
-| JSON Schema 校验 | ✅ 60% | 已校验 manifest schema_version，design/comments 待补 |
-| 单元测试 | 🟡 30% | iconfont detector + hint_tagger 已覆盖；端到端冒烟测试已加 |
-| MCP 服务封装 | ⏳ 0% | CLI 已能独立使用，MCP wrapper 待加 |
+改 `src/`：先跑 `--self-check-only`；**禁止**用 LLM「补写缺失模块」覆盖真实实现（见仓库根 `AGENTS.md`）。
 
-## 快速链接
+## 文档
 
 - [架构总览](docs/ARCHITECTURE.md)
 - [数据包 Schema](docs/DATA_PACKAGE_SCHEMA.md)
-- [流水线步骤](docs/PIPELINE.md)
-- [MCP 接口](docs/MCP_INTERFACE.md)
+- [流水线](docs/PIPELINE.md)
+- [MCP 接口（可选）](docs/MCP_INTERFACE.md)
+
+上游 Agent 流程：仓库根 [`AGENTS.md`](../../../AGENTS.md) · [`.cursor/rules/figma-ios-codegen-workflow.mdc`](../../rules/figma-ios-codegen-workflow.mdc)。
