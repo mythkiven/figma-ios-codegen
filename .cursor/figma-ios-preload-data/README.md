@@ -55,7 +55,7 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 
 | 参数 | 作用 |
 |------|------|
-| `--platforms ios` | 切图平台（可逗号分隔；本仓默认只测 ios） |
+| `--platforms ios` | 切图平台（可逗号分隔）。**正式支持仅 ios**；`android`/`harmony`/`kuikly` 为占位打包，勿对外宣称已就绪 |
 | `--no-assets` / `--no-screenshot` | 跳过切图 / 截图 |
 | `--force-refresh` | 忽略本地缓存，强制重拉 |
 | `--self-check-only` | 只做模块完整性检查 |
@@ -124,12 +124,14 @@ figma-ios-preload-data/
 | 能力 | 状态 |
 |------|------|
 | CLI + 缓存 + token 池（429 / 401 failover）+ 并行 fetch | ✅ |
+| 同节点 `package_build_lock`（防 force_refresh / 并发互踩） | ✅ |
 | 节点清洗 / role / `_layout_hint` / iconfont / 评论匹配（绝对坐标） | ✅ |
 | 评论安全（`comment_security.json`）+ `is_safe` 回写门禁 | ✅ |
 | iOS @2x/@3x `.imageset`（Contents 按实文件）+ 截图 + `audit.json` | ✅ |
-| `vector_geometry` / `blend_mode` 写入 design | ✅ |
-| `--self-check-only` + 单元/冒烟测试 | ✅（约 `135` passed） |
-| 其它 `--platforms` 切图打包 | 🟡 有入口；非本仓重点 |
+| `vector_geometry` / `blend_mode` 写入 design（阶段 2 skill 消费路径） | ✅ |
+| `--self-check-only` + **fixture 契约测试**（CI 无 cache 也可跑） | ✅ |
+| 本机 cache 集成冒烟（`test_data_package_smoke`） | 可选；无 cache 则 skip |
+| 其它 `--platforms` 切图打包 | 🟡 **占位**（`support_level=placeholder`）；勿对外吹满 |
 | MCP server 进程 | ❌ 未附带（仅有接口文档） |
 
 改 `src/`：先跑 `--self-check-only`；**禁止**用 LLM「补写缺失模块」覆盖真实实现（见仓库根 `AGENTS.md`）。

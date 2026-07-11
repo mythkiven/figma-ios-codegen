@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "comments": {
+    "c1": {
+      "id": "c1",
+      "message": "应该用 icon_close_24",
+      "user": "tester",
+      "created_at": "2026-07-11T00:00:00Z",
+      "resolved": false,
+      "raw_node_id": "1:1",
+      "offset": {"x": 340, "y": 50},
+      "absolute_point": {"x": 340, "y": 50},
+      "parsed": {
+        "tags": ["iconfont", "icon_correction"],
+        "iconfont_name": "icon_close_24"
+      },
+      "is_safe": true,
+      "blocked_reason": null,
+      "match": {
+        "best_node_id": "1:3",
+        "confidence": "high",
+        "candidates": [{"node_id": "1:3", "score": 50, "reasons": ["bbox_hit", "iconfont_keyword_boost"]}]
+      }
+    }
+  },
+  "by_node": {"1:3": ["c1"]},
+  "unmatched": []
+}

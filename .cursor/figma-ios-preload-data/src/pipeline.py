@@ -19,6 +19,7 @@ from .cache.store import (
     get_cached_file_meta,
     save_cached_file_meta,
 )
+from .cache.build_lock import package_build_lock
 from .config import load_config
 from .fetch.api_client import FigmaAPIClient
 from .fetch.comments_fetcher import fetch_comments
@@ -91,6 +92,44 @@ def build_data_package(
     location = get_cache_location(parsed_url.file_key, parsed_url.node_id, last_modified)
     requested_platforms = platforms or ["ios"]
 
+    # 锁在 version 目录的父级，避免 force_refresh 删目录时带走锁文件
+    lock_dir = location.base_dir.parent
+    with package_build_lock(lock_dir):
+        return _build_data_package_locked(
+            client=client,
+            cfg=cfg,
+            parsed_url=parsed_url,
+            location=location,
+            requested_platforms=requested_platforms,
+            force_refresh=force_refresh,
+            with_screenshot=with_screenshot,
+            with_assets=with_assets,
+            file_meta=file_meta,
+            last_modified=last_modified,
+            file_name=file_name,
+            meta_unreliable=meta_unreliable,
+            warnings=warnings,
+            started=started,
+        )
+
+
+def _build_data_package_locked(
+    *,
+    client: FigmaAPIClient,
+    cfg: Any,
+    parsed_url: Any,
+    location: Any,
+    requested_platforms: list[str],
+    force_refresh: bool,
+    with_screenshot: bool,
+    with_assets: bool,
+    file_meta: dict[str, Any],
+    last_modified: str,
+    file_name: str,
+    meta_unreliable: bool,
+    warnings: list[str],
+    started: float,
+) -> dict[str, Any]:
     if location.is_ready and not force_refresh and not meta_unreliable:
         manifest = json.loads(location.manifest_path.read_text(encoding="utf-8"))
         missing = _missing_artifacts(

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "root_node_id": "1:1",
+  "by_id": {
+    "1:1": {"type": "FRAME", "name": "Screen", "parent": null, "depth": 0},
+    "1:2": {"type": "TEXT", "name": "Title", "parent": "1:1", "depth": 1},
+    "1:3": {"type": "INSTANCE", "name": "icon_close_24", "parent": "1:1", "depth": 1},
+    "1:4": {"type": "VECTOR", "name": "Shape", "parent": "1:1", "depth": 1}
+  },
+  "by_type": {
+    "FRAME": ["1:1"],
+    "TEXT": ["1:2"],
+    "INSTANCE": ["1:3"],
+    "VECTOR": ["1:4"]
+  },
+  "by_role": {
+    "iconfont": ["1:3"],
+    "iconfont_library": [],
+    "transparent_wrapper": [],
+    "single_child_wrapper": [],
+    "layout_container": ["1:1"],
+    "export_asset": ["1:4"],
+    "list_container": [],
+    "sticky_top": [],
+    "sticky_bottom": []
+  },
+  "tree": {
+    "1:1": ["1:2", "1:3", "1:4"]
+  }
+}

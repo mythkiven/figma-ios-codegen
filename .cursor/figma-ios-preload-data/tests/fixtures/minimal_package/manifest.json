@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-07-11T00:00:00+00:00",
+  "generator": "figma-ios-preload-data@0.1.0-fixture",
+  "source": {
+    "file_key": "FIXTUREKEY",
+    "root_node_id": "1:1",
+    "url": "https://www.figma.com/design/FIXTUREKEY/Fixture?node-id=1-1",
+    "file_name": "Fixture",
+    "last_modified": "2026-07-11T00:00:00Z",
+    "version_hash": "deadbeef"
+  },
+  "summary": {
+    "screen_size": {"w": 375, "h": 812},
+    "total_nodes": 4,
+    "node_type_counts": {"FRAME": 1, "TEXT": 1, "INSTANCE": 1, "VECTOR": 1},
+    "asset_count": 1,
+    "iconfont_count": 1,
+    "comment_count": 1,
+    "comment_unmatched_count": 0,
+    "has_dark_mode": false,
+    "warnings": [],
+    "audit": {"high_risk_total": 1}
+  },
+  "mock": {"default_image_url": "https://picsum.photos/200"},
+  "files": {
+    "design": "design.json",
+    "index": "index.json",
+    "comments": "comments.json",
+    "audit": "audit.json",
+    "variables": null,
+    "screenshot": null,
+    "raw": "raw/",
+    "assets": {"ios": "assets/ios/"}
+  }
+}

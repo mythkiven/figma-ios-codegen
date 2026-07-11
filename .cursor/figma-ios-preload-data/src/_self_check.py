@@ -27,6 +27,7 @@ REQUIRED_MODULES: tuple[str, ...] = (
     # cache 子包（曾经被 .gitignore 误伤）
     "src.cache",
     "src.cache.store",
+    "src.cache.build_lock",
     # fetch 子包
     "src.fetch",
     "src.fetch.api_client",

@@ -45,7 +45,7 @@ src/
 ├── normalize/      # flattener · role/hint · audit · colors/effects/typography/auto_layout · iconfont
 ├── match/          # comment_parser · comment_matcher · comment_safety
 ├── assets/         # naming · downloader（含 iOS imageset）
-└── cache/          # store（指纹 · file_meta TTL · LRU）
+└── cache/          # store（指纹 · file_meta TTL · LRU）· build_lock（同 node 并发互斥）
 ```
 
 ## 四、关键决策
@@ -74,6 +74,14 @@ Round-robin；429 按 `Retry-After`（可解析时）冷却；**401** 冷却后 
 - `/v1/images/`：**默认不走代理**（截图/切图直连官方）；需要时再写入 `path_mappings`
 
 成品目录 `cache/{file}/{node}/{hash}/` 是整包结果缓存，与上述请求中间层无关。
+
+### 4.7 同节点构建锁
+
+对同一 `cache/{file}/{node}/` 目录的构建（含 `--force-refresh`）经 `package_build_lock` 互斥，避免并发写踩目录。锁文件放在 **version 子目录的父级**，避免 force 删包时带走锁。
+
+### 4.8 多端切图边界
+
+正式支持仅 **ios**（`@2x`/`@3x` imageset）。`android` / `harmony` / `kuikly` 为占位打包（`support_level=placeholder`），**不对外宣称生产就绪**。
 
 ## 五、本目录边界（阶段 1）与整仓约定
 

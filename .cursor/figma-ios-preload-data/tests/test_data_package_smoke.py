@@ -1,20 +1,9 @@
-"""数据包契约冒烟测试。
+"""真实 cache 集成冒烟（可选）。
 
-策略：用真实缓存目录（一次性 build 出来后长期保留）做"快照固化"，
-验证字段契约不被未来的清洗规则改坏。
+无本机 cache 时相关用例会 skip，不影响 CI。
+**CI 契约保障**请看 `test_package_contract.py`（fixtures，不依赖 Figma）。
 
-如果本地没有缓存，先跑一次：
-    python -m src.cli "https://www.figma.com/design/V6D6Uaw6H7zVNxTRcc1As9/...?node-id=1-280" \
-        --platforms ios,android
-
-测试覆盖：
-  1. 五件套文件齐全（manifest/design/index/comments + screenshot.png）
-  2. 每个 JSON 顶层都有 `schema_version == 1.0.0`
-  3. design.json 通过 JSON Schema 校验
-  4. manifest.summary 必备字段（screen_size/iconfont_count/...）
-  5. assets/{platform}/manifest.json 用 node_id 作 key
-  6. 关键 _role / _layout_hint / iconfont 新字段已写入
-  7. 评论 icon_correction 真的回写到了 iconfont.symbol
+若要跑本文件：先生成数据包到 cache/V6D6Uaw6H7zVNxTRcc1As9/1-280/...
 """
 
 from __future__ import annotations
@@ -87,10 +76,9 @@ def data_dir() -> Path:
     d = _find_data_dir()
     if d is None:
         pytest.skip(
-            f"未找到测试用数据包：{DEFAULT_CACHE_ROOT}\n"
-            "请先跑：python -m src.cli "
-            '"https://www.figma.com/design/V6D6Uaw6H7zVNxTRcc1As9/Untitled?node-id=1-280" '
-            "--platforms ios,android"
+            "integration：未找到本机数据包 cache "
+            f"（{DEFAULT_CACHE_ROOT}）。契约测试请跑 test_package_contract.py；"
+            "本文件可选：先 cli 生成 sample 后再跑。"
         )
     return d
 

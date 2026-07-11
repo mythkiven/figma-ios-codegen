@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "platform": "ios",
+  "scale": 3,
+  "download_failed_count": 0,
+  "items": {
+    "1:4": {
+      "node_id": "1:4",
+      "name": "Shape",
+      "asset_name": "img_abcd1_shape",
+      "asset_id": "1-4",
+      "imageset_path": "img_abcd1_shape.imageset",
+      "files": [
+        {"scale": 2.0, "path": "img_abcd1_shape.imageset/img_abcd1_shape@2x.png"}
+      ]
+    }
+  }
+}

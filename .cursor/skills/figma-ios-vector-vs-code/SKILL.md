@@ -115,7 +115,7 @@ Figma 矢量节点
 
 ### ⚠️ 强制规则：用数据包字段判断"代码绘制 vs 切图"
 
-`figma-ios-preload-data` 已经在阶段 1 把每个节点的 `type` / `fills` / `strokes` / `corner_radius` / `vector_paths` / `effects` / `export.is_export_asset` 全部规范化进 `design.json`，并：
+`figma-ios-preload-data` 已经在阶段 1 把每个节点的 `type` / `fills` / `strokes` / `corner_radius` / `vector_geometry` / `effects` / `export.is_export_asset` 全部规范化进 `design.json`，并：
 
 - 设计师有 export → `node.export.is_export_asset = true` 且对应 imageset 已在 `assets/ios/` → **直接用切图**
 - 设计师无 export → 按下面的判定标准决定 **代码绘制** 或 **生成 mock 图片**
@@ -153,11 +153,18 @@ Figma 矢量节点
 Figma 的 VECTOR 节点可能包含**复杂的圆角路径**（如步进器的单边圆角），但 `corner_radius` 会显示为 0。
 
 **触发条件**（数据包字段）：
-- `node.type == "VECTOR"`
-- `node.corner_radius == 0` 且 `node.rectangle_corner_radii in (null, [0,0,0,0])`
-- 但 `node.vector_paths` 非空（数据包从 REST API 抓到了 SVG path）
+- `node.type == "VECTOR"`（或含路径的布尔/星形等）
+- `node.corner_radius` 缺失或为 0，且无明显 `corner_radii`
+- 但 `node.vector_geometry.fill_paths` 或 `stroke_paths` 非空（阶段 1 从 REST `fillGeometry`/`strokeGeometry` 写入）
 
-**判断**：直接读 `design.json[node].vector_paths[].path`（已经是 SVG path 字符串），按下表分析。
+**判断**：读 SVG path 字符串：
+
+```text
+design.json[node].vector_geometry.fill_paths[].data
+design.json[node].vector_geometry.stroke_paths[].data
+```
+
+（旧文档里的 `vector_paths` **已废弃**，数据包不再写该字段。）
 
 **判断圆角类型：**
 
@@ -190,7 +197,7 @@ Figma 的 VECTOR 节点可能包含**复杂的圆角路径**（如步进器的�
 ```swift
 // 步进器减少按钮（左边圆角，右边直角）
 // design.json: type=VECTOR, corner_radius=0
-// vector_paths[0].path: "M0 16C0 7.16344 7.16344 0 16 0H32V32H16C7.16344 32 0 24.8366 0 16Z"
+// vector_geometry.fill_paths[0].data: "M0 16C0 7.16344 7.16344 0 16 0H32V32H16C7.16344 32 0 24.8366 0 16Z"
 // 识别：左边有圆弧，右边是直线 → 单边圆角
 
 private lazy var decreaseBackgroundView: UIView = {
@@ -245,11 +252,11 @@ v.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMaxYCorner]
 ```
 □ 已读取 design.json[node].corner_radius
 □ 如果 corner_radius = 0 且 type = VECTOR
-  → 已读取 design.json[node].vector_paths
-  → 已解析 SVG path
+  → 已读取 design.json[node].vector_geometry.fill_paths / stroke_paths
+  → 已解析 SVG path（`.data`）
   → 已判断圆角类型
 □ 如果是单边圆角 → 使用 layer.maskedCorners
-□ 如果是复杂路径 → 下载图片
+□ 如果是复杂路径 → 下载图片或 UIBezierPath
 ```
 
 ---
@@ -883,7 +890,7 @@ private class GenderButton: UIControl {
 2. **复杂图形 → 下载图片**（布尔运算、多路径、美术字）
 3. **有 iconfont → 用 iconfont**（最优）
 4. **有疑问 → 优先代码，实在不行再下载**
-5. **判断仅依赖数据包字段（type / fills / corner_radius / vector_paths / export.is_export_asset），不再调 MCP 或 Figma REST API**
+5. **判断仅依赖数据包字段（type / fills / corner_radius / vector_geometry / export.is_export_asset），不再调 MCP 或 Figma REST API**
 
 ### 优先级
 

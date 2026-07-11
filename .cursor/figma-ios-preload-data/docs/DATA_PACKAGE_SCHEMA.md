@@ -133,7 +133,7 @@ cache/{fileKey}/{safe_node_id}/{version_hash}/
 - `rotation`：仅显著非 0
 - `blend_mode`：非 `PASS_THROUGH` / `NORMAL` 时
 - `effects`：阴影 / 模糊
-- `vector_geometry`：`fill_paths` / `stroke_paths`（来自 REST geometry，可能为空对象而不写）
+- `vector_geometry`：`fill_paths` / `stroke_paths`（来自 REST geometry，可能为空对象而不写）。阶段 2 读 VECTOR / 复杂圆角时读 `.data` 中的 SVG path（见 `figma-ios-vector-vs-code`）；旧名 `vector_paths` 已废弃。
 
 ### 3.5 TEXT / Auto Layout / INSTANCE / export / iconfont
 

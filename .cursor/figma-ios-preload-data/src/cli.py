@@ -29,7 +29,7 @@ def main() -> int:
     parser.add_argument(
         "--platforms",
         default="ios",
-        help="切图平台。当前只支持 ios。",
+        help="切图平台，逗号分隔。正式支持：ios。android/harmony/kuikly 仅为占位打包。",
     )
     parser.add_argument("--force-refresh", action="store_true", help="忽略缓存重新拉取。")
     parser.add_argument("--no-screenshot", action="store_true", help="不生成设计稿截图。")

@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "root_node_id": "1:1",
+  "nodes": {
+    "1:1": {
+      "id": "1:1",
+      "name": "Screen",
+      "type": "FRAME",
+      "parent_id": null,
+      "children": ["1:2", "1:3", "1:4"],
+      "frame": {
+        "absolute": {"x": 0, "y": 0, "w": 375, "h": 812},
+        "relative": {"x": 0, "y": 0}
+      },
+      "_layout_hint": {"screen_kind": "iphone_x"},
+      "_role": {"is_layout_container": true}
+    },
+    "1:2": {
+      "id": "1:2",
+      "name": "Title",
+      "type": "TEXT",
+      "parent_id": "1:1",
+      "children": [],
+      "frame": {
+        "absolute": {"x": 16, "y": 40, "w": 100, "h": 20},
+        "relative": {"x": 16, "y": 40}
+      },
+      "text": "Hello",
+      "font": {"family": "PingFang SC", "weight": 400, "size": 16},
+      "comments": ["c1"]
+    },
+    "1:3": {
+      "id": "1:3",
+      "name": "icon_close_24",
+      "type": "INSTANCE",
+      "parent_id": "1:1",
+      "children": [],
+      "frame": {
+        "absolute": {"x": 330, "y": 40, "w": 24, "h": 24},
+        "relative": {"x": 330, "y": 40}
+      },
+      "component_id": "9:9",
+      "_role": {"is_iconfont": true},
+      "iconfont": {
+        "symbol": "icon_close_24",
+        "size_hint": 24,
+        "color": "rgba(0,0,0,1.0)",
+        "source": "comment",
+        "original_symbol": "icon_old_24",
+        "correction_comment_id": "c1"
+      }
+    },
+    "1:4": {
+      "id": "1:4",
+      "name": "Shape",
+      "type": "VECTOR",
+      "parent_id": "1:1",
+      "children": [],
+      "frame": {
+        "absolute": {"x": 16, "y": 80, "w": 32, "h": 32},
+        "relative": {"x": 16, "y": 80}
+      },
+      "fills": [{"type": "SOLID", "color": "rgba(255,255,255,0.1)"}],
+      "vector_geometry": {
+        "fill_paths": [
+          {
+            "data": "M0 16C0 7.16344 7.16344 0 16 0H32V32H16C7.16344 32 0 24.8366 0 16Z",
+            "winding_rule": "NONZERO"
+          }
+        ]
+      },
+      "export": {
+        "is_export_asset": true,
+        "settings": [{"format": "PNG", "scale": 2.0, "suffix": ""}]
+      },
+      "_role": {"is_export_asset": true}
+    }
+  }
+}
