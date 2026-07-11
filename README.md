@@ -30,6 +30,31 @@ License: [MIT](./LICENSE)
 | Half the screen is “done later” | Incremental / incomplete UI | Full node coverage gate in `AGENTS.md` + workflow rule |
 | Works only in one IDE | Cursor-only rules | `AGENTS.md` + `CLAUDE.md` for Cursor / Claude / Codex |
 
+## For teams: Figma conventions with design
+
+Phase 2 quality tracks how “machine-readable” the file is. Align with design on:
+
+### Structure & naming
+
+1. **Hierarchy, not a flat dump** — Screen → section → row/card → control. Keep intermediate frames if they own layout/clipping; don’t put hundreds of siblings on one level.
+2. **Semantic layer names** — Prefer `Header` / `PriceRow` / `SubmitButton` over `Frame 12` / `Group 3` / `Rectangle`. Agents and heuristics use names.
+3. **Prefer a shared component library** — Ship Button / Selector / Stepper / Toggle / Tag as named **Components**; use **Instances** + **Variants** for states instead of duplicated free-floating layers.
+
+### Exports, icons, comments
+
+4. **Export only leaf decoration** — OK for illustrations/backgrounds. **Never** export a group that still contains `TEXT`, business Instances, or iconfont (that freezes copy and kills states — see `export_asset_with_semantic_children`).
+5. **Icons as iconfont components** — Names should match the app (e.g. `icon_query_24`). If wrong, comment on the node: `这个是iconfont：icon_next_12` (Phase 1 matches and rewrites).
+6. **Put intent in Figma comments** — Icon ids, special colors, “don’t rotate”, etc. Slack chat never enters the package.
+
+### Layout & generability
+
+7. **Prefer Auto Layout** for structure — spacing/padding/axis become `auto_layout` in the package; more stable than pure absolute stacks.
+8. **Align tokens with bindings** — Shared Variables / type scales map cleanly to `.cursor/bindings/color_map.json` and `font_map.json`.
+9. **Mark placeholders** — Masks, Home Indicator, temp gray blocks: name with `mask` / `placeholder` or use near-zero opacity so they aren’t painted as real UI.
+10. **One screen = one Frame + `node-id` link** — Select the frame before Share; URL must include `?node-id=`.
+
+After design updates conventions, re-run Phase 1 (use `--force-refresh` when needed), then generate via `AGENTS.md`. Details: `.cursor/skills/figma-ios-to-code-conventions`, `figma-ios-vector-vs-code`, `figma-ios-standard-components`.
+
 ## What you get
 
 1. **Phase 1** — Figma URL → normalized package (no LLM): nodes, comments, assets, screenshot, audit  
