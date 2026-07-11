@@ -151,6 +151,16 @@ def test_homogeneous_frame_with_name_pattern() -> None:
     assert _is_homogeneous(children)
 
 
+def test_not_homogeneous_when_name_templates_differ() -> None:
+    """旧实现只比末字符会误判 ABC12/XYC34 同构；完整前缀模板应拒绝。"""
+    children = [
+        {"type": "FRAME", "name": "ABC12", "frame": _frame(0, 0, 80, 100)},
+        {"type": "FRAME", "name": "XYC34", "frame": _frame(100, 0, 80, 100)},
+        {"type": "FRAME", "name": "ZZC56", "frame": _frame(200, 0, 80, 100)},
+    ]
+    assert not _is_homogeneous(children)
+
+
 def test_not_homogeneous_when_mixed_types() -> None:
     children = [
         {"type": "FRAME", "name": "x", "frame": _frame(0, 0, 80, 100)},

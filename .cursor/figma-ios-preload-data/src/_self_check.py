@@ -52,6 +52,7 @@ REQUIRED_MODULES: tuple[str, ...] = (
     "src.match",
     "src.match.comment_matcher",
     "src.match.comment_parser",
+    "src.match.comment_safety",
     # assets 子包
     "src.assets",
     "src.assets.downloader",
@@ -78,7 +79,7 @@ def assert_self_check_or_exit() -> None:
 
     print()
     print("=" * 70)
-    print("❌ figma-data-mcp 自检失败：以下模块缺失")
+    print("❌ figma-ios-preload-data 自检失败：以下模块缺失")
     print("=" * 70)
     for m in missing:
         print(f"  - {m}")

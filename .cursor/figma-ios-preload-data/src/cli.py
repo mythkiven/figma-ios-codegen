@@ -15,8 +15,8 @@ def main() -> int:
     from .pipeline import build_data_package
 
     parser = argparse.ArgumentParser(
-        prog="figma-data-mcp",
-        description="把 Figma 链接转换成 iOS 数据包（阶段 1，无大模型）。",
+        prog="figma-ios-preload-data",
+        description="把 Figma 链接转换成确定性数据包（阶段 1，无大模型）。",
     )
     parser.add_argument(
         "url",

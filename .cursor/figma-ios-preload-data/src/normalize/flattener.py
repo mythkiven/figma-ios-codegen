@@ -195,6 +195,31 @@ def _normalize_node(
     if effects:
         node["effects"] = effects
 
+    blend = raw.get("blendMode")
+    if blend and blend not in ("PASS_THROUGH", "NORMAL"):
+        node["blend_mode"] = blend
+
+    # VECTOR / BOOLEAN：保留精简路径，供阶段 2 判断「可绘制 vs 切图」
+    if ntype in ("VECTOR", "BOOLEAN_OPERATION", "STAR", "LINE", "ELLIPSE", "REGULAR_POLYGON", "RECTANGLE"):
+        fill_geo = raw.get("fillGeometry")
+        stroke_geo = raw.get("strokeGeometry")
+        if fill_geo or stroke_geo:
+            geometry: dict[str, Any] = {}
+            if fill_geo:
+                geometry["fill_paths"] = [
+                    {"data": g.get("data"), "winding_rule": g.get("windingRule")}
+                    for g in fill_geo
+                    if isinstance(g, dict) and g.get("data")
+                ]
+            if stroke_geo:
+                geometry["stroke_paths"] = [
+                    {"data": g.get("data"), "winding_rule": g.get("windingRule")}
+                    for g in stroke_geo
+                    if isinstance(g, dict) and g.get("data")
+                ]
+            if geometry.get("fill_paths") or geometry.get("stroke_paths"):
+                node["vector_geometry"] = geometry
+
     if ntype == "TEXT":
         text = raw.get("characters", "")
         if text:

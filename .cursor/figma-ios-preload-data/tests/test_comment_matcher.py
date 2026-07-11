@@ -372,16 +372,27 @@ def test_match_all_safety_checker_blocks_message() -> None:
 
 
 def test_match_all_far_away_falls_back_to_nearest() -> None:
-    """评论 raw_node_id 收窄到 txt 子树，坐标在 txt bbox 外但在最近半径内 → 走 nearest_fallback。"""
+    """评论钉在 txt 上：offset 相对 txt，bbox 外但在最近半径内 → nearest_fallback。"""
     nodes = _build_simple_design()
-    # txt 在 (50,100,100,30)，中心 (100, 115)；坐标 (160, 120) 距中心 60 < 80
-    # raw_node_id="txt" → scope 只剩 txt 自己 → bbox miss → nearest 兜底
-    comments = [_comment("c1", "随便的评论", 160, 120, raw_node_id="txt")]
+    # txt absolute=(50,100,100,30)；相对 offset (110,15) → abs (160,115)
+    # 距中心 (100,115) = 60 < 80
+    comments = [_comment("c1", "随便的评论", 110, 15, raw_node_id="txt")]
     res = match_all(comments, nodes)
     rec = res["comments"]["c1"]
     assert rec["match"]["best_node_id"] == "txt"
+    assert rec["absolute_point"] == {"x": 160.0, "y": 115.0}
     reasons = rec["match"]["candidates"][0]["reasons"]
     assert any("nearest_neighbor" in r for r in reasons), reasons
+
+
+def test_match_all_offset_relative_to_child_anchor() -> None:
+    """钉在 icon 上的相对 offset，应换算成绝对坐标再命中。"""
+    nodes = _build_simple_design()
+    # icon at (16,50); offset (12,12) → abs (28,62) 落在 VECTOR / icon 内
+    comments = [_comment("c1", "应该用 icon_close_24", 12, 12, raw_node_id="icon")]
+    res = match_all(comments, nodes)
+    assert res["comments"]["c1"]["match"]["best_node_id"] == "icon"
+    assert res["comments"]["c1"]["absolute_point"] == {"x": 28.0, "y": 62.0}
 
 
 def test_match_all_user_handle_extracted() -> None:

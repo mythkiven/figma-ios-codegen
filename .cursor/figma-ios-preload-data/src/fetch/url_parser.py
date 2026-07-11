@@ -13,6 +13,7 @@ class FigmaURL:
     node_id: str | None
     file_name: str | None
     raw_url: str
+    kind: str = "design"
 
 
 URL_PATTERN = re.compile(
@@ -23,16 +24,23 @@ URL_PATTERN = re.compile(
     r"(?:/(?P<file_name>[^/?#]+))?"
 )
 
+_SUPPORTED_KINDS = frozenset({"design", "file"})
+
 
 def parse_url(url: str) -> FigmaURL:
-    """支持以下格式：
-    - https://www.figma.com/design/{fileKey}/{name}?node-id={nodeId}
-    - https://www.figma.com/file/{fileKey}/{name}?node-id={nodeId}
-    - https://www.figma.com/design/{fileKey}/branch/{branchKey}/{name}
-    """
+    """支持 design / file（含 branch）。不支持 FigJam board / Figma Make。"""
     m = URL_PATTERN.match(url)
     if not m:
         raise ValueError(f"无法识别的 Figma URL: {url}")
+
+    kind = m.group("kind")
+    if kind not in _SUPPORTED_KINDS:
+        raise ValueError(
+            f"不支持的 Figma URL 类型: {kind!r}。"
+            f"当前仅支持 figma.com/design/... 与 figma.com/file/...，"
+            f"不支持 FigJam (board) 与 Figma Make。"
+            f"\n当前 URL: {url}"
+        )
 
     file_key = m.group("branch_key") or m.group("file_key")
     file_name = m.group("file_name")
@@ -47,4 +55,5 @@ def parse_url(url: str) -> FigmaURL:
         node_id=node_id,
         file_name=file_name,
         raw_url=url,
+        kind=kind,
     )

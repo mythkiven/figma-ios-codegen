@@ -36,7 +36,8 @@ class Config:
         self.request_timeout: int = int(data.get("request_timeout_seconds", 30))
         self.request_retry: int = int(data.get("request_retry_count", 3))
         self.cache_dir: Path = PROJECT_ROOT / data.get("cache_dir", "cache")
-        self.default_screenshot_scale: int = int(data.get("default_screenshot_scale", 3))
+        self.default_screenshot_scale: int = int(data.get("default_screenshot_scale", 1))
+        # 历史字段：iOS 固定拉 @2x+@3x，不读此值；保留仅为兼容旧 config.json
         self.asset_download_scale: int = int(data.get("asset_download_scale", 4))
         # 缓存上限（字节）。0 = 不限制；超出时按最近访问时间 LRU 淘汰旧 versionHash 子目录。
         self.cache_max_bytes: int = int(data.get("cache_max_bytes", 2 * 1024 * 1024 * 1024))

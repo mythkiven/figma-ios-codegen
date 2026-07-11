@@ -73,6 +73,10 @@ class TokenPool:
                     )
                     return
 
+    def mark_auth_failed(self, token: str, cooldown_seconds: float = 300.0) -> None:
+        """401/403（鉴权失败）时冷却该 token，便于池内 failover。"""
+        self.mark_rate_limited(token, cooldown_seconds=cooldown_seconds)
+
     def status(self) -> list[dict]:
         now = time.time()
         return [

@@ -121,17 +121,18 @@ def _is_homogeneous(children_nodes: list[dict[str, Any]]) -> bool:
     if len(types) != 1:
         return False
 
-    # name 模板比较
+    # name 模板比较（与 audit._chip_name_template 对齐：完整前缀，非单字符）
     def normalize_name(n: str) -> str:
-        s = (n or "").rstrip()
-        # 去掉末尾的 (n) / 数字 / 空白
-        out = []
-        for ch in reversed(s):
-            if ch.isdigit() or ch in " ()-_":
-                continue
-            out.append(ch)
-            break
-        return "".join(reversed(out)) + "*" if out else s
+        import re
+
+        s = (n or "").strip()
+        s = re.sub(
+            r"\s*(?:备份|copy|副本)?\s*[-_]?\s*\d+\s*$",
+            "",
+            s,
+            flags=re.IGNORECASE,
+        ).strip()
+        return s or (n or "")
 
     # 对 INSTANCE，先比 component_id；其它比规范化 name
     if children_nodes[0].get("type") == "INSTANCE":

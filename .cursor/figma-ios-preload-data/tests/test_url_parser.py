@@ -51,20 +51,26 @@ def test_branch_url_uses_branch_key() -> None:
     assert u.node_id == "1:2"
 
 
-# ----------------- FigJam (board) -----------------
+# ----------------- FigJam / Make（应拒绝） -----------------
 
-def test_board_url() -> None:
-    u = parse_url("https://www.figma.com/board/JAMKEY/JamName?node-id=0-1")
-    assert u.file_key == "JAMKEY"
-    assert u.node_id == "0:1"
+def test_board_url_rejected() -> None:
+    raised = False
+    try:
+        parse_url("https://www.figma.com/board/JAMKEY/JamName?node-id=0-1")
+    except ValueError as e:
+        raised = True
+        assert "board" in str(e).lower() or "不支持" in str(e)
+    assert raised
 
 
-# ----------------- Figma Make -----------------
-
-def test_make_url() -> None:
-    u = parse_url("https://www.figma.com/make/MAKEKEY123/MakeName")
-    assert u.file_key == "MAKEKEY123"
-    assert u.node_id is None
+def test_make_url_rejected() -> None:
+    raised = False
+    try:
+        parse_url("https://www.figma.com/make/MAKEKEY123/MakeName")
+    except ValueError as e:
+        raised = True
+        assert "make" in str(e).lower() or "不支持" in str(e)
+    assert raised
 
 
 # ----------------- node_id 转义 -----------------

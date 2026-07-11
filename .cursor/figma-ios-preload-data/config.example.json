@@ -10,6 +10,7 @@
   "request_retry_count": 3,
   "cache_dir": "cache",
   "default_screenshot_scale": 1,
+  "_asset_download_scale_comment": "历史字段，保留兼容。iOS 固定拉取 @2x+@3x，不读此值。",
   "asset_download_scale": 4,
   "_cache_max_bytes_comment": "缓存上限。超出时按最近访问时间 LRU 淘汰旧 versionHash 子目录。设为 0 关闭。",
   "cache_max_bytes": 2147483648,

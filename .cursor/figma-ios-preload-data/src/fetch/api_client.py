@@ -26,6 +26,16 @@ def _snip_for_log(text: str, max_len: int = _RAW_LOG_MAX) -> str:
     return f"{text[:max_len]}…(truncated, total {len(text)} chars)"
 
 
+def _parse_retry_after_seconds(raw: str) -> float | None:
+    """解析 Retry-After（秒数字）；无法解析则返回 None（用池默认冷却）。"""
+    if not raw:
+        return None
+    try:
+        return max(1.0, float(raw.strip()))
+    except ValueError:
+        return None
+
+
 class FigmaAPIError(Exception):
     def __init__(self, status: int, message: str):
         super().__init__(f"Figma API error [{status}]: {message}")
@@ -100,7 +110,7 @@ class FigmaAPIClient:
             else:
                 log.info(
                     "path_mappings 未配置：/v1/files/* 将直连 api_base_url=%s "
-                    "（若在 config.json 配置了 path_mappings 仍出现本行，请确认运行的是本目录下的 figma-data-mcp）",
+                    "（若在 config.json 配置了 path_mappings 仍出现本行，请确认运行的是本目录下的 figma-ios-preload-data）",
                     load_config().api_base_url,
                 )
             return active_mappings
@@ -160,7 +170,7 @@ class FigmaAPIClient:
                     retry_after = ""
                     if e.headers:
                         retry_after = e.headers.get("Retry-After", "") or ""
-                    # 单条日志包含官方响应体，避免与 token_pool 的 WARNING 混在一起看不清
+                    cooldown = _parse_retry_after_seconds(retry_after)
                     log.warning(
                         "Figma API 429 | method=GET | url=%s | Retry-After=%s | "
                         "token=%s... | attempt=%d/%d | raw_body=%s",
@@ -171,9 +181,27 @@ class FigmaAPIClient:
                         self.retry,
                         _snip_for_log(msg),
                     )
-                    self.pool.mark_rate_limited(token)
+                    self.pool.mark_rate_limited(token, cooldown_seconds=cooldown)
                     last_err = FigmaAPIError(e.code, msg)
                     continue
+                if e.code == 401:
+                    # token 失效：冷却后换池内下一枚
+                    log.warning(
+                        "Figma API 401 | url=%s | token=%s... | attempt=%d/%d | raw_body=%s",
+                        url,
+                        token[:8],
+                        attempt,
+                        self.retry,
+                        _snip_for_log(msg),
+                    )
+                    self.pool.mark_auth_failed(token)
+                    last_err = FigmaAPIError(e.code, msg)
+                    if attempt < self.retry:
+                        continue
+                    raise FigmaAPIError(e.code, msg) from e
+                if e.code == 403:
+                    # 403 多为无权限/非企业 Variables，换 token 通常无效；立即抛出由上层处理
+                    raise FigmaAPIError(e.code, msg) from e
                 if 500 <= e.code < 600 and attempt < self.retry:
                     backoff = 2 ** attempt
                     log.warning("Server %d, retry in %ds", e.code, backoff)

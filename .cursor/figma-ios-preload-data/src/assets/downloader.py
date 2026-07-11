@@ -122,8 +122,12 @@ def _pack_ios(
                 files.append({"scale": 3.0, "path": str(path3.relative_to(out_dir))})
 
         if files:
-            (imageset / "Contents.json").write_text(_ios_contents_json(name), encoding="utf-8")
+            (imageset / "Contents.json").write_text(
+                _ios_contents_json(name, files),
+                encoding="utf-8",
+            )
 
+        empty = not files
         items[nid] = {
             "node_id": nid,
             "name": name_map.get(nid, ""),
@@ -131,26 +135,32 @@ def _pack_ios(
             "asset_id": aid,
             "imageset_path": f"{name}.imageset",
             "files": files,
+            **({"download_failed": True} if empty else {}),
         }
 
+    failed = sum(1 for it in items.values() if not it.get("files"))
     manifest = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
         "platform": "ios",
         "scale": 3,
         "items": items,
+        "download_failed_count": failed,
     }
     _write_manifest(out_dir, manifest)
     return manifest
 
 
-def _ios_contents_json(name: str) -> str:
+def _ios_contents_json(name: str, files: list[dict[str, Any]]) -> str:
+    """按实际下载到的档位生成 Contents.json，避免引用缺失 @2x/@3x。"""
+    images: list[dict[str, Any]] = [{"idiom": "universal", "scale": "1x"}]
+    scales_present = {float(f.get("scale", 0)) for f in files}
+    if 2.0 in scales_present:
+        images.append({"idiom": "universal", "filename": f"{name}@2x.png", "scale": "2x"})
+    if 3.0 in scales_present:
+        images.append({"idiom": "universal", "filename": f"{name}@3x.png", "scale": "3x"})
     contents = {
-        "images": [
-            {"idiom": "universal", "scale": "1x"},
-            {"idiom": "universal", "filename": f"{name}@2x.png", "scale": "2x"},
-            {"idiom": "universal", "filename": f"{name}@3x.png", "scale": "3x"},
-        ],
-        "info": {"version": 1, "author": "figma-data-mcp"},
+        "images": images,
+        "info": {"version": 1, "author": "figma-ios-preload-data"},
     }
     return json.dumps(contents, ensure_ascii=False, indent=2)
 

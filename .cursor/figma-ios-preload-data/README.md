@@ -108,11 +108,13 @@ figma-ios-preload-data/
 
 | 能力 | 状态 |
 |------|------|
-| CLI + 缓存 + token 池 + 429 failover | ✅ |
-| 节点清洗 / role / `_layout_hint` / iconfont / 评论匹配 | ✅ |
-| iOS @2x/@3x `.imageset` + 截图 + `audit.json` | ✅ |
-| `--self-check-only` + 单元/冒烟测试 | ✅（约 `129` passed） |
-| 其它 `--platforms` 切图打包 | 🟡 有入口；分辨率策略仍偏通用，非本仓重点 |
+| CLI + 缓存 + token 池（429 / 401 failover）+ 并行 fetch | ✅ |
+| 节点清洗 / role / `_layout_hint` / iconfont / 评论匹配（绝对坐标） | ✅ |
+| 评论安全（`comment_security.json`）+ `is_safe` 回写门禁 | ✅ |
+| iOS @2x/@3x `.imageset`（Contents 按实文件）+ 截图 + `audit.json` | ✅ |
+| `vector_geometry` / `blend_mode` 写入 design | ✅ |
+| `--self-check-only` + 单元/冒烟测试 | ✅（约 `135` passed） |
+| 其它 `--platforms` 切图打包 | 🟡 有入口；非本仓重点 |
 | MCP server 进程 | ❌ 未附带（仅有接口文档） |
 
 改 `src/`：先跑 `--self-check-only`；**禁止**用 LLM「补写缺失模块」覆盖真实实现（见仓库根 `AGENTS.md`）。

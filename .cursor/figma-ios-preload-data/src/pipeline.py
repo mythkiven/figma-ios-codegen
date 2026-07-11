@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -12,7 +14,6 @@ from typing import Any
 from . import SCHEMA_VERSION, __version__
 from .assets.downloader import download_assets
 from .cache.store import (
-    CacheLocation,
     evict_lru,
     get_cache_location,
     get_cached_file_meta,
@@ -26,12 +27,15 @@ from .fetch.tree_fetcher import extract_root_document, fetch_tree
 from .fetch.url_parser import parse_url
 from .fetch.variables_fetcher import fetch_variables
 from .match.comment_matcher import match_all
+from .match.comment_safety import build_safety_checker
 from .normalize.audit import build_audit
 from .normalize.flattener import flatten
 from .normalize.hint_tagger import tag_hints
 from .normalize.index_builder import build_index
 
 log = logging.getLogger(__name__)
+
+GENERATOR_NAME = "figma-ios-preload-data"
 
 
 def build_data_package(
@@ -62,7 +66,9 @@ def build_data_package(
 
     log.info("解析 URL: file_key=%s node_id=%s", parsed_url.file_key, parsed_url.node_id)
 
-    # 1. 缓存检查（先看 file_meta 是否在 5 分钟 TTL 内；失败则容错降级）
+    warnings: list[str] = []
+
+    # 1. 缓存指纹（meta 失败则跳过缓存命中，避免 unknown 指纹互污染）
     file_meta = get_cached_file_meta(parsed_url.file_key)
     if file_meta is not None:
         log.info("文件 meta 命中本地缓存（5 分钟 TTL）")
@@ -72,15 +78,20 @@ def build_data_package(
             file_meta = client.get_file_meta(parsed_url.file_key)
             save_cached_file_meta(parsed_url.file_key, file_meta)
         except Exception as e:
-            log.warning("文件 meta 拉取失败 (%s)，使用降级指纹（无法做 lastModified 缓存校验）", e)
+            log.warning("文件 meta 拉取失败 (%s)，跳过缓存命中并强制重拉", e)
             file_meta = {"lastModified": "unknown", "name": parsed_url.file_name or "unknown"}
+            warnings.append(
+                "file_meta unavailable; skipped lastModified cache validation and forced rebuild"
+            )
+
     last_modified = file_meta.get("lastModified", "unknown")
     file_name = file_meta.get("name", parsed_url.file_name or "unknown")
+    meta_unreliable = last_modified == "unknown"
 
     location = get_cache_location(parsed_url.file_key, parsed_url.node_id, last_modified)
     requested_platforms = platforms or ["ios"]
 
-    if location.is_ready and not force_refresh:
+    if location.is_ready and not force_refresh and not meta_unreliable:
         manifest = json.loads(location.manifest_path.read_text(encoding="utf-8"))
         missing = _missing_artifacts(
             location.base_dir,
@@ -99,23 +110,26 @@ def build_data_package(
             }
         log.info("缓存存在但缺失产物 %s，重新生成", missing)
 
+    if (force_refresh or meta_unreliable) and location.base_dir.exists():
+        log.info("清理缓存目录后重拉: %s", location.base_dir)
+        shutil.rmtree(location.base_dir)
+
     location.base_dir.mkdir(parents=True, exist_ok=True)
     raw_dir = location.base_dir / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    warnings: list[str] = []
+    # 2. 数据采集（并行）
+    log.info("并行拉取节点树 / 评论 / Variables...")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        fut_tree = pool.submit(fetch_tree, client, parsed_url.file_key, parsed_url.node_id)
+        fut_comments = pool.submit(fetch_comments, client, parsed_url.file_key)
+        fut_vars = pool.submit(fetch_variables, client, parsed_url.file_key)
+        tree_resp = fut_tree.result()
+        comments_raw = fut_comments.result()
+        variables_raw = fut_vars.result()
 
-    # 2. 数据采集
-    log.info("拉取节点树...")
-    tree_resp = fetch_tree(client, parsed_url.file_key, parsed_url.node_id)
     _write_json(raw_dir / "rest_api_tree.json", tree_resp)
-
-    log.info("拉取评论...")
-    comments_raw = fetch_comments(client, parsed_url.file_key)
     _write_json(raw_dir / "rest_api_comments.json", comments_raw)
-
-    log.info("拉取 Variables...")
-    variables_raw = fetch_variables(client, parsed_url.file_key)
     if variables_raw is not None:
         _write_json(raw_dir / "rest_api_variables.json", variables_raw)
 
@@ -130,25 +144,30 @@ def build_data_package(
 
     index = build_index(nodes, root_id)
 
-    # 4. 评论匹配
+    # 4. 评论匹配 + 安全检查
+    safety_checker = build_safety_checker()
     log.info("匹配评论 (%d 条)...", len(comments_raw))
-    comment_pkg = match_all(comments_raw, nodes)
+    comment_pkg = match_all(comments_raw, nodes, safety_checker=safety_checker)
 
-    # 评论反挂到节点
     for nid, cids in comment_pkg["by_node"].items():
         if nid in nodes:
             nodes[nid].setdefault("comments", []).extend(cids)
 
-    # 评论里的 icon_correction 回写 iconfont.symbol（confidence>=medium 才生效）
     iconfont_overrides = _apply_icon_corrections(comment_pkg["comments"], nodes)
     if iconfont_overrides:
         log.info("评论修正了 %d 个 iconfont symbol", iconfont_overrides)
 
-    # 5. Variables 处理
+    unsafe_count = sum(1 for c in comment_pkg["comments"].values() if not c.get("is_safe", True))
+    if unsafe_count:
+        warnings.append(f"{unsafe_count} comment(s) marked is_safe=false (skipped for icon corrections)")
+
+    # 5. Variables
     variables_pkg = _normalize_variables(variables_raw)
     has_dark = variables_pkg.get("has_multiple_modes", False) if variables_pkg else False
     if has_dark:
-        warnings.append("Figma Variables 包含多个 Mode（如 Dark Mode），数据包仅记录所有值，但生成代码时需手动处理。")
+        warnings.append(
+            "Figma Variables 包含多个 Mode（如 Dark Mode），数据包仅记录所有值，但生成代码时需手动处理。"
+        )
 
     # 6. 切图与截图
     export_node_ids = index["by_role"].get("export_asset", [])
@@ -164,10 +183,17 @@ def build_data_package(
             location.base_dir / "assets",
             platforms or ["ios"],
         )
+        for platform, am in asset_manifests.items():
+            failed = int(am.get("download_failed_count") or 0)
+            if not failed:
+                items = am.get("items") or {}
+                failed = sum(1 for it in items.values() if not (it.get("files") or []))
+            if failed:
+                warnings.append(f"asset download failed for {failed} node(s) on platform={platform}")
 
     screenshot_path: Path | None = None
     if with_screenshot:
-        log.info("生成设计稿截图...")
+        log.info("生成设计稿截图 (scale=%s)...", cfg.default_screenshot_scale)
         screenshot_path = fetch_screenshot(
             client,
             parsed_url.file_key,
@@ -175,6 +201,8 @@ def build_data_package(
             location.base_dir / "screenshot.png",
             scale=cfg.default_screenshot_scale,
         )
+        if screenshot_path is None:
+            warnings.append("screenshot download failed")
 
     # 7. 写出
     design = {
@@ -193,12 +221,10 @@ def build_data_package(
     if variables_pkg:
         _write_json(location.base_dir / "variables.json", {"schema_version": SCHEMA_VERSION, **variables_pkg})
 
-    # 高风险字段审计（阶段 2 LLM 必读，避免漏读 opacity/gradient/effects 等）
     audit_pkg = build_audit(nodes)
     audit_out = {"schema_version": SCHEMA_VERSION, **audit_pkg}
     _write_json(location.base_dir / "audit.json", audit_out)
 
-    # 8. summary + manifest（最后写）
     type_counts: dict[str, int] = {}
     iconfont_count = len(index["by_role"].get("iconfont", []))
     for n in nodes.values():
@@ -215,7 +241,7 @@ def build_data_package(
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "generator": f"figma-data-mcp@{__version__}",
+        "generator": f"{GENERATOR_NAME}@{__version__}",
         "source": {
             "file_key": parsed_url.file_key,
             "root_node_id": parsed_url.node_id,
@@ -236,8 +262,6 @@ def build_data_package(
             "warnings": warnings,
             "audit": audit_pkg["summary"],
         },
-        # 阶段 2 mock 图占位 URL：所有「需要图片但本地无切图」场景统一用此 URL。
-        # 来源 figma-data-mcp/config.json 的 default_mock_image_url。
         "mock": {
             "default_image_url": cfg.default_mock_image_url,
         },
@@ -331,19 +355,19 @@ def _apply_icon_corrections(
     """根据评论 icon_correction 覆盖目标节点的 iconfont.symbol。
 
     生效条件：
+      - is_safe is True
       - confidence in (high, medium)
       - parsed.tags 含 iconfont 或 icon_correction
       - parsed.iconfont_name 非空
       - best_node_id 节点存在
-    覆盖行为：
-      - 若节点没有 iconfont 字段，则按 implicit 规则补一个（symbol/size/source=comment）
-      - 若已有 iconfont，则覆盖 symbol，并标 source=comment、original_symbol=旧值
     """
     import re
     SIZE_RE = re.compile(r"_(\d{1,3})$")
 
     count = 0
     for cid, c in comments.items():
+        if c.get("is_safe") is False:
+            continue
         match = c.get("match") or {}
         if match.get("confidence") not in ("high", "medium"):
             continue
@@ -374,7 +398,6 @@ def _apply_icon_corrections(
                 if m:
                     size = int(m.group(1))
                     existing["size_hint"] = size
-            # 清除旧版宿主预算字段（若有）；阶段 2 改查 iconfont_map.json
             for k in ("lib_hint", "objc_property", "font_call"):
                 existing.pop(k, None)
         else:
@@ -388,7 +411,6 @@ def _apply_icon_corrections(
                 "correction_comment_id": cid,
                 **({"size_hint": size} if size else {}),
             }
-            # 角色补一份
             role = node.setdefault("_role", {})
             role["is_iconfont"] = True
         count += 1
@@ -402,13 +424,9 @@ def _missing_artifacts(
     with_assets: bool,
     with_screenshot: bool,
 ) -> list[str]:
-    """检查缓存目录是否齐全：截图、各 platform 切图 manifest 必须都在。
-
-    缺哪样就返回哪样（用于日志），列表为空表示完整命中。
-    """
+    """检查缓存目录是否齐全：截图、各 platform 切图 manifest 必须都在。"""
     missing: list[str] = []
 
-    # design.json 等基础文件缺失 → 整体重跑
     for must in ("design.json", "index.json", "comments.json", "audit.json"):
         if not (base_dir / must).exists():
             missing.append(must)

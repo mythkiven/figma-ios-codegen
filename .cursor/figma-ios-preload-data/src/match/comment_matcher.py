@@ -82,12 +82,35 @@ def match_all(
     }
 
 
-def _match_one(comment: dict[str, Any], nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _absolute_comment_point(
+    comment: dict[str, Any],
+    nodes: dict[str, dict[str, Any]],
+) -> tuple[float, float] | None:
+    """把 client_meta.node_offset 换成与 frame.absolute 同一坐标系的点。
+
+    Figma：node_offset 相对 client_meta.node_id 左上角。
+    本包：nodes[*].frame.absolute 为文档/画板绝对坐标。
+    → abs = anchor.absolute + offset；锚点不在包内时降级为 offset 原值。
+    """
     offset = comment.get("offset")
     if not offset:
+        return None
+    ox = float(offset.get("x", 0) or 0)
+    oy = float(offset.get("y", 0) or 0)
+    raw_node_id = comment.get("raw_node_id") or ""
+    if raw_node_id and raw_node_id in nodes:
+        abs_frame = ((nodes[raw_node_id].get("frame") or {}).get("absolute")) or {}
+        return ox + float(abs_frame.get("x", 0) or 0), oy + float(abs_frame.get("y", 0) or 0)
+    return ox, oy
+
+
+def _match_one(comment: dict[str, Any], nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    point = _absolute_comment_point(comment, nodes)
+    if point is None:
         return {"best_node_id": None, "confidence": "unmatched", "candidates": []}
 
-    cx, cy = offset["x"], offset["y"]
+    cx, cy = point
+    comment["absolute_point"] = {"x": cx, "y": cy}
     raw_node_id = comment.get("raw_node_id")
 
     layer1 = _bbox_candidates(cx, cy, nodes, raw_node_id)

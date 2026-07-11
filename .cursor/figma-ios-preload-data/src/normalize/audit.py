@@ -386,6 +386,8 @@ def build_audit(nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
             + len(letter_spacing_list)
             + len(non_normal_blend_modes)
             + len(list_containers)
+            + len(list_keyword_hits)
+            + len(sticky_keyword_hits)
             + len(chip_group_hits)
             + len(export_asset_with_semantic_children)
             + len(placeholder_rectangles)

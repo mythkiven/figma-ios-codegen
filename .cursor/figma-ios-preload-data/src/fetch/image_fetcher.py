@@ -17,7 +17,7 @@ def fetch_screenshot(
     file_key: str,
     node_id: str,
     output_path: Path,
-    scale: int = 2,
+    scale: int = 1,
 ) -> Path | None:
     """生成并下载设计稿截图。"""
     response = client.get_image_urls(file_key, [node_id], scale=scale, format="png")
