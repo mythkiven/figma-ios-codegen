@@ -2,7 +2,8 @@
 
 > 本文件是**跨客户端**的 Agent 入口（Cursor / Claude Code / Codex / 其他读 `AGENTS.md` 的工具）。  
 > Cursor 细则：`.cursor/rules/figma-ios-codegen-workflow.mdc`（**按描述触发**，`alwaysApply: false`；命中 Figma→代码意图时加载）。  
-> 新增 / 删除 / 重命名 `.cursor/rules/*.mdc` 时，必须同步更新本文件。
+> 新增 / 删除 / 重命名 `.cursor/rules/*.mdc` 时，必须同步更新本文件。  
+> **给人读的对外文档**（安装 / 架构 / 设计约定 / FAQ）：[`docs/`](docs/README.zh.md) — Agent 生成代码时仍以本文件 + skills 为准，不必整份加载 `docs/`。
 
 ## 必读规则文件
 

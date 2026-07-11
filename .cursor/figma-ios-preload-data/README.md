@@ -1,7 +1,8 @@
 # figma-ios-preload-data
 
 > **阶段 1**：把 Figma URL 变成确定性、可缓存的数据包（纯脚本，无 LLM）。  
-> 位于开源仓库 [figma-ios-codegen](https://github.com/mythkiven/figma-ios-codegen) 的 `.cursor/figma-ios-preload-data/`。
+> 位于开源仓库 [figma-ios-codegen](https://github.com/mythkiven/figma-ios-codegen) 的 `.cursor/figma-ios-preload-data/`。  
+> **对外文档入口（整仓）**：[docs/](../../../docs/README.zh.md) · 本目录细节见下方与 [`docs/`](./docs/)。
 
 ## 在整条链路中的位置
 

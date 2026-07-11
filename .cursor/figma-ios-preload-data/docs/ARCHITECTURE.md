@@ -1,7 +1,8 @@
 # 架构总览（与实现同步）
 
 > 本文描述 **figma-ios-preload-data**（阶段 1）的实际架构。  
-> 本目录只产出确定性数据包；**整仓默认代码产物是 Swift + UIKit**（由阶段 2 skills 生成，见根 `AGENTS.md`）。MCP server **未实现**（契约见 [MCP_INTERFACE.md](./MCP_INTERFACE.md)）。
+> 本目录只产出确定性数据包；**整仓默认代码产物是 Swift + UIKit**（由阶段 2 skills 生成，见根 `AGENTS.md`）。MCP server **未实现**（契约见 [MCP_INTERFACE.md](./MCP_INTERFACE.md)）。  
+> 整仓对外架构说明（三阶段、边界）：仓库 [`docs/architecture.zh.md`](../../../docs/architecture.zh.md)。
 
 ## 一、设计目标
 
