@@ -63,7 +63,7 @@ MCP 折叠 INSTANCE / 缺 VECTOR 路径；REST `nodes?geometry=paths` 更完整�
 
 ### 4.4 Token 池
 
-Round-robin；429 按 `Retry-After`（可解析时）冷却；401/403 冷却后 failover。
+Round-robin；429 按 `Retry-After`（可解析时）冷却；**401** 冷却后 failover。**403** 立即抛出（Variables 非企业权限由上层吞掉），避免拖死整池。
 
 ### 4.5 评论安全
 

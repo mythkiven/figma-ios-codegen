@@ -36,7 +36,8 @@
 |------|------|
 | URL 缺 node-id / board/make | `ValueError`，CLI exit 1 |
 | meta 失败 | warning + 强制重建 |
-| 401/403 | token 冷却 + 池内 failover |
+| 401 | token 冷却 + 池内 failover |
+| 403 | 立即失败（Variables 由 fetcher 吞掉并跳过） |
 | 429 | `Retry-After` 冷却（可解析时） |
 | Variables 403/404 | 跳过，包内无 variables |
 | 切图/截图下载失败 | warning，不中断整包 |

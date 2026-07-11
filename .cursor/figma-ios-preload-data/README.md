@@ -29,7 +29,7 @@ Figma URL
 1. **只做机械、确定性的事**：采集、清洗、角色/hint 标注；不做「这是按钮」类语义 codegen。
 2. **保留全部节点**：中间壳子也不丢（坐标系 / Auto Layout / 裁剪）。
 3. **只存事实，不存宿主映射**：存 `rgba(...)` / `font` / iconfont `symbol`；**不**写 `MKUIStyle` / `lib_hint` / `font_call` 等（阶段 2 查 `.cursor/bindings/`）。
-4. **可追溯**：字段带来源（rest_api / comment / inferred）。
+4. **可追溯**：评论带 `absolute_point` / `match`；icon 修正带来源 `source=comment`。
 5. **通用数据 + 按端切图**：JSON 一份；`assets/{platform}/` 按 `--platforms` 分包（本仓常用 `ios`）。
 
 ## 快速使用
@@ -102,7 +102,7 @@ figma-ios-preload-data/
 2. 请求日志里 **`Figma REST /v1/files|images 实际请求`** 的主机应是代理。
 3. **缓存命中**时不会打 REST；验证代理请加 `--force-refresh`。
 
-截图缩放：`config.example.json` 的 `default_screenshot_scale`（示例为 `1`）；若配置缺省，代码回退为 `3`。切图默认 `asset_download_scale: 4`。
+截图缩放：`config.default_screenshot_scale`（example 与代码缺省均为 `1`）。iOS 切图固定拉 `@2x`+`@3x`（`asset_download_scale` 为历史兼容字段，不生效）。
 
 ## 现状（相对本开源仓）
 
@@ -119,11 +119,14 @@ figma-ios-preload-data/
 
 改 `src/`：先跑 `--self-check-only`；**禁止**用 LLM「补写缺失模块」覆盖真实实现（见仓库根 `AGENTS.md`）。
 
-## 文档
+## 文档索引
 
-- [架构总览](docs/ARCHITECTURE.md)
-- [数据包 Schema](docs/DATA_PACKAGE_SCHEMA.md)
-- [流水线](docs/PIPELINE.md)
-- [MCP 接口（可选）](docs/MCP_INTERFACE.md)
+| 文档 | 内容 |
+|------|------|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 模块与数据流 |
+| [DATA_PACKAGE_SCHEMA.md](docs/DATA_PACKAGE_SCHEMA.md) | 数据包字段契约 |
+| [PIPELINE.md](docs/PIPELINE.md) | 流水线步骤与失败处置 |
+| [MCP_INTERFACE.md](docs/MCP_INTERFACE.md) | 可选 MCP 契约（无实现） |
+| [`schema/data_package.schema.json`](schema/data_package.schema.json) | design.json JSON Schema 草案 |
 
-上游 Agent 流程：仓库根 [`AGENTS.md`](../../../AGENTS.md) · [`.cursor/rules/figma-ios-codegen-workflow.mdc`](../../rules/figma-ios-codegen-workflow.mdc)。
+上游 Agent：仓库根 [`AGENTS.md`](../../../AGENTS.md) · [`.cursor/rules/figma-ios-codegen-workflow.mdc`](../../rules/figma-ios-codegen-workflow.mdc)。

@@ -1,19 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://figma-ios-preload-data/schemas/data_package/v1.0.0",
-  "title": "Figma Data Package v1.0.0",
-  "description": "跨端 Figma 数据包 schema。详见 docs/DATA_PACKAGE_SCHEMA.md",
+  "$id": "https://github.com/mythkiven/figma-ios-codegen/schemas/data_package/v1.0.0",
+  "title": "Figma Data Package design.json v1.0.0",
+  "description": "design.json 节点形状（与 docs/DATA_PACKAGE_SCHEMA.md 对齐）。manifest/comments/audit 见文档。",
   "type": "object",
   "required": ["schema_version", "root_node_id", "nodes"],
   "properties": {
-    "schema_version": {
-      "type": "string",
-      "const": "1.0.0"
-    },
-    "root_node_id": {
-      "type": "string",
-      "pattern": "^[0-9I][0-9:;]*$"
-    },
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "root_node_id": { "type": "string" },
     "nodes": {
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/Node" }
@@ -26,27 +20,12 @@
       "properties": {
         "id": { "type": "string" },
         "name": { "type": "string" },
-        "type": {
-          "type": "string",
-          "enum": ["DOCUMENT", "CANVAS", "FRAME", "GROUP", "SECTION",
-                   "COMPONENT", "COMPONENT_SET", "INSTANCE",
-                   "RECTANGLE", "LINE", "ELLIPSE", "REGULAR_POLYGON", "STAR", "VECTOR",
-                   "TEXT", "SLICE", "BOOLEAN_OPERATION"]
-        },
+        "type": { "type": "string" },
         "parent_id": { "type": ["string", "null"] },
-        "children": {
-          "type": "array",
-          "items": { "type": "string" }
-        },
+        "children": { "type": "array", "items": { "type": "string" } },
         "frame": { "$ref": "#/$defs/Frame" },
-        "fills": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/Paint" }
-        },
-        "strokes": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/Paint" }
-        },
+        "fills": { "type": "array", "items": { "$ref": "#/$defs/Paint" } },
+        "strokes": { "type": "array", "items": { "$ref": "#/$defs/Paint" } },
         "stroke_weight": { "type": "number" },
         "stroke_align": { "type": "string", "enum": ["INSIDE", "OUTSIDE", "CENTER"] },
         "corner_radius": { "type": "number" },
@@ -58,10 +37,9 @@
         },
         "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
         "rotation": { "type": "number" },
-        "effects": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/Effect" }
-        },
+        "blend_mode": { "type": "string" },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/Effect" } },
+        "vector_geometry": { "$ref": "#/$defs/VectorGeometry" },
         "text": { "type": "string" },
         "font": { "$ref": "#/$defs/Font" },
         "auto_layout": { "$ref": "#/$defs/AutoLayout" },
@@ -79,31 +57,20 @@
         "export": {
           "type": "object",
           "properties": {
+            "is_export_asset": { "type": "boolean" },
             "settings": {
               "type": "array",
               "items": { "$ref": "#/$defs/ExportSetting" }
-            },
-            "asset_ref": { "type": "string" }
+            }
           }
         },
-        "iconfont": {
-          "type": "object",
-          "properties": {
-            "symbol": { "type": "string" },
-            "size_hint": { "type": ["integer", "null"] },
-            "color": { "type": ["string", "null"] }
-          }
-        },
-        "comments": {
-          "type": "array",
-          "items": { "type": "string" }
-        },
+        "iconfont": { "$ref": "#/$defs/Iconfont" },
+        "iconfont_library": { "type": "boolean" },
+        "comments": { "type": "array", "items": { "type": "string" } },
         "_role": { "$ref": "#/$defs/Role" },
-        "_data_sources": {
-          "type": "object",
-          "additionalProperties": { "type": "string" }
-        }
-      }
+        "_layout_hint": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
     },
     "Frame": {
       "type": "object",
@@ -135,11 +102,16 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["SOLID", "GRADIENT_LINEAR", "GRADIENT_RADIAL", "GRADIENT_ANGULAR", "GRADIENT_DIAMOND", "IMAGE"]
+          "enum": [
+            "SOLID",
+            "GRADIENT_LINEAR",
+            "GRADIENT_RADIAL",
+            "GRADIENT_ANGULAR",
+            "GRADIENT_DIAMOND",
+            "IMAGE"
+          ]
         },
-        "color": { "type": "string", "pattern": "^rgba\\([0-9]+,[0-9]+,[0-9]+,[0-9.]+\\)$" },
-        "opacity": { "type": "number" },
-        "visible": { "type": "boolean" },
+        "color": { "type": "string" },
         "stops": {
           "type": "array",
           "items": {
@@ -172,71 +144,85 @@
         "color": { "type": "string" },
         "offset": {
           "type": "object",
-          "properties": {
-            "x": { "type": "number" },
-            "y": { "type": "number" }
-          }
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
         },
         "radius": { "type": "number" },
         "spread": { "type": "number" }
       }
     },
+    "VectorGeometry": {
+      "type": "object",
+      "properties": {
+        "fill_paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "data": { "type": "string" },
+              "winding_rule": { "type": "string" }
+            }
+          }
+        },
+        "stroke_paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "data": { "type": "string" },
+              "winding_rule": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "Font": {
       "type": "object",
-      "required": ["family", "size"],
       "properties": {
         "family": { "type": "string" },
         "post_script_name": { "type": "string" },
         "weight": { "type": "integer" },
         "size": { "type": "number" },
         "letter_spacing": { "type": "number" },
-        "line_height": {
-          "type": "object",
-          "properties": {
-            "px": { "type": "number" },
-            "percent": { "type": "number" },
-            "unit": { "type": "string", "enum": ["PIXELS", "PERCENT", "INTRINSIC_%", "AUTO"] }
-          }
-        },
-        "align_horizontal": { "type": "string", "enum": ["LEFT", "CENTER", "RIGHT", "JUSTIFIED"] },
-        "align_vertical": { "type": "string", "enum": ["TOP", "CENTER", "BOTTOM"] },
-        "decoration": { "type": "string", "enum": ["NONE", "UNDERLINE", "STRIKETHROUGH"] },
-        "case": { "type": "string", "enum": ["ORIGINAL", "UPPER", "LOWER", "TITLE"] }
+        "line_height": { "type": "object", "additionalProperties": true },
+        "align_horizontal": { "type": "string" },
+        "align_vertical": { "type": "string" },
+        "decoration": { "type": "string" },
+        "case": { "type": "string" }
       }
     },
     "AutoLayout": {
       "type": "object",
       "properties": {
         "mode": { "type": "string", "enum": ["HORIZONTAL", "VERTICAL", "NONE"] },
-        "primary_axis_align": { "type": "string", "enum": ["MIN", "CENTER", "MAX", "SPACE_BETWEEN"] },
-        "counter_axis_align": { "type": "string", "enum": ["MIN", "CENTER", "MAX", "BASELINE"] },
+        "primary_axis_align": { "type": "string" },
+        "counter_axis_align": { "type": "string" },
         "item_spacing": { "type": "number" },
-        "padding": {
-          "type": "object",
-          "properties": {
-            "top": { "type": "number" },
-            "right": { "type": "number" },
-            "bottom": { "type": "number" },
-            "left": { "type": "number" }
-          }
-        },
-        "sizing": {
-          "type": "object",
-          "properties": {
-            "horizontal": { "type": "string", "enum": ["FIXED", "HUG", "FILL"] },
-            "vertical": { "type": "string", "enum": ["FIXED", "HUG", "FILL"] }
-          }
-        },
-        "wrap": { "type": "string", "enum": ["NO_WRAP", "WRAP"] }
+        "padding": { "type": "object", "additionalProperties": { "type": "number" } },
+        "sizing": { "type": "object", "additionalProperties": { "type": "string" } },
+        "wrap": { "type": "string" }
       }
     },
     "ExportSetting": {
       "type": "object",
       "properties": {
-        "format": { "type": "string", "enum": ["PNG", "JPG", "SVG", "PDF"] },
+        "format": { "type": "string" },
         "scale": { "type": "number" },
         "suffix": { "type": "string" }
       }
+    },
+    "Iconfont": {
+      "type": "object",
+      "required": ["symbol"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "size_hint": { "type": ["integer", "null"] },
+        "color": { "type": ["string", "null"] },
+        "source": { "type": "string" },
+        "original_symbol": { "type": "string" },
+        "correction_comment_id": { "type": "string" },
+        "rotation": { "type": "number" }
+      },
+      "additionalProperties": true
     },
     "Role": {
       "type": "object",
@@ -245,8 +231,13 @@
         "is_single_child_wrapper": { "type": "boolean" },
         "is_layout_container": { "type": "boolean" },
         "is_export_asset": { "type": "boolean" },
-        "is_iconfont": { "type": "boolean" }
-      }
+        "is_iconfont": { "type": "boolean" },
+        "is_iconfont_library": { "type": "boolean" },
+        "is_list_container": { "type": "boolean" },
+        "is_sticky_top": { "type": "boolean" },
+        "is_sticky_bottom": { "type": "boolean" }
+      },
+      "additionalProperties": true
     }
   }
 }
