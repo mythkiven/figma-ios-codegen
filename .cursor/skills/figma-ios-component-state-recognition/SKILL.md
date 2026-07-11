@@ -46,8 +46,8 @@ Pattern B（复杂图形）→ UIImageView + 两张 asset + updateAppearance()
 **唯一数据来源**：`{data_dir}/design.json`（图片状态切换：`assets/ios/manifest.json`）
 
 字段已规范化：
-- `node.fills[].color` / `node.strokes[].color`：`rgba(...)`
-- `node.text.color` / `node.font.{family,weight,size}`
+- `node.fills[].color` / `node.strokes[].color`：`rgba(...)`（**TEXT 文字色也在 fills，无 `text.color`**）
+- `node.text`（字符串文案）/ `node.font.{family,weight,size}`
 - `node.iconfont.{symbol,color,size_hint}`
 - `node.corner_radius` / `node.opacity`
 - `node.comments[]`（高优先级覆盖，详见 figma-ios-comments-integration）
@@ -74,7 +74,7 @@ Pattern B（复杂图形）→ UIImageView + 两张 asset + updateAppearance()
 |------|-----------------|-------------------|---------|
 | 背景色 | 主题色（如 `#FFF606` alpha 0.1）| 灰色 / 低透明度 | `node.fills[].color` |
 | 边框 | 主题色边框 0.5~1px | 无边框 或 灰色 | `node.strokes[].color` / `node.stroke_weight` |
-| 文字颜色 | 主题色 | 白色 80% / 灰色 | `node.text.color` |
+| 文字颜色 | 主题色 | 白色 80% / 灰色 | TEXT 节点 `fills[].color` |
 | 字体字重 | Medium / Bold | Regular | `node.font.weight` |
 | 背景图片 | 已选中 asset | 未选中 asset | `assets/ios/manifest.json` |
 

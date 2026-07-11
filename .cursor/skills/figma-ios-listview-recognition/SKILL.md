@@ -209,6 +209,8 @@ PY
 
 ### 识别条件（OR 逻辑，满足任一即可）
 
+> **主路径**：先吃 `audit.json.list_containers` / `chip_group_hits` / `list_keyword_hits` 与 `_role.is_list_container`（见上文红线与「数据包优先」）。下表 A/B/C 与后文长段伪代码仅作 **audit 未命中时的兜底**，不要绕过 audit 重算一遍。
+
 | 条件 | 说明 | 置信度 | 示例 |
 |------|------|-------|------|
 | **A. 节点名称关键词** | "可滚动"/"列表"/"集合"/"标签组" | 0.95 | "可滚动" → UICollectionView |

@@ -141,13 +141,14 @@ cache/{fileKey}/{safe_node_id}/{version_hash}/
 
 ```jsonc
 // TEXT
-{ "text": "...", "font": { "family", "weight", "size", "letter_spacing", "line_height", ... } }
+// text = 文案字符串；文字颜色在 fills[].color（无 text.color 字段）
+{ "text": "...", "fills": [{ "type": "SOLID", "color": "rgba(...)" }], "font": { "family", "weight", "size", ... } }
 
 // FRAME/INSTANCE/...
 { "auto_layout": { "mode", "item_spacing", "padding", "sizing", ... } }
 
 // INSTANCE
-{ "component_id": "...", "overrides": [{ "node_id", "fields" }] }
+{ "component_id": "...", "overrides": [{ "node_id", "fields" }] }  // overrides 阶段 2 可不消费
 
 // 切图
 { "export": { "is_export_asset": true, "settings": [{ "format", "scale", "suffix" }] } }
@@ -159,6 +160,7 @@ cache/{fileKey}/{safe_node_id}/{version_hash}/
     "symbol": "icon_query_24",
     "size_hint": 24,
     "color": "rgba(...)",
+    "color_from_descendant": true,  // 可选：色从 VECTOR 子节点回填
     "source": "explicit",           // explicit | implicit | comment
     "original_symbol": "...",       // 评论修正时
     "correction_comment_id": "..."

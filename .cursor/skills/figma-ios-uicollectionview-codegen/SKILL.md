@@ -162,11 +162,26 @@ public extension AppCategoryListViewController {
 **输入**：
 - 识别结果 dict（来自 `figma-ios-listview-recognition`）
 - 数据包 `design.json` + `comments.json` + `assets/ios/manifest.json` + `manifest.json`（含 `mock.default_image_url`）
+- **优先读列表容器上的预算字段**（阶段 1 已写好，勿重算）：
+  - `design.json[list_node]._role.is_list_container`
+  - `design.json[list_node]._layout_hint.list` → `{ scroll_axis, cell_template_node_id, cell_count }`
+  - `index.json.by_role.list_container` / `audit.json.list_containers`
 
 **输出**：
 - Swift 阶段 2 基础 UI 代码（完整 UICollectionView 实现 + 临时模型 + Mock 数据 + `// TODO(阶段3)` 锚点）
 
 ---
+
+## 步骤 0：从 `_layout_hint.list` 定模板与滚动轴
+
+```text
+hint = design.json[list_node_id]._layout_hint.list
+cell_root = nodes[hint.cell_template_node_id]   # Cell 结构分析的根
+scroll_axis = hint.scroll_axis                  # "horizontal" | "vertical"
+cell_count = hint.cell_count                    # Mock 条数上限参考
+```
+
+若 `_layout_hint.list` 缺失，再 fallback 到 listview-recognition 的识别结果 dict。
 
 ## 步骤 1：分析 Cell 结构
 

@@ -35,13 +35,13 @@ description: >-
 ## 生成代码前的对比流程（VECTOR 子节点）
 
 ```
-1. 从 design.json 取出所有子节点（已含 fills/strokes/corner_radius/opacity/vector_paths）
-2. 对比同类节点的 fills[].color、fills[].opacity、strokes[].color、strokes[].visible、corner_radius
+1. 从 design.json 取出所有子节点（已含 `fills` / `strokes` / `corner_radius` / `opacity` / `vector_geometry`）
+2. 对比同类节点的 `fills[].color`（`rgba` 已含 alpha）、`strokes[].color`（**无** `strokes[].visible`：不可见 stroke 阶段 1 已丢弃）、`corner_radius`
 3. 验证对称性（Stepper 的减号/加号 fills 应一致）
 4. 再生成代码
 ```
 
-> 阶段 2 不再调 Figma REST API；所有字段都在数据包里。
+> 阶段 2 不再调 Figma REST API；所有字段都在数据包里。旧名 `vector_paths` / `fills[].opacity` / `strokes[].visible` **不要再读**。
 
 ---
 

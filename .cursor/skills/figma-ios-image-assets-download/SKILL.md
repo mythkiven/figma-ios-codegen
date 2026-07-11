@@ -24,19 +24,27 @@ description: >-
 
 ```json
 {
+  "schema_version": "1.0.0",
   "platform": "ios",
-  "scale": 4,
+  "scale": 3,
+  "download_failed_count": 0,
   "items": {
     "29:107": {
       "node_id": "29:107",
       "name": "去除图片文字 (9)",
       "asset_name": "img_231f7_background",
-      "imageset_path": "assets/ios/img_231f7_background.imageset",
-      "files": ["img_231f7_background@2x.png", "img_231f7_background@3x.png"]
+      "asset_id": "29-107",
+      "imageset_path": "img_231f7_background.imageset",
+      "files": [
+        {"scale": 2.0, "path": "img_231f7_background.imageset/img_231f7_background@2x.png"},
+        {"scale": 3.0, "path": "img_231f7_background.imageset/img_231f7_background@3x.png"}
+      ]
     }
   }
 }
 ```
+
+> `imageset_path` 相对 `assets/ios/`；`files[].path` 也相对该平台目录。若 `download_failed: true` 出现在某 item 上，**禁止** `UIImage(named:)`，改走下方 mock URL，并在 README 记警告。
 
 ## 集成步骤
 
@@ -80,9 +88,9 @@ imageView.image = UIImage(named: "img_231f7_background")
 
 > 业务上这一类几乎都是后端接口下发的真实图——发版时由业务接口注入，开发期需要 mock 演示。
 
-### ✅ 统一规则：用数据包中的 `default_mock_image_url`
+### ✅ 统一规则：用数据包中的 `mock.default_image_url`
 
-读 `{data_dir}/manifest.json` 的 `mock.default_image_url` 字段，所有此类节点**统一用同一个 URL**：
+读 `{data_dir}/manifest.json` 的 **`mock.default_image_url`**（配置源是 `config.json` 的 `default_mock_image_url`，写入包时落在 `mock` 下）：
 
 ```jsonc
 // manifest.json

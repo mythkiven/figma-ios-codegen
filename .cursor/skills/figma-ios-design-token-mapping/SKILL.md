@@ -34,7 +34,8 @@ Figma 颜色/字体
 ### 数据来源
 
 `design.json[node_id].fills[].color`（已是 `rgba(r,g,b,a)` 字符串）。  
-评论色变更：`comments.json` 中 `confidence>=medium` 的 color 类评论优先于 fills。
+**TEXT 文字色也在 `fills[].color`**（`text` 字段只是文案字符串，**没有** `text.color`）。  
+评论色变更：`comments.json` 中 `confidence>=medium` 且含 `color` / `color_correction` 的评论优先于节点 fills（阶段 1 **不**把颜色写进 `design.json`，与 iconfont 回写不同）。
 
 ### 查表步骤
 

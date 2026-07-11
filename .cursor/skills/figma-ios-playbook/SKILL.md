@@ -245,13 +245,15 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | `frame.absolute` | 相对画板坐标 |
 | `frame.relative` | 相对父节点坐标（**布局优先用这个**）|
 | `fills` / `strokes` / `effects` / `corner_radius` | 视觉样式 |
-| `text` / `font` | TEXT 节点 |
-| `auto_layout` | Figma Auto Layout |
-| `iconfont` | iconfont 节点：`{symbol, size_hint, color, rotation, source}`；`source=comment` 表示评论修正过 |
-| `iconfont_library` | iconfont 集合容器（如 `iconfont_24`）|
+| `text` / `font` | TEXT：`text` 为**字符串**文案；颜色在 `fills[].color`（无 `text.color`）；`font` 为字阶 |
+| `auto_layout` | Figma Auto Layout（mode / spacing / padding / sizing）；布局 skill 可参考，坐标仍优先 `frame.relative` + `_layout_hint` |
+| `iconfont` | iconfont 节点：`{symbol, size_hint, color, rotation, source, color_from_descendant?}`；`source=comment` 表示评论修正过 |
+| `iconfont_library`（顶层 bool）+ `_role.is_iconfont_library` | iconfont 集合容器（如 `iconfont_24`）；**自身不渲染**，以 `_role` 为准跳过 |
 | `export.is_export_asset` | 切图节点（同时 `assets/ios/manifest.json` 有 `items[node_id]`）|
 | `_role` | `is_iconfont` / `is_iconfont_library` / `is_export_asset` / `is_layout_container` / `is_transparent_wrapper` / `is_single_child_wrapper` / `is_list_container` / `is_sticky_top` / `is_sticky_bottom` |
-| `_layout_hint` | 脚本预算的布局结果：横向模式、列表方向、屏幕机型，**优先查表，不要让 LLM 算坐标** |
+| `_layout_hint` | 脚本预算：横向模式、`list.{scroll_axis,cell_template_node_id,cell_count}`、`screen_kind`，**优先查表** |
+| `vector_geometry` | VECTOR 路径：`fill_paths` / `stroke_paths`（`.data` 为 SVG）；旧名 `vector_paths` 已废弃 |
+| `overrides` | INSTANCE 覆盖字段列表（阶段 1 原样保留；当前 codegen 可不消费） |
 
 完整 schema：`.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`。
 

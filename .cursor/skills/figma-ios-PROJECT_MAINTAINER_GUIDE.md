@@ -316,7 +316,7 @@ cd .cursor/figma-ios-preload-data && python3 -m src.cli --self-check-only
 
 🟡 待补（迭代时按需）：
 - `normalize/flattener.py`：节点扁平化、`is_export_asset`、`iconfont.rotation` 解析
-- `normalize/index_builder.py`：`by_role` / `by_type` / `by_name_pattern` 索引完备性
+- `normalize/index_builder.py`：`by_role` / `by_type` / `tree` 索引完备性（**无** `by_name_pattern`）
 - `assets/downloader.py`：manifest 产出格式（关键：`items` key 必须是 `node_id`）
 - `cache/store.py`：LRU 淘汰策略
 
@@ -553,7 +553,7 @@ Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adj
 
 1. **颜色 → token 预查表（可选）**：`design.json[node].fills` 多一层 `token_hint`（来自 color_map 命中 key），由 Phase 1 或预处理器执行一次，避免 LLM 每次对表
 2. **字体 → token 预查表（可选）**：同上，`text.font` 多一层 `token_hint`
-3. **切图节点 → Swift asset ref 字符串**：每个 `export.is_export_asset=true` 节点多一行 `asset_ref: "UIImage(named: \"img_xxx\")"`，省掉 LLM 拼名字
+3. **切图节点 → Swift asset ref 字符串（未实现）**：设想在 `export.is_export_asset=true` 节点加 `asset_ref: "UIImage(named: \"…\")"`。**当前未写入数据包**；阶段 2 仍查 `assets/ios/manifest.json` 的 `asset_name`。
 4. **Navigation / TabBar 命中结果**：`figma-ios-navigation` 的识别规则落成 `_role.is_navigation_bar` / `is_tab_bar` + 推荐继承链
 
 每加一个都要配套：`normalize/*` 新函数 + 单测 + smoke 测断言 + 相关 SKILL 更新"直接读字段，别再算"。
