@@ -23,7 +23,7 @@ Figma URL
 
 本仓阶段 2 **只交付 iOS UIKit skills**。数据包字段刻意做成端无关事实，其它端若以后要接，可复用同一份包；**本 README 不承诺已附带 Android / Kuikly / Harmony 的 codegen**。
 
-可选 MCP：契约见 [docs/MCP_INTERFACE.md](docs/MCP_INTERFACE.md)。**本包不附带可运行 MCP server**；默认入口是本地 CLI。
+可选 MCP：契约见 [mcp-interface.md](../../../docs/mcp-interface.md)。**本包不附带可运行 MCP server**；默认入口是本地 CLI。
 
 ## 核心原则
 
@@ -77,7 +77,7 @@ assets/ios/         # imageset + manifest（当 platforms 含 ios）
 raw/                # 原始 REST（调试用；阶段 2 不读）
 ```
 
-契约： [docs/DATA_PACKAGE_SCHEMA.md](docs/DATA_PACKAGE_SCHEMA.md) · schema `1.0.0`。
+契约： [data-package-schema.md](../../../docs/data-package-schema.md) · schema `1.0.0`。
 
 ## 目录结构
 

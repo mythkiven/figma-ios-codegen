@@ -607,7 +607,7 @@ Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adj
 
 1. `normalize/*` 或 `pipeline.py` 写入
 2. `tests/test_data_package_smoke.py` 加断言
-3. `docs/DATA_PACKAGE_SCHEMA.md` 更新
+3. `docs/data-package-schema.md` 更新
 4. 相关 `.cursor/skills/*/SKILL.md` 更新「直接读字段」的指令
 5. **必要时 bump `schema_version`**（workflow §2.2 有强校验，bump 时必须同步改 `SUPPORTED_SCHEMA_VERSION`）
 
