@@ -41,3 +41,4 @@
 | 安全 | [`SECURITY.md`](../SECURITY.md) |
 | Skill 维护指南（仅人读） | [PROJECT_MAINTAINER_GUIDE](../.cursor/skills/figma-ios-PROJECT_MAINTAINER_GUIDE.md) |
 | Social preview | [social-preview.png](./social-preview.png) |
+| 变更 / 发版 | [`CHANGELOG.md`](../CHANGELOG.md) · [release-notes.md](./release-notes.md) |

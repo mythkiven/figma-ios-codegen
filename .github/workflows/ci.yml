@@ -1,0 +1,32 @@
+# GitHub Actions — Phase 1 preload checks
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  preload:
+    name: preload self-check + pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .cursor/figma-ios-preload-data
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test deps
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Module integrity (--self-check-only)
+        run: python -m src.cli --self-check-only
+
+      - name: Unit + fixture contract tests
+        run: python -m pytest tests/ -q --tb=short

@@ -65,7 +65,7 @@ and follow the Figma → iOS UIKit workflow (data package first, then skills).
 
 全部正文在 [`docs/`](./docs/README.zh.md)：
 
-[快速开始](./docs/getting-started.zh.md) · [架构](./docs/architecture.zh.md) · [设计约定](./docs/design-conventions.zh.md) · [FAQ](./docs/faq.zh.md) · [数据包契约](./docs/data-package-schema.md) · [预加载架构](./docs/preload-architecture.md) · [流水线](./docs/preload-pipeline.md) · [MCP 契约](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md)
+[快速开始](./docs/getting-started.zh.md) · [架构](./docs/architecture.zh.md) · [设计约定](./docs/design-conventions.zh.md) · [FAQ](./docs/faq.zh.md) · [数据包契约](./docs/data-package-schema.md) · [预加载架构](./docs/preload-architecture.md) · [流水线](./docs/preload-pipeline.md) · [MCP 契约](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) · [Changelog](./CHANGELOG.md)
 
 English docs → [`docs/README.md`](./docs/README.md)
 

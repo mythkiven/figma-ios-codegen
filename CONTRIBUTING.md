@@ -20,6 +20,7 @@ python -m pytest -q
 - `README.md` is English (discovery / SEO); `README.zh.md` is Chinese.
 - **Public docs hub:** [`docs/`](./docs/README.md) (EN) / [`docs/README.zh.md`](./docs/README.zh.md) (ZH). Prefer updating both when changing install, architecture, or design conventions.
 - Agent runtime entry remains [`AGENTS.md`](./AGENTS.md); do not duplicate workflow iron rules into `docs/` beyond short pointers.
+- Releases: update [`CHANGELOG.md`](./CHANGELOG.md) before tagging; see [`docs/release-notes.md`](./docs/release-notes.md).
 
 ## Scope boundaries
 

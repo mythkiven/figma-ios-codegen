@@ -65,7 +65,7 @@ Full walkthrough → [Getting started](./docs/getting-started.md)
 
 Everything public lives under [`docs/`](./docs/README.md):
 
-[Getting started](./docs/getting-started.md) · [Architecture](./docs/architecture.md) · [Design conventions](./docs/design-conventions.md) · [FAQ](./docs/faq.md) · [Schema](./docs/data-package-schema.md) · [Preload architecture](./docs/preload-architecture.md) · [Pipeline](./docs/preload-pipeline.md) · [MCP contract](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md)
+[Getting started](./docs/getting-started.md) · [Architecture](./docs/architecture.md) · [Design conventions](./docs/design-conventions.md) · [FAQ](./docs/faq.md) · [Schema](./docs/data-package-schema.md) · [Preload architecture](./docs/preload-architecture.md) · [Pipeline](./docs/preload-pipeline.md) · [MCP contract](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) · [Changelog](./CHANGELOG.md)
 
 中文文档 → [`docs/README.zh.md`](./docs/README.zh.md)
 
