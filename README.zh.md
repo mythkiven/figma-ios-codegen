@@ -10,6 +10,17 @@
 
 许可证：[MIT](./LICENSE)
 
+## 核心优点
+
+1. **支持企业级 Figma 转代码** — 出稿约定、全量节点门禁、宿主 bindings、评论安全过滤与自建 API 缓冲，面向团队落地而非一次性 demo。
+2. **数据前置清洗** — 阶段 1 在进大模型前完成节点规范化、role / hint、iconfont、评论与 `audit.json`。
+3. **支持自建缓冲层** — `path_mappings` 可挡在官方 Figma API 前，减少 429。
+4. **成品数据包缓存** — 同 `fileKey + nodeId + version` 复用 `cache/…`（同节点构建锁）。
+5. **宿主 bindings，不靠模型瞎编 token** — `.cursor/bindings/*_map.json`；未命中 → UIKit。
+6. **全量节点门禁** — 整屏落地，禁止「先主视觉」。
+7. **评论可修正、可追溯** — 设计师评论可回写 icon（带安全过滤）。
+8. **面向 Agent、不绑死单一 IDE** — 一套 `AGENTS.md` 通吃 Cursor / Claude / Codex。
+
 ## 文档
 
 对外文档**全部**在 [`docs/`](./docs/README.zh.md)。按篇直达：
@@ -45,16 +56,6 @@
 | [CONTRIBUTING](./CONTRIBUTING.md) / [SECURITY](./SECURITY.md) | 贡献与安全 |
 
 English index: [`docs/README.md`](./docs/README.md).
-
-## 核心优点
-
-1. **数据前置清洗** — 阶段 1 在进大模型前完成节点规范化、role / hint、iconfont、评论与 `audit.json`。
-2. **支持自建缓冲层** — `path_mappings` 可挡在官方 Figma API 前，减少 429。
-3. **成品数据包缓存** — 同 `fileKey + nodeId + version` 复用 `cache/…`（同节点构建锁）。
-4. **宿主 bindings，不靠模型瞎编 token** — `.cursor/bindings/*_map.json`；未命中 → UIKit。
-5. **全量节点门禁** — 整屏落地，禁止「先主视觉」。
-6. **评论可修正、可追溯** — 设计师评论可回写 icon（带安全过滤）。
-7. **面向 Agent、不绑死单一 IDE** — 一套 `AGENTS.md` 通吃 Cursor / Claude / Codex。
 
 ## 为什么用它？
 

@@ -10,6 +10,17 @@ Generate **baseline UI** (layout, styles, mocks) from a Figma URL—without past
 
 License: [MIT](./LICENSE)
 
+## Core advantages
+
+1. **Enterprise-ready Figma → code** — Design conventions, full-screen coverage gates, host bindings, comment safety, and optional API buffering—built for team rollout, not one-off demos.
+2. **Preflight data cleaning** — Phase 1 normalizes nodes before any LLM runs.
+3. **Optional self-hosted buffer** — `path_mappings` in front of Figma REST.
+4. **Finished-package cache** — Reuse `cache/…` for the same version (build lock).
+5. **Host bindings, not invented tokens** — `.cursor/bindings/*_map.json`.
+6. **Full-screen coverage gate** — Whole frame, not “hero first.”
+7. **Comment-aware corrections** — Designer comments can fix icon symbols.
+8. **Agent-native, IDE-agnostic** — One `AGENTS.md` for Cursor / Claude / Codex.
+
 ## Documentation
 
 All public docs live under [`docs/`](./docs/README.md). Direct links:
@@ -45,16 +56,6 @@ All public docs live under [`docs/`](./docs/README.md). Direct links:
 | [CONTRIBUTING](./CONTRIBUTING.md) / [SECURITY](./SECURITY.md) | Contribute & security |
 
 Chinese index: [`docs/README.zh.md`](./docs/README.zh.md).
-
-## Core advantages
-
-1. **Preflight data cleaning** — Phase 1 normalizes nodes before any LLM runs.
-2. **Optional self-hosted buffer** — `path_mappings` in front of Figma REST.
-3. **Finished-package cache** — Reuse `cache/…` for the same version (build lock).
-4. **Host bindings, not invented tokens** — `.cursor/bindings/*_map.json`.
-5. **Full-screen coverage gate** — Whole frame, not “hero first.”
-6. **Comment-aware corrections** — Designer comments can fix icon symbols.
-7. **Agent-native, IDE-agnostic** — One `AGENTS.md` for Cursor / Claude / Codex.
 
 ## Why this?
 
