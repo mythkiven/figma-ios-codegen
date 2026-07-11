@@ -1,8 +1,12 @@
 {
-  "_comment": "可选。复制为 proxy_config.json。path_mappings 会覆盖 config.json 中同名 key。",
-  "_usage": "key = Figma REST 路径前缀；value = 代理完整 URL 前缀。空对象 {} = 直连 api.figma.com。",
+  "_comment": "可选。复制为 proxy_config.json。path_mappings 会覆盖 config.json 中同名 key。空 {} = 全部直连官方。",
+  "_usage": "每个 REST 前缀独立开关：配了才走代理。默认示例只代理 /v1/files/；/v1/images/（截图+切图 URL）默认不代理，需要时自行加一行。",
   "path_mappings": {
-    "/v1/files/": "http://127.0.0.1:28543/v1/files/",
+    "/v1/files/": "http://127.0.0.1:28543/v1/files/"
+  },
+  "_optional_images_proxy": {
+    "_when": "缓解 images 接口 429、或自建图片渲染缓存时再启用",
+    "_how": "把下一行合并进上面的 path_mappings（不要留在本注释对象里）",
     "/v1/images/": "http://127.0.0.1:28543/v1/images/"
   }
 }

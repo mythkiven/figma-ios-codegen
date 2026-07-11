@@ -66,9 +66,14 @@ MCP 折叠 INSTANCE / 缺 VECTOR 路径；REST `nodes?geometry=paths` 更完整�
 
 Round-robin；429 按 `Retry-After`（可解析时）冷却；**401** 冷却后 failover。**403** 立即抛出（Variables 非企业权限由上层吞掉），避免拖死整池。
 
-### 4.5 评论安全
+### 4.6 可选路径代理（与成品 cache 不同）
 
-读取 `.cursor/config/figma-ios-comment_security.json`（若存在）；`is_safe=false` 的评论不参与 iconfont 回写。
+`path_mappings` 把指定 REST 前缀转到自建 HTTP 代理。**按前缀独立开关**：
+
+- `/v1/files/`：可选  
+- `/v1/images/`：**默认不走代理**（截图/切图直连官方）；需要时再写入 `path_mappings`
+
+成品目录 `cache/{file}/{node}/{hash}/` 是整包结果缓存，与上述请求中间层无关。
 
 ## 五、本目录边界（阶段 1）与整仓约定
 

@@ -94,13 +94,28 @@ figma-ios-preload-data/
 
 ## 可选：路径代理（缓解 429）
 
-在 `config.json`（或覆盖用的 `proxy_config.json`）里配 `path_mappings`；`api_base_url` 仍可保持官方。详见 example 文件。
+在 `config.json` 或 `proxy_config.json` 的 `path_mappings` 里按前缀配置；**每条独立、默认都不开**（`{}` = 全部直连官方）。
+
+| 前缀 | 作用 | 建议 |
+|------|------|------|
+| `/v1/files/` | 节点树 / meta / 评论 / variables | 有自建缓存代理时可开 |
+| `/v1/images/` | 截图 + 切图渲染 URL | **可选**；默认直连。仅当 images 也 429 或要缓存渲染结果时再加 |
+
+示例（只代理 files，images 直连）：
+
+```json
+"path_mappings": {
+  "/v1/files/": "http://127.0.0.1:28543/v1/files/"
+}
+```
+
+启用 images 中间层时再加：`"/v1/images/": "http://127.0.0.1:28543/v1/images/"`。详见 `proxy_config.example.json`。
 
 确认方式：
 
 1. 日志有 **`已加载路径代理 path_mappings`**（若写 **`path_mappings 未配置`** 则路径不对）。
-2. 请求日志里 **`Figma REST /v1/files|images 实际请求`** 的主机应是代理。
-3. **缓存命中**时不会打 REST；验证代理请加 `--force-refresh`。
+2. 未配 images 时会有 **`/v1/images/* 未走代理（可选）`**；配了则 **`Figma REST /v1/images 实际请求`** 主机应为代理。
+3. **数据包 cache 命中**时整轮不打 REST；验证代理请加 `--force-refresh`。
 
 截图缩放：`config.default_screenshot_scale`（example 与代码缺省均为 `1`）。iOS 切图固定拉 `@2x`+`@3x`（`asset_download_scale` 为历史兼容字段，不生效）。
 

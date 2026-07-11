@@ -1,5 +1,6 @@
 {
   "_comment": "复制为 config.json 后填写。config.json 含密钥，勿提交到 git。",
+  "_path_mappings_comment": "可选 REST 路径代理。每条前缀独立：只配 /v1/files/ 时，/v1/images/（截图/切图）仍直连官方。需要 images 中间层时再加 \"/v1/images/\": \"http://host/v1/images/\"。也可用 proxy_config.json 覆盖。",
   "path_mappings": {},
   "figma_tokens": [
     "figd_YOUR_TOKEN_HERE"

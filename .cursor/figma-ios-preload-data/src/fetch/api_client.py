@@ -78,8 +78,12 @@ class FigmaAPIClient:
                 if not isinstance(raw, dict):
                     return
                 for k, v in raw.items():
+                    key = str(k)
+                    # 跳过注释键；只接受以 / 开头的 REST 路径前缀
+                    if key.startswith("_") or not key.startswith("/"):
+                        continue
                     if v:
-                        merged[str(k)] = str(v)
+                        merged[key] = str(v)
             except Exception as e:
                 log.warning("加载 %s 的 path_mappings 失败: %s", label, e)
 
@@ -96,8 +100,11 @@ class FigmaAPIClient:
                 pm = pcfg.get("path_mappings") or {}
                 if isinstance(pm, dict):
                     for k, v in pm.items():
+                        key = str(k)
+                        if key.startswith("_") or not key.startswith("/"):
+                            continue
                         if v:
-                            merged[str(k)] = str(v)
+                            merged[key] = str(v)
 
             active_mappings = {k: v for k, v in merged.items() if v}
             if active_mappings:
@@ -107,9 +114,15 @@ class FigmaAPIClient:
                     bool(before_proxy),
                     proxy_file.is_file(),
                 )
+                if "/v1/images/" not in active_mappings:
+                    log.info(
+                        "/v1/images/* 未走代理（可选）：在 path_mappings 增加 "
+                        "\"/v1/images/\": \"http://<proxy>/v1/images/\" 即可启用；"
+                        "默认直连 api_base_url，截图/切图不经中间层"
+                    )
             else:
                 log.info(
-                    "path_mappings 未配置：/v1/files/* 将直连 api_base_url=%s "
+                    "path_mappings 未配置：/v1/files/* 与 /v1/images/* 将直连 api_base_url=%s "
                     "（若在 config.json 配置了 path_mappings 仍出现本行，请确认运行的是本目录下的 figma-ios-preload-data）",
                     load_config().api_base_url,
                 )
