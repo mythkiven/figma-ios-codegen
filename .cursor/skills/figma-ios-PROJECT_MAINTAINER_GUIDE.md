@@ -107,7 +107,7 @@
 
 | 模式 | 触发条件 | 调用方式 |
 |---|---|---|
-| **MODE=local** | 工作区根有 `figma-ios-preload-data/` | shell：`cd figma-ios-preload-data && python3 -m src.cli "<url>" --platforms ios` |
+| **MODE=local** | 工作区有 `.cursor/figma-ios-preload-data/` | shell：`cd .cursor/figma-ios-preload-data && python3 -m src.cli "<url>" --platforms ios` |
 | **MODE=mcp** | 工作区根没有 `figma-ios-preload-data/` | MCP 工具：`fetch_figma_design({url, platforms, ...})` |
 
 两种模式输出的数据包结构、schema_version 完全一致，阶段 2 的 skill 不感知差异。判定逻辑写在 [figma-ios-codegen-workflow.mdc](../rules/figma-ios-codegen-workflow.mdc) §1.1。
@@ -122,10 +122,10 @@
 ```bash
 # 配置 token（首次）：编辑 figma-ios-preload-data/config.json，填入 figma_tokens 数组
 # 然后让 agent 自动跑（或手动）：
-cd figma-ios-preload-data
+cd .cursor/figma-ios-preload-data
 python3 -m src.cli "<figma_url>" --platforms ios
 
-# 输出目录：figma-ios-preload-data/cache/<fileKey>/<safe_node_id>/<version_hash>/
+# 输出目录：.cursor/figma-ios-preload-data/cache/<fileKey>/<safe_node_id>/<version_hash>/
 #   ├── design.json
 #   ├── index.json
 #   ├── comments.json
@@ -334,7 +334,7 @@ cd .cursor/figma-ios-preload-data && python3 -m src.cli --self-check-only
 ### 4. 跑测试
 
 ```bash
-cd figma-ios-preload-data
+cd .cursor/figma-ios-preload-data
 
 # 单文件
 python tests/test_url_parser.py

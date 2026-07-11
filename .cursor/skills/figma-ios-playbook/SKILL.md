@@ -28,7 +28,7 @@ description: >-
 
 所有新建顶层类型（`class` / `struct` / `enum` / `protocol` / `actor`）必须以业务类前缀 **`<P>`** 开头，见 `host.json` / [`PROJECT_BINDING` §0](../figma-ios-PROJECT_BINDING.md#0-类名前缀class_prefix)。
 
-driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 `XxxVC` / `XxxView` / `XxxCell` 占位应理解为 `<P>XxxVC` 等**（真实生成时展开，如 `AppFillOrderVC`）。
+**可选外部 driver** 若注入 `CLASS_PREFIX = <P>` 则优先于 `host.json`（本开源仓不附带 driver）。**本文档示例中的 `XxxVC` / `XxxView` / `XxxCell` 占位应理解为 `<P>XxxVC` 等**（真实生成时展开，如 `AppFillOrderVC`）。
 
 ---
 
@@ -135,28 +135,25 @@ driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 
 
 ---
 
-## 数据流总览（三阶段）
+## 数据流总览（1 → 2 → 4；阶段 3 仓外）
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  阶段 1：figma-ios-preload-data（脚本，无大模型）             │
-│  Figma URL  ──►  统一数据包（design.json 等）        │
+│  阶段 1：.cursor/figma-ios-preload-data（脚本，无 LLM）│
+│  Figma URL  ──►  统一数据包（design.json / audit…）  │
 └─────────────────────────────────────────────────────┘
                        ↓
 ┌─────────────────────────────────────────────────────┐
-│  阶段 2：基础 UI 代码生成（本 Skill + 各专题 skill）  │
-│  数据包  ──►  Swift / UIKit 基础 UI 代码              │
-│             （mock 数据 + // TODO(阶段3) 锚点）       │
-│                                                     │
-│  ⚠️ 阶段 2 严格禁止再调用 MCP / Figma REST API        │
-│     所有节点信息一律查 design.json                    │
+│  阶段 2：基础 UI（本 Skill + bindings + 专题 skill） │
+│  数据包  ──►  Swift / UIKit 基础 UI                   │
+│  ⚠️ 禁止再调 Figma API；宿主 API 只查 .cursor/bindings│
 └─────────────────────────────────────────────────────┘
                        ↓
 ┌─────────────────────────────────────────────────────┐
-│  阶段 3：商用代码二次加工（本 playbook 不管）          │
-│  基础 UI + PRD + 接口文档 ──► 最终商用代码            │
-│  （grep "TODO(阶段3)" 把所有待补点扫出来）            │
+│  阶段 4：覆盖率对账 + 截图视觉验收（强制）             │
 └─────────────────────────────────────────────────────┘
+
+阶段 3（仓外）：基础 UI + PRD + 接口 → 商用代码（grep TODO(阶段3)）
 ```
 
 ---
@@ -166,7 +163,7 @@ driver 若注入 `CLASS_PREFIX = <P>` 则优先使用。**本文档示例中的 
 ### 阶段 1：拉取数据包（强制第一步）⭐️
 
 ```bash
-cd figma-ios-preload-data
+cd .cursor/figma-ios-preload-data
 python3 -m src.cli "<figma_url>" --platforms ios
 ```
 
@@ -180,6 +177,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 ├── design.json                      # 节点完整数据
 ├── index.json                       # by_id / by_type / by_role / tree / depth
 ├── comments.json                    # 评论 + 已匹配的 node_id + confidence
+├── audit.json                       # 高风险字段清单（阶段 2 必读）
 ├── variables.json                   # Figma Variables
 ├── screenshot.png                   # 设计稿截图
 └── assets/ios/
@@ -214,7 +212,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 
 `audit.json` 每条 entry 都带 `must_apply` / `must_use` / `forbidden`，**逐条对照写代码**，不要"觉得复杂就跳过"。
 
-详细对账规则与自检脚本：[`figma-ios-codegen-workflow` §2.0](../../rules/figma-ios-codegen-workflow.mdc) + [`figma-ios-commercial-delivery` §0.2](../figma-ios-commercial-delivery/SKILL.md)。
+详细对账：[`figma-ios-codegen-workflow` §2.0](../../rules/figma-ios-codegen-workflow.mdc) + [`figma-ios-commercial-delivery`](../figma-ios-commercial-delivery/SKILL.md)（用 `rg` 对账；本仓不附带 coverage CLI）。
 
 #### 2.1 数据读取（强制）
 
@@ -229,10 +227,12 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | 切图清单 | `{data_dir}/assets/ios/manifest.json` |
 | Variables 多 Mode 警告 | `{data_dir}/manifest.json` 的 `summary.warnings` |
 | 设计稿截图 | `{data_dir}/screenshot.png` |
+| **宿主定制（必读）** | `.cursor/bindings/host.json` + `color_map.json` / `font_map.json` / `iconfont_map.json` |
 
 **强制规则**：
 - ✅ **第一步必须校验 `schema_version == "1.0.0"`**（见 [`figma-ios-codegen-workflow` §2.2](../../rules/figma-ios-codegen-workflow.mdc)）。版本不匹配 → 立即停止生成
 - ✅ 所有节点信息查 `design.json`，禁止再调 MCP / REST API
+- ✅ 宿主 API 只查 `.cursor/bindings/`，禁止臆造未登记 token
 - ✅ 字段已规范化（snake_case + `rgba(...)` 字符串 + 双坐标）
 - ✅ 评论已挂到节点：`design.json[node_id].comments = [comment_id, ...]`
 - ✅ 命中 iconfont 的节点已有 `iconfont` 字段（symbol + size + color）
@@ -253,7 +253,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | `_role` | `is_iconfont` / `is_iconfont_library` / `is_export_asset` / `is_layout_container` / `is_transparent_wrapper` / `is_single_child_wrapper` / `is_list_container` / `is_sticky_top` / `is_sticky_bottom` |
 | `_layout_hint` | 脚本预算的布局结果：横向模式、列表方向、屏幕机型，**优先查表，不要让 LLM 算坐标** |
 
-完整 schema：`figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`。
+完整 schema：`.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`。
 
 #### 2.2 评论应用（已匹配，直接读）
 
@@ -426,6 +426,7 @@ def decide_list_component(node):
 | [figma-ios-to-code-conventions](../figma-ios-to-code-conventions/SKILL.md) | 哪些图层不实现 |
 | [figma-ios-hierarchy-preservation](../figma-ios-hierarchy-preservation/SKILL.md) | 保持层级不拍平、相对布局优先 |
 | [figma-ios-listview-recognition](../figma-ios-listview-recognition/SKILL.md) | 所有 ListView 用 UICollectionView |
+| [figma-ios-uicollectionview-codegen](../figma-ios-uicollectionview-codegen/SKILL.md) | UICollectionView / Cell 完整生成 |
 | [figma-ios-standard-components](../figma-ios-standard-components/SKILL.md) | Selector / Stepper / Toggle / Tag Group 类型识别 |
 | [figma-ios-component-state-recognition](../figma-ios-component-state-recognition/SKILL.md) | 视觉状态提取 + updateAppearance() |
 | [figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md) | 单选/多选/Toggle 交互生成 |
@@ -442,7 +443,7 @@ def decide_list_component(node):
 | [figma-ios-snapkit-layout](../figma-ios-snapkit-layout/SKILL.md) | SnapKit 相对约束、底部安全区域 |
 | [figma-ios-horizontal-layout](../figma-ios-horizontal-layout/SKILL.md) | 横向适配（对称 / 流式）|
 | [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md) | rgba/font → bindings map，未命中 UIKit |
-| [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md) | 按钮点击、手势 |
+| [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md) | 按钮/手势（仅当 `host.interaction=rxswift`） |
 
 ### 验收类（Acceptance & Verification）
 

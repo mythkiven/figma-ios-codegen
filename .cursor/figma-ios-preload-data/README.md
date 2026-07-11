@@ -60,7 +60,7 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 | `--force-refresh` | 忽略本地缓存，强制重拉 |
 | `--self-check-only` | 只做模块完整性检查 |
 
-环境变量 `FIGMA_DATA_MCP_DIR`（历史名）：可指向本目录绝对路径，供 workflow 路径探测（本地 CLI，不是 MCP）。
+环境变量：优先 `FIGMA_PRELOAD_DIR`，兼容旧名 `FIGMA_DATA_MCP_DIR`（均可指向本目录绝对路径，供 workflow 路径探测；本地 CLI，不是 MCP）。
 
 ## 输出（`{data_dir}/`）
 
