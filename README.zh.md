@@ -1,111 +1,84 @@
 # figma-ios-codegen
 
-[English](./README.md) · [中文](./README.zh.md) · [**文档中心**](./docs/README.zh.md)
+[English](./README.md) · [中文](./README.zh.md) · [文档](./docs/README.zh.md)
 
-**Figma → iOS UIKit（Swift）代码生成**：确定性数据包 + Agent skills（Cursor / Claude Code / Codex）。
+**企业级 Figma → iOS UIKit（Swift）代码生成**：先洗数据，再交给 Agent——不把整份 Figma JSON 塞进模型上下文。
 
-从 Figma 链接生成**基础 UI**（布局、样式、mock），避免把整份 REST JSON 塞进模型上下文。
+适用 Cursor / Claude Code / Codex · 产物是可跑的基础 UI（布局 / 样式 / mock）· [MIT](./LICENSE)
 
-> **不是 MCP server。** 默认：本地 Python CLI + Agent 规则。可选 MCP 仅有接口文档，不附带可运行服务。
-
-许可证：[MIT](./LICENSE)
+> 不是 MCP server，也不是 Locofy 类商业导出器。默认路径：本地 Python CLI + 开源 Agent skills。
 
 ## 核心优点
 
-1. **支持企业级 Figma 转代码** — 出稿约定、全量节点门禁、宿主 bindings、评论安全过滤与自建 API 缓冲，面向团队落地而非一次性 demo。
-2. **数据前置清洗** — 阶段 1 在进大模型前完成节点规范化、role / hint、iconfont、评论与 `audit.json`。
-3. **支持自建缓冲层** — `path_mappings` 可挡在官方 Figma API 前，减少 429。
-4. **成品数据包缓存** — 同 `fileKey + nodeId + version` 复用 `cache/…`（同节点构建锁）。
-5. **宿主 bindings，不靠模型瞎编 token** — `.cursor/bindings/*_map.json`；未命中 → UIKit。
-6. **全量节点门禁** — 整屏落地，禁止「先主视觉」。
-7. **评论可修正、可追溯** — 设计师评论可回写 icon（带安全过滤）。
-8. **面向 Agent、不绑死单一 IDE** — 一套 `AGENTS.md` 通吃 Cursor / Claude / Codex。
-
-## 文档
-
-对外文档**全部**在 [`docs/`](./docs/README.zh.md)。按篇直达：
-
-### 产品
-
-| 文档 | 说明 |
-|------|------|
-| [文档中心](./docs/README.zh.md) | 总索引 |
-| [快速开始](./docs/getting-started.zh.md) | 安装、阶段 1 CLI、发给 Agent 的一句话 |
-| [架构总览](./docs/architecture.zh.md) | 三阶段、缓存、边界 |
-| [设计约定](./docs/design-conventions.zh.md) | 与 UI 同学对齐的 Figma 出稿规范 |
-| [FAQ](./docs/faq.zh.md) | MCP、Locofy、SwiftUI、bindings |
-
-### 阶段 1（预加载）
-
-| 文档 | 说明 |
-|------|------|
-| [预加载模块架构](./docs/preload-architecture.md) | CLI 模块、缓存、代理、token 池 |
-| [流水线](./docs/preload-pipeline.md) | 采集步骤与失败处置 |
-| [数据包契约](./docs/data-package-schema.md) | `design.json` 等字段说明 |
-| [MCP 契约](./docs/mcp-interface.md) | 可选接口形状（无实现） |
-| [CLI README](./.cursor/figma-ios-preload-data/README.md) | 命令行用法与现状表 |
-
-### 阶段 2 / 工程
-
-| 文档 | 说明 |
-|------|------|
-| [`AGENTS.md`](./AGENTS.md) | Agent 铁律与工作流入口 |
-| [Workflow 规则](./.cursor/rules/figma-ios-codegen-workflow.mdc) | Cursor 细则 |
-| [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) | Skill 总入口 |
-| [Bindings](./.cursor/bindings/README.md) | 宿主 token 映射 |
-| [CONTRIBUTING](./CONTRIBUTING.md) / [SECURITY](./SECURITY.md) | 贡献与安全 |
-
-English index: [`docs/README.md`](./docs/README.md).
+1. **企业级落地** — 出稿约定、全量节点门禁、宿主 bindings、评论安全与自建 API 缓冲，面向团队而非一次性 demo  
+2. **数据前置清洗** — 阶段 1 在进大模型前产出 `design.json` + `audit.json`（role / hint / iconfont / 评论已规范化）  
+3. **自建缓冲层** — `path_mappings` 挡在官方 Figma API 前，减少 429  
+4. **成品包缓存** — 同 `fileKey + nodeId + version` 复用 `cache/…`（同节点构建锁）  
+5. **宿主 bindings** — 颜色 / 字体 / iconfont 查表；未命中回退 UIKit，不靠模型瞎编 token  
+6. **全量节点门禁** — 整屏落地，禁止「先主视觉、其余以后再说」  
+7. **评论可修正** — 设计师评论可回写 icon（带安全过滤），来源可追溯  
+8. **多 IDE 一套规则** — 一份 `AGENTS.md` 通吃 Cursor / Claude / Codex  
 
 ## 为什么用它？
 
 | 痛点 | 常见做法 | 本仓库 |
 |------|----------|--------|
-| Figma JSON 撑爆上下文 | 直接丢进对话 | 阶段 1 → `design.json` + `audit.json` |
+| Figma JSON 撑爆上下文 | 直接丢进对话 | 阶段 1 → 精简数据包 |
 | 反复请求 / 429 | 每次都打官方 API | 成品 cache + 可选路径代理 |
-| 模型臆造色值 / icon API | 硬编码设计系统 | `.cursor/bindings/*_map.json` |
+| 模型臆造色值 / icon API | 硬编码「设计系统」 | `.cursor/bindings/*_map.json` |
 | 页面只做了一半 | 「先主体后细节」 | 全量节点门禁 |
 | 只适配一个 IDE | 仅 Cursor rules | `AGENTS.md` + `CLAUDE.md` |
 
-## 快速开始
+## 60 秒上手
 
 ```bash
 git clone git@github.com:mythkiven/figma-ios-codegen.git
 cd figma-ios-codegen
 
 cp .cursor/figma-ios-preload-data/config.example.json \
-   .cursor/figma-ios-preload-data/config.json
-# 填写 figma_tokens
+   .cursor/figma-ios-preload-data/config.json   # 填写 figma_tokens，勿提交
 
 cd .cursor/figma-ios-preload-data
 python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
     --platforms ios
 ```
 
-然后在 Agent 里粘贴：
+在 Agent 里粘贴：
 
 ```
 Read https://github.com/mythkiven/figma-ios-codegen/blob/main/AGENTS.md
 and follow the Figma → iOS UIKit workflow (data package first, then skills).
 ```
 
-完整步骤：[快速开始](./docs/getting-started.zh.md)。
-
-**需要：** `python3`、Figma PAT、iOS 12+ UIKit 宿主。
+需要：`python3` · Figma PAT · iOS 12+ UIKit 宿主  
+完整步骤 → [快速开始](./docs/getting-started.zh.md)
 
 ## 企业使用
 
-与设计同学约定出稿规范 → **[设计约定](./docs/design-conventions.zh.md)**  
-宿主 token / 基类 → [`.cursor/bindings/`](./.cursor/bindings/README.md)
+| 你要做的 | 文档 |
+|----------|------|
+| 和设计约定出稿规范 | [设计约定](./docs/design-conventions.zh.md) |
+| 接自己的设计系统 / 基类 | [Bindings](./.cursor/bindings/README.md) |
+| 看清三阶段边界 | [架构总览](./docs/architecture.zh.md) |
 
-## 目录
+## 文档
+
+全部正文在 [`docs/`](./docs/README.zh.md)：
+
+[快速开始](./docs/getting-started.zh.md) · [架构](./docs/architecture.zh.md) · [设计约定](./docs/design-conventions.zh.md) · [FAQ](./docs/faq.zh.md) · [数据包契约](./docs/data-package-schema.md) · [预加载架构](./docs/preload-architecture.md) · [流水线](./docs/preload-pipeline.md) · [MCP 契约](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md)
+
+English docs → [`docs/README.md`](./docs/README.md)
+
+## 仓库结构
 
 ```
 docs/                        # 对外文档（唯一正文目录）
-.cursor/
-├── skills/                  # 阶段 2 Agent skills
-├── rules/
-├── bindings/
-├── figma-ios-preload-data/  # 阶段 1 CLI（docs/ 仅留跳转说明）
-└── config/
+.cursor/skills/              # 阶段 2 Agent skills
+.cursor/bindings/            # 宿主 token
+.cursor/figma-ios-preload-data/  # 阶段 1 CLI
+AGENTS.md                    # 跨 IDE Agent 入口
 ```
+
+---
+
+⭐ 若你也在做 **Figma → iOS** 的团队落地，点个 Star——Issue 与 bindings 示例能帮流水线保持诚实。
