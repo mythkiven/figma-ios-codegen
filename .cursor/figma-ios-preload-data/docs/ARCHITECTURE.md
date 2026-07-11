@@ -1,6 +1,7 @@
 # 架构总览（与实现同步）
 
-> 本文描述 **figma-ios-preload-data** 的**实际**架构。阶段 1 只产出确定性数据包；本仓阶段 2 仅交付 iOS UIKit skills。MCP server **未实现**（契约见 [MCP_INTERFACE.md](./MCP_INTERFACE.md)）。
+> 本文描述 **figma-ios-preload-data**（阶段 1）的实际架构。  
+> 本目录只产出确定性数据包；**整仓默认代码产物是 Swift + UIKit**（由阶段 2 skills 生成，见根 `AGENTS.md`）。MCP server **未实现**（契约见 [MCP_INTERFACE.md](./MCP_INTERFACE.md)）。
 
 ## 一、设计目标
 
@@ -69,10 +70,23 @@ Round-robin；429 按 `Retry-After`（可解析时）冷却；**401** 冷却后 
 
 读取 `.cursor/config/figma-ios-comment_security.json`（若存在）；`is_safe=false` 的评论不参与 iconfont 回写。
 
-## 五、非目标
+## 五、本目录边界（阶段 1）与整仓约定
 
-- ❌ 生成 Swift / 其它端业务代码  
-- ❌ 颜色字体 → 设计系统映射（`.cursor/bindings/`）  
-- ❌ 附带可运行 MCP server  
+**整仓代码生成约定**（阶段 2 skills，见根目录 `AGENTS.md` / playbook）：
 
-阶段 1 只回答：「Figma 说了什么」。
+| 项 | 约定 |
+|----|------|
+| 默认产物 | **Swift + UIKit** 基础 UI |
+| 禁止 | SwiftUI |
+| 不推荐 | Objective-C（仅宿主强制要求时） |
+| 商用业务 / 真实接口 | 阶段 3（仓外） |
+
+**本目录（`figma-ios-preload-data`）不负责写任何端代码**，只产出数据包：
+
+| 本目录不做 | 谁做 |
+|------------|------|
+| 写出 Swift / UIKit / 其它端源码 | 阶段 2 Agent + `.cursor/skills` |
+| 颜色/字体/icon → 设计系统 API | 阶段 2 查 `.cursor/bindings/` |
+| 可运行 MCP server | 不附带（仅有 [MCP_INTERFACE.md](./MCP_INTERFACE.md) 契约） |
+
+一句话：阶段 1 回答「Figma 说了什么」；阶段 2 默认用 **Swift UIKit** 回答「怎么落成代码」。
