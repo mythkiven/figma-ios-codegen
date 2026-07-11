@@ -10,11 +10,22 @@
 
 许可证：[MIT](./LICENSE)
 
+## 核心优点
+
+1. **数据前置清洗** — 阶段 1 在进大模型之前完成节点规范化、role / layout hint、iconfont、评论匹配与 `audit.json`；Agent 读的是事实包，不是原始 REST 大 JSON。
+2. **支持自建缓冲层** — 通过 `path_mappings` 可把 `/v1/files/`（可选 `/v1/images/`）接到自建 HTTP 缓存/代理，避免团队反复直打官方 Figma 接口、触发 429。
+3. **成品数据包缓存** — 同一 `fileKey + nodeId + version` 直接复用 `cache/…`；只有需要时才 `--force-refresh`（同节点构建带文件锁）。
+4. **宿主 bindings，不靠模型瞎编 token** — 颜色 / 字体 / iconfont 走 `.cursor/bindings/*_map.json`；未命中则回退纯 UIKit。
+5. **全量节点门禁** — 工作流要求整屏落地，禁止「先做主视觉、其余以后再说」。
+6. **评论可修正、可追溯** — 设计师评论可回写 icon 符号（带安全过滤），来源写进数据包。
+7. **面向 Agent、不绑死单一 IDE** — 一套 `AGENTS.md` / skills，Cursor / Claude Code / Codex 共用；不是封闭的 MCP-only 产品。
+
 ## 为什么用它？
 
 | 痛点 | 常见做法 | 本仓库 |
 |------|----------|--------|
 | Figma 原始 JSON 撑爆上下文 | 直接丢进对话 | 阶段 1 → 精简 `design.json` + `audit.json` |
+| 反复请求 / 429 | 每次生成都打官方 API | 成品 cache + 可选路径代理缓冲层 |
 | 模型臆造色值 / icon API | 硬编码「设计系统」 | `.cursor/bindings/*_map.json` |
 | 页面只做了一半 | 「先主体后细节」 | `AGENTS.md` 全量节点门禁 |
 | 只适配一个 IDE | 仅 Cursor rules | `AGENTS.md` + `CLAUDE.md` 多客户端 |
