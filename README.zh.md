@@ -6,6 +6,8 @@
 
 适用 Cursor / Claude Code / Codex · 产物是可跑的基础 UI（布局 / 样式 / mock）· [MIT](./LICENSE)
 
+![Figma 链接 → Agent skills → UIKit](./docs/pic/workflow.png)
+
 > 不是 MCP server，也不是 Locofy 类商业导出器。默认路径：本地 Python CLI + 开源 Agent skills。
 
 ## 核心优点
@@ -73,6 +75,7 @@ English docs → [`docs/README.md`](./docs/README.md)
 
 ```
 docs/                        # 对外文档（唯一正文目录）
+docs/pic/                    # 图片（README / 社交预览 / 上架素材）
 .cursor/skills/              # 阶段 2 Agent skills
 .cursor/bindings/            # 宿主 token
 .cursor/figma-ios-preload-data/  # 阶段 1 CLI

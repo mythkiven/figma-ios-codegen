@@ -40,5 +40,5 @@ All **public** docs for this repo live in this folder. Agent runtime rules remai
 | Contributing | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Security | [`SECURITY.md`](../SECURITY.md) |
 | Skill maintainer guide (humans only) | [PROJECT_MAINTAINER_GUIDE](../.cursor/skills/figma-ios-PROJECT_MAINTAINER_GUIDE.md) |
-| Social preview image | [social-preview.png](./social-preview.png) |
+| Images (`docs/pic/`) | [workflow.png](./pic/workflow.png) · [social-preview.png](./pic/social-preview.png) |
 | Changelog / releases | [`CHANGELOG.md`](../CHANGELOG.md) · [release-notes.md](./release-notes.md) |

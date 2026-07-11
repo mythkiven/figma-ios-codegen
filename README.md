@@ -6,6 +6,8 @@
 
 Works with Cursor / Claude Code / Codex · Delivers runnable baseline UI (layout / styles / mocks) · [MIT](./LICENSE)
 
+![Figma link → Agent skills → UIKit](./docs/pic/workflow.png)
+
 > Not an MCP server, and not a Locofy-style commercial exporter. Default path: local Python CLI + open Agent skills.
 
 ## Core advantages
@@ -73,6 +75,7 @@ Everything public lives under [`docs/`](./docs/README.md):
 
 ```
 docs/                        # Public docs (canonical)
+docs/pic/                    # Images (README / social / launch)
 .cursor/skills/              # Phase-2 Agent skills
 .cursor/bindings/            # Host tokens
 .cursor/figma-ios-preload-data/  # Phase-1 CLI
