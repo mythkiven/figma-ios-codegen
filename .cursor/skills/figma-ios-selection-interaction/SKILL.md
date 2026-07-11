@@ -12,12 +12,14 @@ description: >-
 
 - ✅ 从 `figma-ios-preload-data` 数据包（`design.json`）自动识别选择交互模式（单选/多选/Toggle）
 - ✅ 生成选中态变化逻辑（更新数据模型、刷新 UI）
-- ✅ 生成 `didSelectItemAt` / `didSelectRowAt` 实现
+- ✅ 生成 `didSelectItemAt`（列表统一 UICollectionView；**不用** `UITableView` / `didSelectRowAt`）
 - ✅ 生成单个按钮 Toggle 逻辑
-- ✅ 集成 RxSwift 交互模式
+- ✅ 集成 RxSwift 交互模式（按 `host.interaction`；默认也可 target-action，见 rxswift skill）
 - ✅ 保持数据模型与 UI 同步
 - ❌ 不处理业务逻辑（网络请求、页面跳转等，留 TODO 注释）
 - ❌ 不处理动画效果（由其他 Skill 负责）
+- ❌ **不**从 Figma MCP / REST 再拉数据；视觉差异读 `design.json`（或已由 `figma-ios-component-state-recognition` 提取的状态）
+- ❌ **不**替代 `figma-ios-component-state-recognition`（外观 / `updateAppearance`）与 `figma-ios-uicollectionview-codegen`（CV 骨架）
 
 ---
 
@@ -47,7 +49,7 @@ def is_single_selection_listview(figma_nodes):
     if len(figma_nodes) < 2:
         return False
     
-    # 2. 有选中态视觉差异（从 MCP Data 识别）
+    # 2. 有选中态视觉差异（读 design.json 的 fills/strokes/font，见 component-state-recognition）
     if not has_selection_state(figma_nodes):
         return False
     
@@ -56,7 +58,7 @@ def is_single_selection_listview(figma_nodes):
     if selected_count != 1:
         return False
     
-    # 4. 是 ListView（UICollectionView / UITableView）
+    # 4. 是 ListView（本仓统一 UICollectionView；见 listview-recognition）
     if not is_listview(figma_nodes):
         return False
     
@@ -263,7 +265,9 @@ extension RemarkInputView: UICollectionViewDelegate {
 
 ---
 
-### 模板 3：ListView 单选模式（UITableView）
+### 模板 3：ListView 单选模式（UICollectionView，性别等短列表）
+
+> 本仓列表**一律** UICollectionView。短选项（性别 / 筛选项）也用 CV，不要生成 `UITableView`。
 
 **数据模型：**
 ```swift
@@ -282,28 +286,20 @@ private var genders: [GenderItem] = [
 
 **生成交互逻辑：**
 ```swift
-// MARK: - UITableViewDelegate
+// MARK: - UICollectionViewDelegate
 
-extension GenderSelectionCell: UITableViewDelegate {
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        // ========== 单选模式：取消所有选中，只选中当前行 ==========
+extension GenderSelectionCell: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        // ========== 单选模式：取消所有选中，只选中当前项 ==========
         
-        // 1. 取消所有选中
         for i in 0..<genders.count {
             genders[i].isSelected = false
         }
-        
-        // 2. 选中当前行
-        genders[indexPath.row].isSelected = true
-        
-        // 3. 刷新表格
-        tableView.reloadData()
-        
-        // 4. 取消选中高亮（UX 优化）
-        tableView.deselectRow(at: indexPath, animated: true)
+        genders[indexPath.item].isSelected = true
+        collectionView.reloadData()
         
         // TODO(阶段3): 结合 PRD + 接口文档补业务逻辑（网络请求 / 页面跳转 / 数据联动等）
-        print("选中性别: \(genders[indexPath.row].title)")
+        print("选中性别: \(genders[indexPath.item].title)")
     }
 }
 ```
@@ -423,27 +419,23 @@ private func updateAllButtonAppearance() {
 ### Step 1：检查是否有选中态
 
 ```python
-def has_selection_state(figma_nodes):
+def has_selection_state(nodes):
     """
-    从 MCP Data 检查是否有选中/未选中视觉差异
+    从 design.json 节点对比 fills / strokes / font，判断是否存在选中/未选中视觉差。
+    优先复用 figma-ios-component-state-recognition 的结论，不要再调 MCP / REST。
     """
-    # 检查 Tailwind classes 中的差异
-    for node in figma_nodes:
-        tailwind = node.get('tailwind_classes', '')
-        
-        # 背景色差异
-        if '#FFF606' in tailwind or 'rgba(255,246,6' in tailwind:
-            return True
-        
-        # 边框差异
-        if 'border-[color:var(--c01' in tailwind:
-            return True
-        
-        # 字体差异（Medium vs Regular）
-        if 'font-[\'PingFang_SC:Medium\']' in tailwind:
-            return True
-    
-    return False
+    if len(nodes) < 2:
+        return False
+    # 对比同类节点的 fills[].color、strokes[].color、font.weight（rgba 已含 alpha）
+    signatures = [
+        (
+            tuple((f.get("color"), f.get("type")) for f in (n.get("fills") or [])),
+            tuple((s.get("color"), s.get("type")) for s in (n.get("strokes") or [])),
+            (n.get("font") or {}).get("weight"),
+        )
+        for n in nodes
+    ]
+    return len(set(signatures)) > 1
 ```
 
 ---
@@ -452,46 +444,37 @@ def has_selection_state(figma_nodes):
 
 ```python
 def count_selected_nodes(figma_nodes):
-    """
-    统计有多少个节点处于选中态
-    """
-    selected_count = 0
-    
-    for node in figma_nodes:
-        # 检查选中态特征
-        if is_node_selected(node):
-            selected_count += 1
-    
-    return selected_count
+    """统计有多少个节点处于选中态（读 design.json）。"""
+    return sum(1 for node in figma_nodes if is_node_selected(node, peers=figma_nodes))
 
-def is_node_selected(node):
+def is_node_selected(node, peers=None):
     """
-    判断单个节点是否选中
+    判断单个节点是否更像「选中态」。读 design.json，不读 Tailwind / MCP。
+    启发式（可与 component-state-recognition 对齐）：
+    - fills/strokes 的 rgba alpha 更高、或颜色与同伴不同
+    - font.weight 更粗（如 ≥500）
+    - 名称含 选中/selected/active
     """
-    tailwind = node.get('tailwind_classes', '')
-    
-    # 特征 1：黄色背景（#FFF606 alpha 0.1）
-    if 'rgba(255,246,6,0.1)' in tailwind:
+    name = (node.get("name") or "").lower()
+    if any(k in name for k in ("选中", "selected", "active")):
         return True
-    
-    # 特征 2：黄色边框
-    if 'border-[color:var(--c01_yuer-main_\\#fff606,#fff606)]' in tailwind:
-        return True
-    
-    # 特征 3：黄色文字
-    if 'text-[color:var(--c01_yuer-main_\\#fff606,#fff606)]' in tailwind:
-        return True
-    
-    # 特征 4：Medium 字体
-    if 'font-[\'PingFang_SC:Medium\']' in tailwind:
-        return True
-    
-    # 特征 5：背景图片名称（如果用图片）
-    if 'img_rectangle_93' in node.get('image', ''):
-        return True
-    
+    font = node.get("font") or {}
+    if (font.get("weight") or 0) >= 500 and peers:
+        weights = [(p.get("font") or {}).get("weight") or 400 for p in peers]
+        if font.get("weight") == max(weights) and len(set(weights)) > 1:
+            return True
+    fills = node.get("fills") or []
+    for f in fills:
+        color = f.get("color") or ""
+        # alpha 段：rgba(r,g,b,a) 中 a 明显大于同伴常见「淡选中底」
+        if "rgba(" in color and color.rstrip(")").split(",")[-1].strip() not in ("0", "0.0", "1", "1.0"):
+            # 有半透明主题底时倾向选中；精确对比交给 peers 差分
+            if peers and has_selection_state(peers):
+                return True
     return False
 ```
+
+> 具体主题色以当前稿 `fills[].color` 为准，**不要**写死某业务色值；上表只示意差分思路。
 
 ---
 
@@ -535,33 +518,27 @@ def detect_interaction_mode(figma_nodes):
 
 ```
 [1] figma-ios-component-state-recognition
-    ↓ 识别组件有选中/未选中状态
-    ↓ 提取视觉特征（背景、边框、文字）
-    ↓ 生成 updateAppearance() 方法
-    ↓ 生成数据模型（含 isSelected 字段）
+    ↓ 识别选中/未选中视觉特征 → updateAppearance() + isSelected 模型字段
 
 [2] figma-ios-listview-recognition
-    ↓ 识别是 ListView（UICollectionView/UITableView）
-    ↓ 生成 DataSource 代码
-    ↓ 注册 Cell
-    ↓ 实现 numberOfItems / cellForItemAt
+    ↓ 判定 UICollectionView（禁 UITableView）→ audit / _layout_hint.list
+
+[2b] figma-ios-uicollectionview-codegen（list 命中后必须加载）
+    ↓ CV / Cell / DataSource 骨架 + Mock
 
 [3] figma-ios-selection-interaction（本 Skill）
-    ↓ 识别交互模式（单选/多选/Toggle）
-    ↓ 生成 didSelectItemAt 逻辑
-    ↓ 生成选中态变化代码
-    ↓ 留 TODO 注释提示业务逻辑
+    ↓ 单选/多选/Toggle → didSelectItemAt / toggle 逻辑（不写 TableView）
 
 [4] figma-ios-rxswift-interaction-pattern
-    ↓ 使用 RxSwift 绑定点击事件
-    ↓ 统一交互事件处理
+    ↓ 按 host.interaction 绑点击（按钮 Toggle 等）
 ```
 
 **生成顺序：**
-1. `figma-ios-component-state-recognition` → 生成数据模型（含 `isSelected`）
-2. `figma-ios-listview-recognition` → 生成 DataSource
-3. **`figma-ios-selection-interaction`（本 Skill）** → 生成 Delegate（交互逻辑）
-4. `figma-ios-rxswift-interaction-pattern` → 生成 RxSwift 绑定（如果是单个按钮）
+1. `figma-ios-component-state-recognition` → 数据模型（含 `isSelected`）+ `updateAppearance`
+2. `figma-ios-listview-recognition` → 是否列表
+3. **`figma-ios-uicollectionview-codegen`** → CV 骨架（识别为列表时**必做**）
+4. **`figma-ios-selection-interaction`（本 Skill）** → Delegate 交互
+5. `figma-ios-rxswift-interaction-pattern` → 非列表按钮的点击绑定
 
 ---
 

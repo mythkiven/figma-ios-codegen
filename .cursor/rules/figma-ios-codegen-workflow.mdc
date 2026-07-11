@@ -294,10 +294,10 @@ python3 -m src.cli "<figma_url>" --platforms ios
 ├─ figma-ios-navigation              # 按 host.navigation
 ├─ figma-ios-vector-vs-code
 ├─ figma-ios-listview-recognition
-├─ figma-ios-uicollectionview-codegen
+├─ figma-ios-uicollectionview-codegen  # list 命中后必须加载；勿只识别不写 CV 骨架
 ├─ figma-ios-standard-components
 ├─ figma-ios-component-state-recognition
-└─ figma-ios-selection-interaction
+└─ figma-ios-selection-interaction     # UICollectionView didSelectItemAt；禁 UITableView / 禁再调 MCP
 
 布局与样式
 ├─ figma-ios-vertical-layout-safearea

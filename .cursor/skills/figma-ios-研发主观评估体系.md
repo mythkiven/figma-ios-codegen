@@ -1,4 +1,7 @@
-# Figma 转代码 — 评估体系
+# Figma 转代码 — 评估体系
+
+> **⛔ 非 Agent Skill / 非阶段 2 必读**：本文是**人工**质检 Rubric（研发主观评分），无 skill frontmatter。  
+> Agent 生成代码时**不要**加载本文件。阶段 4 视觉验收用 [`figma-ios-screenshot-verification`](./figma-ios-screenshot-verification/SKILL.md)；本文件供人工抽检或复盘 skill 质量时选用。
 
 ## 一、为什么要评估？
 

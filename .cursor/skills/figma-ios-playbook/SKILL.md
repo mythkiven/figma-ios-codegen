@@ -210,9 +210,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | `list_containers` ⭐ | UICollectionView 失效（事故：水平 5 品类 → UIScrollView，垂直 3 卡 → 被 bg 切图吃掉） |
 | `export_asset_with_semantic_children` ⭐ | 整组切图吃掉语义子节点（事故：bg 整组切图覆盖了 list_container 子树） |
 
-`audit.json` 每条 entry 都带 `must_apply` / `must_use` / `forbidden`，**逐条对照写代码**，不要"觉得复杂就跳过"。
-
-详细对账：[`figma-ios-codegen-workflow` §2.0](../../rules/figma-ios-codegen-workflow.mdc) + [`figma-ios-commercial-delivery`](../figma-ios-commercial-delivery/SKILL.md)（用 `rg` 对账；本仓不附带 coverage CLI）。
+`audit.json` 每条 entry 都带 `must_apply` / `must_use` / `forbidden`，**逐条对照写代码**，不要"觉得复杂就跳过"。上表保留事故备注，便于理解「为什么必读」；完整对账步骤见 [`figma-ios-codegen-workflow` §2.0](../../rules/figma-ios-codegen-workflow.mdc) + [`figma-ios-commercial-delivery`](../figma-ios-commercial-delivery/SKILL.md)（用 `rg` 对账；本仓不附带 coverage CLI）。
 
 #### 2.1 数据读取（强制）
 
@@ -237,7 +235,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 - ✅ 评论已挂到节点：`design.json[node_id].comments = [comment_id, ...]`
 - ✅ 命中 iconfont 的节点已有 `iconfont` 字段（symbol + size + color）
 
-**节点字段速查**：
+**节点字段速查**（入口常用字段；**完整契约**以 [DATA_PACKAGE_SCHEMA](../../figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md) 为准，冲突时以 schema 为准）：
 
 | 字段 | 含义 |
 |---|---|
@@ -304,17 +302,14 @@ python3 -m src.cli "<figma_url>" --platforms ios
 
 #### 2.5 识别设计稿机型（顶部/底部安全区）
 
-> 详见 [figma-ios-vertical-layout-safearea](../figma-ios-vertical-layout-safearea/SKILL.md)
+> 权威细则：[figma-ios-vertical-layout-safearea](../figma-ios-vertical-layout-safearea/SKILL.md)
 
-判断设计稿是 iPhone X+（含刘海）还是 iPhone 8（无刘海）：
+**优先读数据包**（不要猜机型）：
+1. 根节点 `_layout_hint.screen_kind`（`iphone_x` / `iphone_8` 等）
+2. `manifest.json.summary.screen_size`
+3. 吸顶/吸底：`_role.is_sticky_top` / `is_sticky_bottom` + `audit.json.sticky_keyword_hits`
 
-1. **优先**：搜索 Status Bar 节点，检查高度（44pt → iPhone X+，20pt → iPhone 8）
-2. **次选**：检查导航栏 Y 坐标（44 → X+，20 → 8）
-3. **兜底**：检查页面总高度（812/844/926 → X+，667/568 → 8）
-
-影响：
-- iPhone X+：导航栏 `top=0`, `height=88`
-- iPhone 8：导航栏 `top=safeArea.top`, `height=44`
+仅当上述字段缺失时，才可用 Status Bar 高度 / 画板高度作兜底（详见 vertical-layout-safearea）。导航高度优先用 `host.json` 的 utils（如 `status_bar_nav_height`），勿写死 88/44。
 
 #### 2.6 节点识别与代码生成
 
@@ -326,44 +321,39 @@ python3 -m src.cli "<figma_url>" --platforms ios
 4. **导航栏 + VC 基类** → [figma-ios-navigation](../figma-ios-navigation/SKILL.md)
 5. **矢量绘制 vs 切图** → [figma-ios-vector-vs-code](../figma-ios-vector-vs-code/SKILL.md)（切图节点已下载，路径在 `assets/ios/manifest.json`）
 6. **图片引用** → [figma-ios-image-assets-download](../figma-ios-image-assets-download/SKILL.md)（仅作引用规范说明；下载已在阶段 1 完成）
-7. **ListView 决策** → [figma-ios-listview-recognition](../figma-ios-listview-recognition/SKILL.md)（统一 UICollectionView）
+7. **ListView 决策** → [figma-ios-listview-recognition](../figma-ios-listview-recognition/SKILL.md)（统一 UICollectionView）  
+   → **命中列表后必须加载** [figma-ios-uicollectionview-codegen](../figma-ios-uicollectionview-codegen/SKILL.md)（CV/Cell/DataSource；勿只识别不写骨架）
 8. **标准组件** → [figma-ios-standard-components](../figma-ios-standard-components/SKILL.md)（Selector / Stepper / Toggle / Tag Group）
 9. **状态切换** → [figma-ios-component-state-recognition](../figma-ios-component-state-recognition/SKILL.md)
-10. **选择交互** → [figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md)
+10. **选择交互** → [figma-ios-selection-interaction](../figma-ios-selection-interaction/SKILL.md)（`didSelectItemAt`；禁 UITableView）
 11. **SnapKit 布局** → [figma-ios-snapkit-layout](../figma-ios-snapkit-layout/SKILL.md)（用 `frame.relative`）
 12. **颜色与字体** → [figma-ios-design-token-mapping](../figma-ios-design-token-mapping/SKILL.md)（查 `.cursor/bindings/color_map.json` / `font_map.json`；未命中 UIKit fallback）
 13. **交互事件** → [figma-ios-rxswift-interaction-pattern](../figma-ios-rxswift-interaction-pattern/SKILL.md)
 14. **系统能力边界** → [figma-ios-minimum-deployment-12](../figma-ios-minimum-deployment-12/SKILL.md)
 15. **商用一次交付** → [figma-ios-commercial-delivery](../figma-ios-commercial-delivery/SKILL.md)
 
-#### 2.7 ListView 决策树
+#### 2.7 ListView 决策摘要（细节在 listview-recognition）
+
+> **权威规则与红线**：[figma-ios-listview-recognition](../figma-ios-listview-recognition/SKILL.md)（`audit.json` / `_role.is_list_container` / chip_group）。  
+> **命中后必写骨架**：[figma-ios-uicollectionview-codegen](../figma-ios-uicollectionview-codegen/SKILL.md)。  
+> 下表只作入口速记，**不要**用它替代 audit 清单。
 
 ```python
 def decide_list_component(node):
-    """所有 ListView 统一用 UICollectionView"""
-    name_lower = node['name'].lower()
-
-    # 优先级 1：可滚动容器关键词
-    if any(kw in name_lower for kw in ['垂直滚动','水平滚动','可滚动','列表','scroll','list']):
-        return {'component': 'UICollectionView', 'scrollEnabled': True}
-
-    # 优先级 2：标签集合关键词
-    if any(kw in name_lower for kw in ['标签组','集合','tag集合','flowlayout']):
-        return {'component': 'UICollectionView (LeftAlignedFlow)', 'scrollEnabled': False, 'needModel': True}
-
-    # 优先级 3：自动识别（≥4 个同类节点）
-    children_ids = node.get('children', [])
-    if len(children_ids) >= 4 and check_homogeneous_tags(children_ids):
-        return {'component': 'UICollectionView (LeftAlignedFlow)', 'scrollEnabled': False, 'needModel': True}
-
-    return None
+    """所有 ListView 统一用 UICollectionView（不用 UITableView）"""
+    # 1) 先查 _role.is_list_container / audit.list_containers / chip_group_hits / list_keyword_hits
+    # 2) 名称含 可滚动/列表/标签组 → UICollectionView（或 LeftAlignedFlow，scrollEnabled 按 scroll_intent）
+    # 3) ≥4 同构子节点 → UICollectionView
+    # 细节与 must_use/forbidden → listview-recognition
+    ...
 ```
 
-统一规则：
-- ✅ 所有 ListView 用 UICollectionView（不用 UITableView）
+统一规则（保留）：
+- ✅ 所有 ListView 用 UICollectionView（**不用 UITableView**）
 - ✅ 必须使用数据模型（不用字符串数组）
 - ✅ 标签集合用 `LeftAlignedFlowLayout`
 - ✅ 异构内容用枚举数据模型，同构内容用单一数据模型
+- ✅ 识别命中后**必须**加载 `figma-ios-uicollectionview-codegen`
 
 #### 2.8 图片引用规范
 
@@ -472,24 +462,35 @@ def decide_list_component(node):
 
 ```mermaid
 graph TD
-    DataPack[figma-ios-preload-data 数据包] --> A[读 design.json / index.json / comments.json]
-    A --> B[figma-ios-to-code-conventions]
+    DataPack[figma-ios-preload-data 数据包] --> Audit[读 audit.json]
+    DataPack --> A[design / index / comments]
+    Audit --> B[figma-ios-to-code-conventions]
+    A --> B
     A --> C[figma-ios-hierarchy-preservation]
     A --> D[figma-ios-iconfont-mapping]
     A --> E[figma-ios-design-token-mapping]
     A --> F[figma-ios-navigation]
+    A --> V[figma-ios-vector-vs-code]
+    A --> Lrec[figma-ios-listview-recognition]
+    Lrec --> Lgen[figma-ios-uicollectionview-codegen]
+    Lgen --> Sel[figma-ios-selection-interaction]
+    A --> Std[figma-ios-standard-components]
+    Std --> St[figma-ios-component-state-recognition]
+    St --> Sel
     C --> G[figma-ios-snapkit-layout]
     F --> G
     G --> H[figma-ios-horizontal-layout]
     H --> I[figma-ios-vertical-layout-safearea]
     I --> J[figma-ios-rxswift-interaction-pattern]
-    J --> K[figma-ios-commercial-delivery]
+    Sel --> K[figma-ios-commercial-delivery]
+    J --> K
+    V --> K
     K --> L[figma-ios-screenshot-verification]
     style DataPack fill:#e1f5ff
     style L fill:#ffe1e1
 ```
 
-阶段 2 **不再有**「先 MCP 拉数 → 再 REST 补数」的链路，所有数据消费起点都是数据包。
+阶段 2 **不再有**「先 MCP 拉数 → 再 REST 补数」的链路，所有数据消费起点都是数据包。`listview-recognition` 命中后必须走到 `uicollectionview-codegen`。
 
 ---
 

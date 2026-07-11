@@ -2,7 +2,9 @@
 
 > **阅读对象**：维护/扩展这套 Skill 体系的开发者，或需要把这套 Skill 移植到新项目的团队。
 >
-> **Agent 代码生成不读此文件**——Agent 只读各 `SKILL.md`（有 frontmatter 的才是 Agent Skill）。
+> **⛔ 非 Agent Skill**：本文件**没有** Cursor skill frontmatter，**不要**在阶段 2 代码生成时加载。  
+> Agent 只读各目录下带 `name:` frontmatter 的 `SKILL.md`，以及入口 [`figma-ios-playbook`](./figma-ios-playbook/SKILL.md)。  
+> Runtime 技能目录以 playbook / workflow 为准；下文「完整列表」供维护者对照，改 skill 时请同步 playbook，避免双份漂移。
 >
 > **注意**：现行权威配置是 `.cursor/bindings/`（host + 三张 map，统一 **MK** 前缀）。移植时改 JSON，不要在 skill 里写死宿主类名。
 
