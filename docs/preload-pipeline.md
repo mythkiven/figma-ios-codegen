@@ -43,4 +43,4 @@
 | 切图/截图下载失败 | warning，不中断整包 |
 | `/v1/images/` 未配 path_mappings | 直连官方（默认）；与 `/v1/files/` 代理互不绑定 |
 
-细节字段见 [DATA_PACKAGE_SCHEMA.md](./DATA_PACKAGE_SCHEMA.md)。
+细节字段见 [data-package-schema.md](./data-package-schema.md)。

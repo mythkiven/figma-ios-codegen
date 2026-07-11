@@ -235,7 +235,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 - ✅ 评论已挂到节点：`design.json[node_id].comments = [comment_id, ...]`
 - ✅ 命中 iconfont 的节点已有 `iconfont` 字段（symbol + size + color）
 
-**节点字段速查**（入口常用字段；**完整契约**以 [DATA_PACKAGE_SCHEMA](../../figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md) 为准，冲突时以 schema 为准）：
+**节点字段速查**（入口常用字段；**完整契约**以 [data-package-schema](../../../docs/data-package-schema.md) 为准，冲突时以 schema 为准）：
 
 | 字段 | 含义 |
 |---|---|
@@ -253,7 +253,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | `vector_geometry` | VECTOR 路径：`fill_paths` / `stroke_paths`（`.data` 为 SVG）；旧名 `vector_paths` 已废弃 |
 | `overrides` | INSTANCE 覆盖字段列表（阶段 1 原样保留；当前 codegen 可不消费） |
 
-完整 schema：`.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`。
+完整 schema：[`docs/data-package-schema.md`](../../../docs/data-package-schema.md)。
 
 #### 2.2 评论应用（已匹配，直接读）
 

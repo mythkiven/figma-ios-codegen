@@ -12,16 +12,39 @@
 
 ## 文档
 
-统一对外文档在 [`docs/`](./docs/README.zh.md)：
+对外文档**全部**在 [`docs/`](./docs/README.zh.md)。按篇直达：
 
-| 文档 | 适合 |
+### 产品
+
+| 文档 | 说明 |
 |------|------|
+| [文档中心](./docs/README.zh.md) | 总索引 |
 | [快速开始](./docs/getting-started.zh.md) | 安装、阶段 1 CLI、发给 Agent 的一句话 |
 | [架构总览](./docs/architecture.zh.md) | 三阶段、缓存、边界 |
 | [设计约定](./docs/design-conventions.zh.md) | 与 UI 同学对齐的 Figma 出稿规范 |
 | [FAQ](./docs/faq.zh.md) | MCP、Locofy、SwiftUI、bindings |
 
-English hub: [`docs/README.md`](./docs/README.md).
+### 阶段 1（预加载）
+
+| 文档 | 说明 |
+|------|------|
+| [预加载模块架构](./docs/preload-architecture.md) | CLI 模块、缓存、代理、token 池 |
+| [流水线](./docs/preload-pipeline.md) | 采集步骤与失败处置 |
+| [数据包契约](./docs/data-package-schema.md) | `design.json` 等字段说明 |
+| [MCP 契约](./docs/mcp-interface.md) | 可选接口形状（无实现） |
+| [CLI README](./.cursor/figma-ios-preload-data/README.md) | 命令行用法与现状表 |
+
+### 阶段 2 / 工程
+
+| 文档 | 说明 |
+|------|------|
+| [`AGENTS.md`](./AGENTS.md) | Agent 铁律与工作流入口 |
+| [Workflow 规则](./.cursor/rules/figma-ios-codegen-workflow.mdc) | Cursor 细则 |
+| [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) | Skill 总入口 |
+| [Bindings](./.cursor/bindings/README.md) | 宿主 token 映射 |
+| [CONTRIBUTING](./CONTRIBUTING.md) / [SECURITY](./SECURITY.md) | 贡献与安全 |
+
+English index: [`docs/README.md`](./docs/README.md).
 
 ## 核心优点
 
@@ -71,24 +94,17 @@ and follow the Figma → iOS UIKit workflow (data package first, then skills).
 
 ## 企业使用
 
-与设计同学约定出稿规范（层次、命名、组件库、Export 红线等）：  
-→ **[设计约定](./docs/design-conventions.zh.md)**
-
-宿主 token / 基类：[`.cursor/bindings/`](./.cursor/bindings/README.md)。
+与设计同学约定出稿规范 → **[设计约定](./docs/design-conventions.zh.md)**  
+宿主 token / 基类 → [`.cursor/bindings/`](./.cursor/bindings/README.md)
 
 ## 目录
 
 ```
-docs/                        # 对外文档中心
+docs/                        # 对外文档（唯一正文目录）
 .cursor/
 ├── skills/                  # 阶段 2 Agent skills
-├── rules/                   # Cursor workflow（与 AGENTS.md 对齐）
-├── bindings/                # 宿主 token
-├── figma-ios-preload-data/  # 阶段 1 CLI + 包内文档
+├── rules/
+├── bindings/
+├── figma-ios-preload-data/  # 阶段 1 CLI（docs/ 仅留跳转说明）
 └── config/
 ```
-
-## 安全与贡献
-
-- `config.json` / `proxy_config.json` 勿提交；勿提交真实 token。见 [SECURITY.md](./SECURITY.md)。
-- [CONTRIBUTING.md](./CONTRIBUTING.md) · [文档中心](./docs/README.zh.md)

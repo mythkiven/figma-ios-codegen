@@ -76,7 +76,7 @@ cd "$DATA_PRELOAD_DIR"
 python3 -m src.cli "<figma_url>" --platforms ios
 ```
 
-**MODE=mcp：** 本仓不附带 server；契约见 `.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`。  
+**MODE=mcp：** 本仓不附带 server；契约见 [`docs/mcp-interface.md`](docs/mcp-interface.md)。  
 两者皆无 → 停止，禁止手写调 Figma API。
 
 成功判据：输出含 `data_dir` 且 `{data_dir}/manifest.json` 存在。

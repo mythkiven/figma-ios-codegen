@@ -150,7 +150,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 ### MODE=mcp（可选，本仓不附带 server）
 
 仅当本地无 preload，且已自建/注册 `fetch_figma_design` 时使用。  
-契约：`.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md`。
+契约：`docs/mcp-interface.md`。
 
 ```jsonc
 { "url": "<figma_url>", "platforms": ["ios"], "with_screenshot": true, "with_assets": true }
@@ -177,7 +177,7 @@ python3 -m src.cli "<figma_url>" --platforms ios
 └── raw/                    ← 阶段 2 不读
 ```
 
-字段语义节选与完整 schema：`.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`。  
+字段语义节选与完整 schema：`docs/data-package-schema.md`。
 常用：`frame.relative` 优先布局；`iconfont`；`_role`；`_layout_hint`。
 
 ## 1.3 失败处置

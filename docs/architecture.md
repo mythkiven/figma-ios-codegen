@@ -41,8 +41,8 @@ Default codegen target: **Swift + UIKit**. Not SwiftUI. Not a shipped MCP server
 - iOS imagesets under `assets/ios/` when `--platforms ios`
 - **No** host API names (`MKUIStyle`, etc.) — those stay in `.cursor/bindings/`
 
-Authoritative field contract: [DATA_PACKAGE_SCHEMA.md](../.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md).  
-Module / cache / proxy details: [ARCHITECTURE.md](../.cursor/figma-ios-preload-data/docs/ARCHITECTURE.md).
+Authoritative field contract: [data-package-schema.md](./data-package-schema.md).  
+Module / cache / proxy details: [preload-architecture.md](./preload-architecture.md).
 
 ## What Phase 2 consumes
 

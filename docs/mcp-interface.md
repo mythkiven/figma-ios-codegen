@@ -30,7 +30,7 @@
 }
 ```
 
-`data_dir` 内文件布局见 [DATA_PACKAGE_SCHEMA.md](./DATA_PACKAGE_SCHEMA.md)。
+`data_dir` 内文件布局见 [data-package-schema.md](./data-package-schema.md)。
 
 ## 实现提示（给自建者）
 

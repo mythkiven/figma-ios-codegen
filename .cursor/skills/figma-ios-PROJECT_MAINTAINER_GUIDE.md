@@ -117,7 +117,7 @@
 **推荐选型**：
 
 - **当前主仓库** / **想 debug 数据包代码** → 保留 `figma-ios-preload-data/` 在仓库根，自动走 local
-- **跨项目复用** / **不想拷贝 figma-ios-preload-data/** → 删掉 `figma-ios-preload-data/`，在 `.cursor/mcp.json` 注册 `fetch_figma_design` MCP server，自动走 mcp（MCP 工具实现见 `figma-ios-preload-data/docs/MCP_INTERFACE.md`，待实现）
+- **跨项目复用** / **不想拷贝 figma-ios-preload-data/** → 删掉 `figma-ios-preload-data/`，在 `.cursor/mcp.json` 注册 `fetch_figma_design` MCP server，自动走 mcp（MCP 工具实现见 [`docs/mcp-interface.md`](../../docs/mcp-interface.md)，待实现）
 
 **MODE=local 用法**：
 
@@ -522,7 +522,7 @@ Apple 要求：所有 `UILabel`、`UITextField`、`UITextView` 都应设置 `adj
 
 ### ✅ 文档同步
 
-- `figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md`：`iconfont.*` 新字段说明
+- `docs/data-package-schema.md`：`iconfont.*` 新字段说明
 - `.cursor/rules/figma-ios-codegen-workflow.mdc` §2.0：对账流程
 - `.cursor/skills/figma-ios-commercial-delivery/SKILL.md`：0.1/0.2 节对账要求
 

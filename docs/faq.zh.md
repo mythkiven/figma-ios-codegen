@@ -12,7 +12,7 @@
 
 ### 这是 MCP server 吗？
 
-不是。默认本地 CLI。可选 MCP 形态契约见 [MCP_INTERFACE.md](../.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md)；**不附带可运行 MCP 服务**。
+不是。默认本地 CLI。可选 MCP 形态契约见 [mcp-interface.md](./mcp-interface.md)；**不附带可运行 MCP 服务**。
 
 ### 支持 SwiftUI 吗？
 

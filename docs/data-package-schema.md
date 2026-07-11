@@ -2,7 +2,7 @@
 
 > **核心契约**：阶段 1 输出 = 阶段 2 输入。  
 > 使用前校验 `schema_version == "1.0.0"`（不一致则停止，勿静默适配）。  
-> 机器可读草案：[`../schema/data_package.schema.json`](../schema/data_package.schema.json)（当前主要覆盖 `design.json` 节点形状）。
+> 机器可读草案：[`../.cursor/figma-ios-preload-data/schema/data_package.schema.json`](../.cursor/figma-ios-preload-data/schema/data_package.schema.json)（当前主要覆盖 `design.json` 节点形状）。
 
 实现以 `src/pipeline.py` / `src/normalize/*` / `src/assets/downloader.py` 为准。
 

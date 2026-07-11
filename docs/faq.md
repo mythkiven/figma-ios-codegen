@@ -12,7 +12,7 @@ No. Those are productized exporters. This is an **open Agent-skill + preload pip
 
 ### Is this an MCP server?
 
-No. Local CLI by default. An optional MCP-shaped contract is documented in [MCP_INTERFACE.md](../.cursor/figma-ios-preload-data/docs/MCP_INTERFACE.md); **no runnable MCP server is shipped**.
+No. Local CLI by default. An optional MCP-shaped contract is documented in [mcp-interface.md](./mcp-interface.md); **no runnable MCP server is shipped**.
 
 ### SwiftUI?
 

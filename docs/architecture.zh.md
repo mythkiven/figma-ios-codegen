@@ -41,8 +41,8 @@ Figma URL
 - `--platforms ios` 时的 `assets/ios/` imageset
 - **不**写宿主 API 名（`MKUIStyle` 等）——在 `.cursor/bindings/`
 
-字段契约：[DATA_PACKAGE_SCHEMA.md](../.cursor/figma-ios-preload-data/docs/DATA_PACKAGE_SCHEMA.md)  
-模块 / 缓存 / 代理：[ARCHITECTURE.md](../.cursor/figma-ios-preload-data/docs/ARCHITECTURE.md)
+字段契约：[data-package-schema.md](./data-package-schema.md)  
+模块 / 缓存 / 代理：[preload-architecture.md](./preload-architecture.md)
 
 ## 阶段 2 消费什么
 

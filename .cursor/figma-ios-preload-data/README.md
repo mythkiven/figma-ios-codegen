@@ -2,7 +2,7 @@
 
 > **阶段 1**：把 Figma URL 变成确定性、可缓存的数据包（纯脚本，无 LLM）。  
 > 位于开源仓库 [figma-ios-codegen](https://github.com/mythkiven/figma-ios-codegen) 的 `.cursor/figma-ios-preload-data/`。  
-> **对外文档入口（整仓）**：[docs/](../../../docs/README.zh.md) · 本目录细节见下方与 [`docs/`](./docs/)。
+> **对外文档**：[docs/](../../../docs/README.zh.md)（架构 / schema / 流水线等正文均在仓库根 `docs/`）。
 
 ## 在整条链路中的位置
 
@@ -139,12 +139,14 @@ figma-ios-preload-data/
 
 ## 文档索引
 
+对外正文统一在仓库根 [`docs/`](../../../docs/README.zh.md)：
+
 | 文档 | 内容 |
 |------|------|
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 模块与数据流 |
-| [DATA_PACKAGE_SCHEMA.md](docs/DATA_PACKAGE_SCHEMA.md) | 数据包字段契约 |
-| [PIPELINE.md](docs/PIPELINE.md) | 流水线步骤与失败处置 |
-| [MCP_INTERFACE.md](docs/MCP_INTERFACE.md) | 可选 MCP 契约（无实现） |
+| [preload-architecture.md](../../../docs/preload-architecture.md) | 模块与数据流 |
+| [data-package-schema.md](../../../docs/data-package-schema.md) | 数据包字段契约 |
+| [preload-pipeline.md](../../../docs/preload-pipeline.md) | 流水线步骤与失败处置 |
+| [mcp-interface.md](../../../docs/mcp-interface.md) | 可选 MCP 契约（无实现） |
 | [`schema/data_package.schema.json`](schema/data_package.schema.json) | design.json JSON Schema 草案 |
 
-上游 Agent：仓库根 [`AGENTS.md`](../../../AGENTS.md) · [`.cursor/rules/figma-ios-codegen-workflow.mdc`](../../rules/figma-ios-codegen-workflow.mdc)。
+本目录 `docs/` 仅保留 [迁移说明](docs/README.md)。上游 Agent：[`AGENTS.md`](../../../AGENTS.md) · [workflow](../../rules/figma-ios-codegen-workflow.mdc)。

@@ -1,8 +1,8 @@
 # 架构总览（与实现同步）
 
 > 本文描述 **figma-ios-preload-data**（阶段 1）的实际架构。  
-> 本目录只产出确定性数据包；**整仓默认代码产物是 Swift + UIKit**（由阶段 2 skills 生成，见根 `AGENTS.md`）。MCP server **未实现**（契约见 [MCP_INTERFACE.md](./MCP_INTERFACE.md)）。  
-> 整仓对外架构说明（三阶段、边界）：仓库 [`docs/architecture.zh.md`](../../../docs/architecture.zh.md)。
+> 本目录只产出确定性数据包；**整仓默认代码产物是 Swift + UIKit**（由阶段 2 skills 生成，见根 `AGENTS.md`）。MCP server **未实现**（契约见 [mcp-interface.md](./mcp-interface.md)）。  
+> 整仓对外架构说明（三阶段、边界）：[`architecture.zh.md`](./architecture.zh.md)。
 
 ## 一、设计目标
 
@@ -101,6 +101,6 @@ Round-robin；429 按 `Retry-After`（可解析时）冷却；**401** 冷却后 
 |------------|------|
 | 写出 Swift / UIKit / 其它端源码 | 阶段 2 Agent + `.cursor/skills` |
 | 颜色/字体/icon → 设计系统 API | 阶段 2 查 `.cursor/bindings/` |
-| 可运行 MCP server | 不附带（仅有 [MCP_INTERFACE.md](./MCP_INTERFACE.md) 契约） |
+| 可运行 MCP server | 不附带（仅有 [mcp-interface.md](./mcp-interface.md) 契约） |
 
 一句话：阶段 1 回答「Figma 说了什么」；阶段 2 默认用 **Swift UIKit** 回答「怎么落成代码」。

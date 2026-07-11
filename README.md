@@ -12,36 +12,59 @@ License: [MIT](./LICENSE)
 
 ## Documentation
 
-Unified public docs live under [`docs/`](./docs/README.md):
+All public docs live under [`docs/`](./docs/README.md). Direct links:
 
-| Doc | For |
-|-----|-----|
+### Product
+
+| Doc | Description |
+|-----|-------------|
+| [Docs home](./docs/README.md) | Full index |
 | [Getting started](./docs/getting-started.md) | Install, Phase 1 CLI, Agent one-liner |
 | [Architecture](./docs/architecture.md) | Phases, cache, boundaries |
 | [Design conventions](./docs/design-conventions.md) | Figma handoff rules with design |
 | [FAQ](./docs/faq.md) | MCP, Locofy, SwiftUI, bindings |
 
-Chinese: [`docs/README.zh.md`](./docs/README.zh.md).
+### Phase 1 (preload)
+
+| Doc | Description |
+|-----|-------------|
+| [Preload architecture](./docs/preload-architecture.md) | CLI modules, cache, proxy, token pool |
+| [Pipeline](./docs/preload-pipeline.md) | Fetch steps and failure handling |
+| [Data package schema](./docs/data-package-schema.md) | `design.json` field contract |
+| [MCP contract](./docs/mcp-interface.md) | Optional interface shape (not shipped) |
+| [CLI README](./.cursor/figma-ios-preload-data/README.md) | Command-line usage |
+
+### Phase 2 / engineering
+
+| Doc | Description |
+|-----|-------------|
+| [`AGENTS.md`](./AGENTS.md) | Agent iron rules |
+| [Workflow rule](./.cursor/rules/figma-ios-codegen-workflow.mdc) | Cursor details |
+| [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) | Skill entry |
+| [Bindings](./.cursor/bindings/README.md) | Host token maps |
+| [CONTRIBUTING](./CONTRIBUTING.md) / [SECURITY](./SECURITY.md) | Contribute & security |
+
+Chinese index: [`docs/README.zh.md`](./docs/README.zh.md).
 
 ## Core advantages
 
-1. **Preflight data cleaning** — Phase 1 normalizes nodes, roles, layout hints, iconfont, comments, and `audit.json` *before* any LLM runs.
-2. **Optional self-hosted buffer** — `path_mappings` can front Figma REST so teams don’t hammer the official API.
-3. **Finished-package cache** — Same `fileKey + nodeId + version` reuses `cache/…` (with per-node build lock).
-4. **Host bindings, not invented tokens** — `.cursor/bindings/*_map.json`; miss → UIKit fallback.
+1. **Preflight data cleaning** — Phase 1 normalizes nodes before any LLM runs.
+2. **Optional self-hosted buffer** — `path_mappings` in front of Figma REST.
+3. **Finished-package cache** — Reuse `cache/…` for the same version (build lock).
+4. **Host bindings, not invented tokens** — `.cursor/bindings/*_map.json`.
 5. **Full-screen coverage gate** — Whole frame, not “hero first.”
-6. **Comment-aware corrections** — Designer comments can fix icon symbols (with safety filters).
-7. **Agent-native, IDE-agnostic** — One `AGENTS.md` for Cursor / Claude Code / Codex.
+6. **Comment-aware corrections** — Designer comments can fix icon symbols.
+7. **Agent-native, IDE-agnostic** — One `AGENTS.md` for Cursor / Claude / Codex.
 
 ## Why this?
 
 | Problem | Typical approach | With this repo |
 |---------|------------------|----------------|
-| Figma REST blows up agent context | Dump raw JSON into chat | Phase 1 → `design.json` + `audit.json` |
-| Rate limits / repeated fetches | Hit Figma every attempt | Package cache + optional path proxy |
-| LLM invents colors / icon APIs | Hardcoded design-system guesses | `.cursor/bindings/*_map.json` |
-| Half the screen is “done later” | Incremental UI | Full node coverage gate |
-| Works only in one IDE | Cursor-only rules | `AGENTS.md` + `CLAUDE.md` |
+| Figma REST blows up context | Dump raw JSON | Phase 1 → `design.json` + `audit.json` |
+| Rate limits | Hit Figma every time | Package cache + optional proxy |
+| Invented tokens | Hardcoded design system | `.cursor/bindings/*_map.json` |
+| Half-screen delivery | Incremental UI | Full node coverage gate |
+| One IDE only | Cursor-only rules | `AGENTS.md` + `CLAUDE.md` |
 
 ## Quick start
 
@@ -58,7 +81,7 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
     --platforms ios
 ```
 
-Then open this repo in your agent and paste:
+Then paste to your agent:
 
 ```
 Read https://github.com/mythkiven/figma-ios-codegen/blob/main/AGENTS.md
@@ -71,28 +94,17 @@ Full walkthrough: [Getting started](./docs/getting-started.md).
 
 ## For teams
 
-Agree on Figma authoring with design (hierarchy, naming, components, export rules):  
-→ **[Design conventions](./docs/design-conventions.md)**
-
-Host tokens / base classes: [`.cursor/bindings/`](./.cursor/bindings/README.md).
+Design handoff rules → **[Design conventions](./docs/design-conventions.md)**  
+Host tokens → [`.cursor/bindings/`](./.cursor/bindings/README.md)
 
 ## Layout
 
 ```
-docs/                        # Public documentation hub
+docs/                        # Public documentation (canonical)
 .cursor/
-├── skills/                  # Phase-2 Agent skills
-├── rules/                   # Cursor workflow (↔ AGENTS.md)
-├── bindings/                # Host tokens
-├── figma-ios-preload-data/  # Phase-1 CLI + package docs
+├── skills/
+├── rules/
+├── bindings/
+├── figma-ios-preload-data/  # Phase-1 CLI (stub pointer under docs/)
 └── config/
 ```
-
-## Security & contributing
-
-- Keep `config.json` / `proxy_config.json` gitignored; never commit real tokens. See [SECURITY.md](./SECURITY.md).
-- [CONTRIBUTING.md](./CONTRIBUTING.md) · [Docs home](./docs/README.md)
-
----
-
-⭐ Star if you ship Figma → iOS often—issues and binding examples help keep the pipeline honest.
