@@ -9,6 +9,7 @@
 | 文档 | 中文 | English |
 |------|------|---------|
 | 快速开始 | [getting-started.zh.md](./getting-started.zh.md) | [getting-started.md](./getting-started.md) |
+| 各端怎么用（Cursor / Claude / Codex） | [using-with-agents.zh.md](./using-with-agents.zh.md) | [using-with-agents.md](./using-with-agents.md) |
 | 架构总览（三阶段） | [architecture.zh.md](./architecture.zh.md) | [architecture.md](./architecture.md) |
 | 设计约定 | [design-conventions.zh.md](./design-conventions.zh.md) | [design-conventions.md](./design-conventions.md) |
 | FAQ | [faq.zh.md](./faq.zh.md) | [faq.md](./faq.md) |

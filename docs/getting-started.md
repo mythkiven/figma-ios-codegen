@@ -47,15 +47,19 @@ Useful flags: `--force-refresh`, `--no-assets`, `--no-screenshot`. Details: [pre
 ## 3. Phase 2 — generate baseline UI with an Agent
 
 1. Point bindings at your host (or keep the MK example): [`.cursor/bindings/`](../.cursor/bindings/README.md)
-2. Open this repo in your agent IDE
+2. Open this repo in your agent IDE (**Cursor / Claude Code / Codex** — not Cursor-only; see [Using with agents](./using-with-agents.md))
 3. Paste:
 
 ```
-Read https://github.com/mythkiven/figma-ios-codegen/blob/main/AGENTS.md
-and follow the Figma → iOS UIKit workflow (data package first, then skills).
+Read AGENTS.md and follow the Figma → iOS UIKit workflow
+(data package first, then .cursor/skills/figma-ios-playbook).
+
+Figma: https://www.figma.com/design/<fileKey>/...?node-id=<id>
 ```
 
-Or pass the Figma URL / `data_dir` and ask for UIKit codegen. The agent must follow `AGENTS.md` + the playbook; it must **not** call Figma REST again in Phase 2.
+**Claude Code / Codex:** they do not auto-load Cursor `.mdc` the same way — also ask them to Read `.cursor/rules/figma-ios-codegen-workflow.mdc` and the playbook. Details: [Using with agents](./using-with-agents.md).
+
+The agent must follow `AGENTS.md` + playbook; it must **not** call Figma REST again in Phase 2.
 
 ## 4. What “done” means (Phase 2)
 

@@ -10,6 +10,10 @@ Run the Phase 1 CLI on a frame URL with `?node-id=`, then let an agent follow [`
 
 No. Those are productized exporters. This is an **open Agent-skill + preload pipeline**: you control bindings, coverage rules, and host base classes.
 
+### Cursor-only? How do Claude / Codex use this?
+
+Not Cursor-only. `.cursor/` is a shared path name. Phase 1 is the CLI; Phase 2 reads `AGENTS.md` + the playbook. Claude Code / Codex need an **explicit** Read of the workflow mdc and skills. See [Using with agents](./using-with-agents.md).
+
 ### Is this an MCP server?
 
 No. Local CLI by default. An optional MCP-shaped contract is documented in [mcp-interface.md](./mcp-interface.md); **no runnable MCP server is shipped**.

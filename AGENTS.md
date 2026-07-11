@@ -124,7 +124,9 @@ python3 -m src.cli "<figma_url>" --platforms ios
 | 客户端 | 方式 |
 |--------|------|
 | **Cursor** | 描述触发 `.cursor/rules/figma-ios-codegen-workflow.mdc`；同时遵守本 `AGENTS.md` |
-| **Claude Code** | 根目录 `CLAUDE.md`（`@AGENTS.md`） |
-| **Codex / 其他** | 根目录 `AGENTS.md` |
+| **Claude Code** | 根目录 `CLAUDE.md`（`@AGENTS.md`）；**须显式 Read** mdc + `figma-ios-playbook`（不会自动套 Cursor skills） |
+| **Codex / 其他** | 根目录 `AGENTS.md`；同样显式 Read mdc + playbook |
+
+给人读的分端说明：[`docs/using-with-agents.zh.md`](docs/using-with-agents.zh.md) · [EN](docs/using-with-agents.md)。
 
 冲突时：以 **全量还原 / 先数据包后写码 / 唯一数据源（含 bindings）** 为准；细则以 mdc 正文为准。

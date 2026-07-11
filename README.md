@@ -48,12 +48,12 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 Paste to your agent:
 
 ```
-Read https://github.com/mythkiven/figma-ios-codegen/blob/main/AGENTS.md
-and follow the Figma → iOS UIKit workflow (data package first, then skills).
+Read AGENTS.md and follow the Figma → iOS UIKit workflow
+(data package first, then .cursor/skills/figma-ios-playbook).
 ```
 
 Requires: `python3` · Figma PAT · iOS 12+ UIKit host  
-Full walkthrough → [Getting started](./docs/getting-started.md)
+Full walkthrough → [Getting started](./docs/getting-started.md) · [Cursor / Claude / Codex](./docs/using-with-agents.md)
 
 ## For teams
 
@@ -67,7 +67,7 @@ Full walkthrough → [Getting started](./docs/getting-started.md)
 
 Everything public lives under [`docs/`](./docs/README.md):
 
-[Getting started](./docs/getting-started.md) · [Architecture](./docs/architecture.md) · [Design conventions](./docs/design-conventions.md) · [FAQ](./docs/faq.md) · [Schema](./docs/data-package-schema.md) · [Preload architecture](./docs/preload-architecture.md) · [Pipeline](./docs/preload-pipeline.md) · [MCP contract](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) · [Changelog](./CHANGELOG.md)
+[Getting started](./docs/getting-started.md) · [Using with agents](./docs/using-with-agents.md) · [Architecture](./docs/architecture.md) · [Design conventions](./docs/design-conventions.md) · [FAQ](./docs/faq.md) · [Schema](./docs/data-package-schema.md) · [Preload architecture](./docs/preload-architecture.md) · [Pipeline](./docs/preload-pipeline.md) · [MCP contract](./docs/mcp-interface.md) · [CLI](./.cursor/figma-ios-preload-data/README.md) · [`AGENTS.md`](./AGENTS.md) · [Playbook](./.cursor/skills/figma-ios-playbook/SKILL.md) · [Changelog](./CHANGELOG.md)
 
 中文文档 → [`docs/README.zh.md`](./docs/README.zh.md)
 

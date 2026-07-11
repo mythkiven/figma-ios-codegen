@@ -47,15 +47,19 @@ python3 -m src.cli "https://www.figma.com/design/<fileKey>/...?node-id=1-280" \
 ## 3. 阶段 2 — 用 Agent 生成基础 UI
 
 1. 配置宿主 bindings（或沿用 MK 示例）：[`.cursor/bindings/`](../.cursor/bindings/README.md)
-2. 在 Agent IDE 中打开本仓库
+2. 在 Agent IDE 中打开本仓库（**Cursor / Claude Code / Codex** 均可，不是只能 Cursor；见 [各端怎么用](./using-with-agents.zh.md)）
 3. 粘贴：
 
 ```
-Read https://github.com/mythkiven/figma-ios-codegen/blob/main/AGENTS.md
-and follow the Figma → iOS UIKit workflow (data package first, then skills).
+Read AGENTS.md and follow the Figma → iOS UIKit workflow
+(data package first, then .cursor/skills/figma-ios-playbook).
+
+Figma: https://www.figma.com/design/<fileKey>/...?node-id=<id>
 ```
 
-也可直接给 Figma URL / `data_dir` 要求生成 UIKit。Agent 须遵循 `AGENTS.md` + playbook；阶段 2 **禁止**再调 Figma REST。
+**Claude Code / Codex：** 不会像 Cursor 那样自动套 `.mdc`，请同时让它 Read `.cursor/rules/figma-ios-codegen-workflow.mdc` 与 playbook。细则：[各端怎么用](./using-with-agents.zh.md)。
+
+Agent 须遵循 `AGENTS.md` + playbook；阶段 2 **禁止**再调 Figma REST。
 
 ## 4. 阶段 2「完成」的含义
 

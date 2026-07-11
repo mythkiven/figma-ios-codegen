@@ -10,6 +10,10 @@
 
 不能当同类商业导出器替代。本仓是**开源 Agent-skill + 预加载流水线**：bindings、覆盖率门禁、宿主基类由你掌控。
 
+### 只能 Cursor 用吗？Claude / Codex 怎么用？
+
+不是只能 Cursor。`.cursor/` 只是共享目录名。阶段 1 用 CLI；阶段 2 读 `AGENTS.md` + playbook。Claude Code / Codex 需**显式**让 Agent Read workflow mdc 与 skills。见 [各端怎么用](./using-with-agents.zh.md)。
+
 ### 这是 MCP server 吗？
 
 不是。默认本地 CLI。可选 MCP 形态契约见 [mcp-interface.md](./mcp-interface.md)；**不附带可运行 MCP 服务**。

@@ -9,6 +9,7 @@ All **public** docs for this repo live in this folder. Agent runtime rules remai
 | Doc | EN | 中文 |
 |-----|----|------|
 | Getting started | [getting-started.md](./getting-started.md) | [getting-started.zh.md](./getting-started.zh.md) |
+| Using with Cursor / Claude / Codex | [using-with-agents.md](./using-with-agents.md) | [using-with-agents.zh.md](./using-with-agents.zh.md) |
 | Architecture (phases) | [architecture.md](./architecture.md) | [architecture.zh.md](./architecture.zh.md) |
 | Design conventions | [design-conventions.md](./design-conventions.md) | [design-conventions.zh.md](./design-conventions.zh.md) |
 | FAQ | [faq.md](./faq.md) | [faq.zh.md](./faq.zh.md) |
